@@ -23,7 +23,7 @@
     <p>A block touches a tiny fraction of all keys, so no client rebuilds the trie from scratch at the chain head. Each one loads the touched paths, applies the changes, re-hashes only the dirty nodes, and keeps the hashes of everything else. Storage roots have to be finished before the account trie, because each account leaf contains its storage root.</p>
   </div>
   <figure><div class="fig">
-    <svg class="arch" viewBox="0 0 960 330" role="img" aria-label="Dirty paths in the account and storage tries">
+    <svg class="arch wide" viewBox="0 0 960 330" role="img" aria-label="Dirty paths in the account and storage tries">
       <defs><marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
       <text x="20" y="22" font-weight="600">Account trie</text>
       <rect class="bx mem" x="250" y="34" width="150" height="40" rx="9"/><text x="325" y="52" text-anchor="middle">state root</text><text class="s" x="325" y="67" text-anchor="middle">re-hashed</text>
@@ -45,6 +45,59 @@
       <text class="s" x="664" y="250">storage root goes into C's account leaf</text>
       <text class="s" x="20" y="290">Green = nodes that must be re-hashed this block. Grey = untouched; their stored hashes are reused.</text>
       <text class="s" x="20" y="310">A real mainnet path is about 7–9 levels deep; this sketch shows two.</text>
+    </svg>
+    <svg class="arch narrow" viewBox="0 0 360 524" role="img" aria-label="Dirty paths in the account and storage tries (phone layout)">
+      <defs><marker id="ah38" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
+      <text x="10" y="34" text-anchor="start" font-weight="600">Account trie</text>
+      <rect class="bx mem" x="110" y="44" width="140" height="49" rx="8"/>
+      <text x="180" y="65" text-anchor="middle">state root</text>
+      <text class="s" x="180" y="81" text-anchor="middle">re-hashed</text>
+      <rect class="bx" x="10" y="119" width="77.5" height="52" rx="8"/>
+      <text x="48.75" y="140" text-anchor="middle">branch</text>
+      <text x="48.75" y="158" text-anchor="middle">0…</text>
+      <rect class="bx mem" x="97.5" y="119" width="77.5" height="52" rx="8"/>
+      <text x="136.25" y="149" text-anchor="middle">branch 7</text>
+      <rect class="bx" x="185" y="119" width="77.5" height="52" rx="8"/>
+      <text x="223.75" y="149" text-anchor="middle">branch c</text>
+      <rect class="bx mem" x="272.5" y="119" width="77.5" height="52" rx="8"/>
+      <text x="311.25" y="149" text-anchor="middle">branch f</text>
+      <path class="ar" d="M180 93L48.75 117" style="marker-end:url(#ah38)"/>
+      <path class="ar" d="M180 93L136.25 117" style="marker-end:url(#ah38)"/>
+      <path class="ar" d="M180 93L223.75 117" style="marker-end:url(#ah38)"/>
+      <path class="ar" d="M180 93L311.25 117" style="marker-end:url(#ah38)"/>
+      <path class="ar" d="M48.75 171V189" style="marker-end:url(#ah38)"/>
+      <path class="ar" d="M136.25 171V189" style="marker-end:url(#ah38)"/>
+      <path class="ar" d="M311.25 171V189" style="marker-end:url(#ah38)"/>
+      <rect class="bx" x="10" y="191" width="77.5" height="97" rx="8"/>
+      <text x="48.75" y="227" text-anchor="middle">account</text>
+      <text x="48.75" y="245" text-anchor="middle">A</text>
+      <text class="s" x="48.75" y="261" text-anchor="middle">hash kept</text>
+      <rect class="bx mem" x="97.5" y="191" width="77.5" height="97" rx="8"/>
+      <text x="136.25" y="219.5" text-anchor="middle">account</text>
+      <text x="136.25" y="237.5" text-anchor="middle">B</text>
+      <text class="s" x="136.25" y="253.5" text-anchor="middle">balance</text>
+      <text class="s" x="136.25" y="268.5" text-anchor="middle">changed</text>
+      <rect class="bx mem" x="272.5" y="191" width="77.5" height="97" rx="8"/>
+      <text x="311.25" y="212" text-anchor="middle">contract</text>
+      <text x="311.25" y="230" text-anchor="middle">C</text>
+      <text class="s" x="311.25" y="246" text-anchor="middle">new</text>
+      <text class="s" x="311.25" y="261" text-anchor="middle">storage</text>
+      <text class="s" x="311.25" y="276" text-anchor="middle">root</text>
+      <text x="10" y="312" text-anchor="start" font-weight="600">Storage trie of C</text>
+      <rect class="bx mem" x="110" y="322" width="140" height="49" rx="8"/>
+      <text x="180" y="343" text-anchor="middle">storage root</text>
+      <text class="s" x="180" y="359" text-anchor="middle">must finish first</text>
+      <rect class="bx" x="70" y="395" width="100" height="34" rx="8"/>
+      <text x="120" y="416" text-anchor="middle">slot x</text>
+      <rect class="bx mem" x="190" y="395" width="100" height="34" rx="8"/>
+      <text x="240" y="416" text-anchor="middle">slot y</text>
+      <path class="ar" d="M160 371L120 393" style="marker-end:url(#ah38)"/>
+      <path class="ar" d="M200 371L240 393" style="marker-end:url(#ah38)"/>
+      <text class="s" x="10" y="444" text-anchor="start">The storage root goes into C’s account leaf above.</text>
+      <text class="s" x="10" y="459" text-anchor="start">Green = nodes that must be re-hashed this block.</text>
+      <text class="s" x="10" y="474" text-anchor="start">Grey = untouched; their stored hashes are reused.</text>
+      <text class="s" x="10" y="489" text-anchor="start">A real mainnet path is about 7–9 levels deep; this</text>
+      <text class="s" x="10" y="504" text-anchor="start">sketch shows two.</text>
     </svg>
   </div><figcaption>Illustrative. The two-level trie and "storage root inside the account leaf" are protocol facts; depth is approximate.</figcaption></figure>
 </section>
@@ -212,7 +265,7 @@
   <h2>Where the hasher gets its inputs</h2>
   <div class="prose"><p>The storage page showed that every client keeps a flat copy of state for reads. The root computation needs two things: the new leaf values and the hashes of untouched siblings. Three clients get both from a full trie stored next to the flat state. Erigon and Reth store only branch data, and read leaf values from flat state.</p></div>
   <figure><div class="fig">
-    <svg class="arch" viewBox="0 0 960 300" role="img" aria-label="Full trie next to flat state versus branch-only trie over flat state">
+    <svg class="arch wide" viewBox="0 0 960 300" role="img" aria-label="Full trie next to flat state versus branch-only trie over flat state">
       <defs><marker id="ah4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
       <text x="20" y="24" font-weight="600">Geth · Nethermind · Besu: two full copies</text>
       <rect class="bx mem" x="20" y="44" width="180" height="40" rx="9"/><text x="110" y="69" text-anchor="middle">hasher</text>
@@ -230,6 +283,38 @@
       <text class="s" x="510" y="220">Leaf values come from flat state: plain-keyed domains</text>
       <text class="s" x="510" y="236">in Erigon, hashed tables in Reth. Fewer bytes stored,</text>
       <text class="s" x="510" y="252">but flat state must be exact for the root to be right.</text>
+    </svg>
+    <svg class="arch narrow" viewBox="0 0 360 440" role="img" aria-label="Full trie next to flat state versus branch-only trie over flat state (phone layout)">
+      <defs><marker id="ah39" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
+      <text x="10" y="34" text-anchor="start" font-weight="600">Geth · Nethermind · Besu: two full copies</text>
+      <rect class="bx mem" x="10" y="44" width="160" height="34" rx="8"/>
+      <text x="90" y="65" text-anchor="middle">hasher</text>
+      <rect class="bx" x="10" y="102" width="165" height="64" rx="8"/>
+      <text x="92.5" y="123" text-anchor="middle">trie nodes</text>
+      <text class="s" x="92.5" y="139" text-anchor="middle">branches + extensions</text>
+      <text class="s" x="92.5" y="154" text-anchor="middle">+ leaves</text>
+      <rect class="bx disk" x="185" y="102" width="165" height="64" rx="8"/>
+      <text x="267.5" y="130.5" text-anchor="middle">flat state</text>
+      <text class="s" x="267.5" y="146.5" text-anchor="middle">reads only</text>
+      <path class="ar" d="M90 102V80" style="marker-end:url(#ah39)"/>
+      <text class="s" x="10" y="181" text-anchor="start">Both are written for every block. The hasher never</text>
+      <text class="s" x="10" y="196" text-anchor="start">reads the flat copy.</text>
+      <text x="10" y="228" text-anchor="start" font-weight="600">Erigon · Reth: branches over flat state</text>
+      <rect class="bx mem" x="100" y="238" width="160" height="34" rx="8"/>
+      <text x="180" y="259" text-anchor="middle">hasher</text>
+      <rect class="bx" x="10" y="296" width="165" height="64" rx="8"/>
+      <text x="92.5" y="317" text-anchor="middle">branch data</text>
+      <text class="s" x="92.5" y="333" text-anchor="middle">child hashes, no</text>
+      <text class="s" x="92.5" y="348" text-anchor="middle">leaves</text>
+      <rect class="bx disk" x="185" y="296" width="165" height="64" rx="8"/>
+      <text x="267.5" y="324.5" text-anchor="middle">flat state</text>
+      <text class="s" x="267.5" y="340.5" text-anchor="middle">is the leaf layer</text>
+      <path class="ar" d="M90 296L150 274" style="marker-end:url(#ah39)"/>
+      <path class="ar" d="M270 296L210 274" style="marker-end:url(#ah39)"/>
+      <text class="s" x="10" y="375" text-anchor="start">Leaf values come from flat state: plain-keyed</text>
+      <text class="s" x="10" y="390" text-anchor="start">domains in Erigon, hashed tables in Reth. Fewer</text>
+      <text class="s" x="10" y="405" text-anchor="start">bytes stored, but flat state must be exact for the</text>
+      <text class="s" x="10" y="420" text-anchor="start">root to be right.</text>
     </svg>
   </div></figure>
   <figure><div class="fig">

@@ -20,7 +20,7 @@
   <h2>Replay, download state, or download files</h2>
   <div class="prose"><p>Every strategy ends in the same place: a verified state root at some block, and normal block import (see <a href="block-import.html">block import</a>) from there to the head. They differ in what is trusted and what is recomputed on the way.</p></div>
   <figure><div class="fig">
-    <svg class="arch" viewBox="0 0 960 330" role="img" aria-label="Three sync strategies compared">
+    <svg class="arch wide" viewBox="0 0 960 330" role="img" aria-label="Three sync strategies compared">
       <defs><marker id="ah8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
       <text x="20" y="24" font-weight="600">Full replay</text>
       <rect class="bx" x="20" y="36" width="160" height="44" rx="8"/><text x="100" y="63" text-anchor="middle">genesis state</text>
@@ -40,6 +40,52 @@
       <rect class="bx hl" x="800" y="236" width="140" height="44" rx="8"/><text x="870" y="263" text-anchor="middle">head</text>
       <path class="ar" style="marker-end:url(#ah8)" d="M180 258H208"/><path class="ar" style="marker-end:url(#ah8)" d="M460 258H488"/><path class="ar" style="marker-end:url(#ah8)" d="M770 258H798"/>
       <text class="s" x="20" y="318">Illustrative. Box lengths are not to scale. snap/2 replaces the "heal the trie" box; see section 05.</text>
+    </svg>
+    <svg class="arch narrow" viewBox="0 0 360 816" role="img" aria-label="Three sync strategies compared (phone layout)">
+      <defs><marker id="ah33" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
+      <text x="10" y="34" text-anchor="start" font-weight="600">Full replay</text>
+      <rect class="bx" x="10" y="44" width="340" height="34" rx="8"/>
+      <text x="180" y="65" text-anchor="middle">genesis state</text>
+      <path class="ar" d="M180 78V96" style="marker-end:url(#ah33)"/>
+      <rect class="bx mem" x="10" y="98" width="340" height="64" rx="8"/>
+      <text x="180" y="119" text-anchor="middle">execute every block</text>
+      <text class="s" x="180" y="135" text-anchor="middle">all headers, bodies, receipts and state</text>
+      <text class="s" x="180" y="150" text-anchor="middle">recomputed</text>
+      <path class="ar" d="M180 162V180" style="marker-end:url(#ah33)"/>
+      <rect class="bx hl" x="10" y="182" width="340" height="34" rx="8"/>
+      <text x="180" y="203" text-anchor="middle">head</text>
+      <text x="10" y="240" text-anchor="start" font-weight="600">Snap sync (snap/1)</text>
+      <rect class="bx" x="10" y="250" width="340" height="49" rx="8"/>
+      <text x="180" y="271" text-anchor="middle">headers</text>
+      <text class="s" x="180" y="287" text-anchor="middle">down to genesis</text>
+      <path class="ar" d="M180 299V317" style="marker-end:url(#ah33)"/>
+      <rect class="bx disk" x="10" y="319" width="340" height="49" rx="8"/>
+      <text x="180" y="340" text-anchor="middle">download flat state</text>
+      <text class="s" x="180" y="356" text-anchor="middle">account, storage ranges + code</text>
+      <path class="ar" d="M180 368V386" style="marker-end:url(#ah33)"/>
+      <rect class="bx disk" x="10" y="388" width="340" height="49" rx="8"/>
+      <text x="180" y="409" text-anchor="middle">heal the trie</text>
+      <text class="s" x="180" y="425" text-anchor="middle">fetch trie nodes that changed meanwhile</text>
+      <path class="ar" d="M180 437V455" style="marker-end:url(#ah33)"/>
+      <rect class="bx hl" x="10" y="457" width="340" height="34" rx="8"/>
+      <text x="180" y="478" text-anchor="middle">pivot → head</text>
+      <text x="10" y="515" text-anchor="start" font-weight="600">Torrent snapshots (Erigon)</text>
+      <rect class="bx ext" x="10" y="525" width="340" height="49" rx="8"/>
+      <text x="180" y="546" text-anchor="middle">preverified list</text>
+      <text class="s" x="180" y="562" text-anchor="middle">file name → hash</text>
+      <path class="ar" d="M180 574V592" style="marker-end:url(#ah33)"/>
+      <rect class="bx disk" x="10" y="594" width="340" height="49" rx="8"/>
+      <text x="180" y="615" text-anchor="middle">BitTorrent + webseeds</text>
+      <text class="s" x="180" y="631" text-anchor="middle">block and state files</text>
+      <path class="ar" d="M180 643V661" style="marker-end:url(#ah33)"/>
+      <rect class="bx mem" x="10" y="663" width="340" height="49" rx="8"/>
+      <text x="180" y="684" text-anchor="middle">execute from the last file</text>
+      <text class="s" x="180" y="700" text-anchor="middle">staged sync for the remaining gap</text>
+      <path class="ar" d="M180 712V730" style="marker-end:url(#ah33)"/>
+      <rect class="bx hl" x="10" y="732" width="340" height="34" rx="8"/>
+      <text x="180" y="753" text-anchor="middle">head</text>
+      <text class="s" x="10" y="781" text-anchor="start">Illustrative. Box lengths are not to scale. snap/2</text>
+      <text class="s" x="10" y="796" text-anchor="start">replaces the "heal the trie" box; see section 05.</text>
     </svg>
   </div></figure>
 </section>
@@ -112,7 +158,7 @@
     <p>The messages are defined once in each client; Geth's list is the reference here. [[geth:eth/protocols/snap/protocol.go@GetAccountRangeMsg  = 0x00|protocol.go]]</p>
   </div>
   <figure><div class="fig">
-    <svg class="arch" viewBox="0 0 960 300" role="img" aria-label="Account key space split into chunks downloaded at different pivots">
+    <svg class="arch wide" viewBox="0 0 960 300" role="img" aria-label="Account key space split into chunks downloaded at different pivots">
       <text x="20" y="24" font-weight="600">Account key space 0x00… → 0xff…, split into parallel ranges</text>
       <rect class="bx disk" x="20" y="40" width="110" height="40" rx="6"/><text x="75" y="64" text-anchor="middle">pivot P1</text>
       <rect class="bx disk" x="135" y="40" width="110" height="40" rx="6"/><text x="190" y="64" text-anchor="middle">pivot P1</text>
@@ -130,6 +176,50 @@
       <rect class="bx hl" x="710" y="156" width="230" height="52" rx="8"/><text x="825" y="178" text-anchor="middle">GetTrieNodes (snap/1)</text><text class="s" x="825" y="196" text-anchor="middle">healing only; dropped in snap/2</text>
       <text class="s" x="20" y="240">Geth splits accounts into 16 concurrent ranges; Nethermind into 8 partitions by default.</text>
       <text class="s" x="20" y="260">Message names from the snap protocol as implemented in Geth; snap/2 adds GetAccessLists.</text>
+    </svg>
+    <svg class="arch narrow" viewBox="0 0 360 412" role="img" aria-label="Account key space split into chunks downloaded at different pivots (phone layout)">
+      <defs><marker id="ah34" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
+      <text x="10" y="34" text-anchor="start" font-weight="600">Account key space 0x00… → 0xff…, split into</text>
+      <text x="10" y="50" text-anchor="start" font-weight="600">parallel ranges</text>
+      <rect class="bx disk" x="10" y="60" width="39" height="34" rx="8"/>
+      <text x="29.5" y="81" text-anchor="middle">P1</text>
+      <rect class="bx disk" x="53" y="60" width="39" height="34" rx="8"/>
+      <text x="72.5" y="81" text-anchor="middle">P1</text>
+      <rect class="bx disk" x="96" y="60" width="39" height="34" rx="8"/>
+      <text x="115.5" y="81" text-anchor="middle">P2</text>
+      <rect class="bx disk" x="139" y="60" width="39" height="34" rx="8"/>
+      <text x="158.5" y="81" text-anchor="middle">P2</text>
+      <rect class="bx disk" x="182" y="60" width="39" height="34" rx="8"/>
+      <text x="201.5" y="81" text-anchor="middle">P3</text>
+      <rect class="bx disk" x="225" y="60" width="39" height="34" rx="8"/>
+      <text x="244.5" y="81" text-anchor="middle">P3</text>
+      <rect class="bx" x="268" y="60" width="39" height="34" rx="8"/>
+      <text x="287.5" y="81" text-anchor="middle">–</text>
+      <rect class="bx" x="311" y="60" width="39" height="34" rx="8"/>
+      <text x="330.5" y="81" text-anchor="middle">–</text>
+      <text class="s" x="10" y="109" text-anchor="start">P = the pivot a range was fetched at; – = still</text>
+      <text class="s" x="10" y="124" text-anchor="start">pending. Each range is valid for the root it was</text>
+      <text class="s" x="10" y="139" text-anchor="start">fetched at. Together they form a patchwork of</text>
+      <text class="s" x="10" y="154" text-anchor="start">several states, not one.</text>
+      <text x="10" y="186" text-anchor="start" font-weight="600">Requests per range</text>
+      <rect class="bx" x="10" y="196" width="165" height="64" rx="8"/>
+      <text x="92.5" y="224.5" text-anchor="middle">GetAccountRange</text>
+      <text class="s" x="92.5" y="240.5" text-anchor="middle">accounts + edge proof</text>
+      <rect class="bx" x="185" y="196" width="165" height="64" rx="8"/>
+      <text x="267.5" y="217" text-anchor="middle">GetStorageRanges</text>
+      <text class="s" x="267.5" y="233" text-anchor="middle">slots of returned</text>
+      <text class="s" x="267.5" y="248" text-anchor="middle">accounts</text>
+      <rect class="bx" x="10" y="268" width="165" height="64" rx="8"/>
+      <text x="92.5" y="296.5" text-anchor="middle">GetByteCodes</text>
+      <text class="s" x="92.5" y="312.5" text-anchor="middle">code by hash</text>
+      <rect class="bx hl" x="185" y="268" width="165" height="64" rx="8"/>
+      <text x="267.5" y="289" text-anchor="middle">GetTrieNodes</text>
+      <text class="s" x="267.5" y="305" text-anchor="middle">snap/1 healing only;</text>
+      <text class="s" x="267.5" y="320" text-anchor="middle">dropped in snap/2</text>
+      <text class="s" x="10" y="347" text-anchor="start">Geth splits accounts into 16 concurrent ranges;</text>
+      <text class="s" x="10" y="362" text-anchor="start">Nethermind into 8 partitions by default. Message</text>
+      <text class="s" x="10" y="377" text-anchor="start">names from the snap protocol as implemented in</text>
+      <text class="s" x="10" y="392" text-anchor="start">Geth; snap/2 adds GetAccessLists.</text>
     </svg>
   </div><figcaption>Illustrative chunk layout. Range counts: [[geth:eth/protocols/snap/sync.go@accountConcurrency = 16|sync.go]] [[nethermind:src/Nethermind/Nethermind.Blockchain/Synchronization/SyncConfig.cs@public int SnapSyncAccountRangePartitionCount { get; set; } = 8;|SyncConfig.cs]]</figcaption></figure>
   <div class="chips">
@@ -224,7 +314,7 @@
     <p>snap/2 (EIP-8189) builds on block access lists (EIP-7928, Glamsterdam/Amsterdam). Every block now lists the accounts and slots it changed, with their new values. So when the pivot moves from P1 to P3, a syncing node can fetch the lists for the blocks in between and apply them to the ranges it already has. Once the flat state is consistent at one pivot, the trie is generated locally in one pass. GetTrieNodes is dropped and GetAccessLists is added. [[geth:eth/protocols/snap/protocol.go@// different protocol versions. snap/2 adds GetAccessLists/AccessLists (0x08/0x09).|protocol.go]] [[nethermind:src/Nethermind/Nethermind.Network/SnapP2PCapabilityResolver.cs@// snap/2 drops GetTrieNodes/TrieNodes (EIP-8189). Only advertise it once we no longer need|SnapP2PCapabilityResolver.cs]]</p>
   </div>
   <figure><div class="fig">
-    <svg class="arch" viewBox="0 0 960 260" role="img" aria-label="snap/1 healing compared with snap/2 BAL catch-up">
+    <svg class="arch wide" viewBox="0 0 960 260" role="img" aria-label="snap/1 healing compared with snap/2 BAL catch-up">
       <defs><marker id="ah9" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
       <text x="20" y="24" font-weight="600">snap/1</text>
       <rect class="bx disk" x="20" y="36" width="300" height="44" rx="8"/><text x="170" y="63" text-anchor="middle">ranges at P1, P2, P3</text>
@@ -239,6 +329,39 @@
       <path class="ar" style="marker-end:url(#ah9)" d="M320 158H348"/><path class="ar" style="marker-end:url(#ah9)" d="M570 158H598"/><path class="ar" style="marker-end:url(#ah9)" d="M800 158H828"/>
       <text class="s" x="20" y="218">Illustrative. snap/2 assumes SELFDESTRUCT can no longer wipe storage (EIP-6780), because a wipe would not appear in the access lists.</text>
       <text class="s" x="20" y="238">BALs exist only for blocks after the fork that introduces them, so snap/2 cannot be used on a chain head that predates it.</text>
+    </svg>
+    <svg class="arch narrow" viewBox="0 0 360 571" role="img" aria-label="snap/1 healing compared with snap/2 BAL catch-up (phone layout)">
+      <defs><marker id="ah35" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
+      <text x="10" y="34" text-anchor="start" font-weight="600">snap/1</text>
+      <rect class="bx disk" x="10" y="44" width="340" height="34" rx="8"/>
+      <text x="180" y="65" text-anchor="middle">ranges at P1, P2, P3</text>
+      <path class="ar" d="M180 78V96" style="marker-end:url(#ah35)"/>
+      <rect class="bx hl" x="10" y="98" width="340" height="49" rx="8"/>
+      <text x="180" y="119" text-anchor="middle">heal: request changed trie nodes</text>
+      <text class="s" x="180" y="135" text-anchor="middle">many round trips, peers must still hold them</text>
+      <path class="ar" d="M180 147V165" style="marker-end:url(#ah35)"/>
+      <rect class="bx" x="10" y="167" width="340" height="34" rx="8"/>
+      <text x="180" y="188" text-anchor="middle">consistent at P4</text>
+      <text x="10" y="225" text-anchor="start" font-weight="600">snap/2</text>
+      <rect class="bx disk" x="10" y="235" width="340" height="34" rx="8"/>
+      <text x="180" y="256" text-anchor="middle">ranges at P1, P2, P3</text>
+      <path class="ar" d="M180 269V287" style="marker-end:url(#ah35)"/>
+      <rect class="bx mem" x="10" y="289" width="340" height="49" rx="8"/>
+      <text x="180" y="310" text-anchor="middle">apply BAL diffs</text>
+      <text class="s" x="180" y="326" text-anchor="middle">P1→P4, P2→P4, P3→P4</text>
+      <path class="ar" d="M180 338V356" style="marker-end:url(#ah35)"/>
+      <rect class="bx mem" x="10" y="358" width="340" height="49" rx="8"/>
+      <text x="180" y="379" text-anchor="middle">generate trie</text>
+      <text class="s" x="180" y="395" text-anchor="middle">local, one pass</text>
+      <path class="ar" d="M180 407V425" style="marker-end:url(#ah35)"/>
+      <rect class="bx" x="10" y="427" width="340" height="34" rx="8"/>
+      <text x="180" y="448" text-anchor="middle">check root</text>
+      <text class="s" x="10" y="476" text-anchor="start">Illustrative. snap/2 assumes SELFDESTRUCT can no</text>
+      <text class="s" x="10" y="491" text-anchor="start">longer wipe storage (EIP-6780), because a wipe</text>
+      <text class="s" x="10" y="506" text-anchor="start">would not appear in the access lists. BALs exist</text>
+      <text class="s" x="10" y="521" text-anchor="start">only for blocks after the fork that introduces</text>
+      <text class="s" x="10" y="536" text-anchor="start">them, so snap/2 cannot be used on a chain head</text>
+      <text class="s" x="10" y="551" text-anchor="start">that predates it.</text>
     </svg>
   </div></figure>
   <div class="chips">
@@ -291,7 +414,7 @@
   <h2>Erigon downloads the database, not just the state</h2>
   <div class="prose"><p>Erigon 3 stores old blocks and settled state in immutable files (see <a href="storage.html">storage</a>). The same files are published, and a new node downloads them over BitTorrent and HTTP webseeds. Which files to trust comes from a list of file names and hashes built into the release. Once the files are in place, the Execution stage starts from the block the state files end at, and staged sync covers the rest.</p></div>
   <figure><div class="fig">
-    <svg class="arch" viewBox="0 0 960 250" role="img" aria-label="Erigon snapshot download flow">
+    <svg class="arch wide" viewBox="0 0 960 250" role="img" aria-label="Erigon snapshot download flow">
       <defs><marker id="ah10" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
       <rect class="bx ext" x="20" y="40" width="170" height="60" rx="9"/><text x="105" y="65" text-anchor="middle">chain.toml</text><text class="s" x="105" y="84" text-anchor="middle">name → hash, embedded</text>
       <rect class="bx" x="220" y="40" width="170" height="60" rx="9"/><text x="305" y="65" text-anchor="middle">prune filter</text><text class="s" x="305" y="84" text-anchor="middle">skip old history</text>
@@ -302,6 +425,35 @@
       <rect class="bx" x="420" y="140" width="170" height="44" rx="9"/><text x="505" y="167" text-anchor="middle">seed to others</text>
       <path class="ar d" style="marker-end:url(#ah10)" d="M505 100V138"/>
       <text class="s" x="20" y="225">Simplified from the downloader README and the Snapshots stage. File names and hashes are fixed per release.</text>
+    </svg>
+    <svg class="arch narrow" viewBox="0 0 360 418" role="img" aria-label="Erigon snapshot download flow (phone layout)">
+      <defs><marker id="ah36" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
+      <rect class="bx ext" x="10" y="10" width="340" height="49" rx="8"/>
+      <text x="180" y="31" text-anchor="middle">chain.toml</text>
+      <text class="s" x="180" y="47" text-anchor="middle">name → hash, embedded</text>
+      <path class="ar" d="M180 59V77" style="marker-end:url(#ah36)"/>
+      <rect class="bx" x="10" y="79" width="340" height="49" rx="8"/>
+      <text x="180" y="100" text-anchor="middle">prune filter</text>
+      <text class="s" x="180" y="116" text-anchor="middle">skip old history</text>
+      <path class="ar" d="M95 128V146" style="marker-end:url(#ah36)"/>
+      <rect class="bx disk" x="10" y="148" width="159" height="67" rx="8"/>
+      <text x="89.5" y="169" text-anchor="middle">BitTorrent +</text>
+      <text x="89.5" y="187" text-anchor="middle">webseeds</text>
+      <text class="s" x="89.5" y="203" text-anchor="middle">.seg / .kv files</text>
+      <rect class="bx" x="191" y="148" width="159" height="67" rx="8"/>
+      <text x="270.5" y="185.5" text-anchor="middle">seed to others</text>
+      <path class="ar d" d="M169 181.5H189" style="marker-end:url(#ah36)"/>
+      <path class="ar" d="M95 215V233" style="marker-end:url(#ah36)"/>
+      <rect class="bx mem" x="10" y="235" width="340" height="49" rx="8"/>
+      <text x="180" y="256" text-anchor="middle">Snapshots stage</text>
+      <text class="s" x="180" y="272" text-anchor="middle">index, fill DB</text>
+      <path class="ar" d="M180 284V302" style="marker-end:url(#ah36)"/>
+      <rect class="bx hl" x="10" y="304" width="340" height="49" rx="8"/>
+      <text x="180" y="325" text-anchor="middle">Execution</text>
+      <text class="s" x="180" y="341" text-anchor="middle">from commitment block</text>
+      <text class="s" x="10" y="368" text-anchor="start">Simplified from the downloader README and the</text>
+      <text class="s" x="10" y="383" text-anchor="start">Snapshots stage. File names and hashes are fixed</text>
+      <text class="s" x="10" y="398" text-anchor="start">per release.</text>
     </svg>
   </div></figure>
   <div class="cols">
@@ -336,7 +488,7 @@
   <h2>Headers are fetched from the head down</h2>
   <div class="prose"><p>After the Merge, the execution client no longer chooses the best chain itself. The consensus client tells it the head through <code>forkchoiceUpdated</code> (see <a href="block-import.html#fcu">block import</a>). A syncing node therefore downloads headers <b>backwards</b> from that trusted head, checking that each header's hash matches its child's <code>parentHash</code>, until it reaches what it already has. Bodies and state come after.</p></div>
   <figure><div class="fig">
-    <svg class="arch" viewBox="0 0 960 200" role="img" aria-label="Headers downloaded backwards from the consensus head">
+    <svg class="arch wide" viewBox="0 0 960 200" role="img" aria-label="Headers downloaded backwards from the consensus head">
       <defs><marker id="ah11" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
       <rect class="bx disk" x="20" y="60" width="150" height="50" rx="9"/><text x="95" y="83" text-anchor="middle">local chain</text><text class="s" x="95" y="100" text-anchor="middle">genesis or last synced</text>
       <rect class="bx" x="230" y="60" width="90" height="50" rx="9"/><text x="275" y="90" text-anchor="middle">h−3</text>
@@ -348,6 +500,32 @@
       <path class="ar d" style="marker-end:url(#ah11)" d="M620 85H582"/><path class="ar d" style="marker-end:url(#ah11)" d="M490 85H452"/><path class="ar d" style="marker-end:url(#ah11)" d="M360 85H322"/><path class="ar d" style="marker-end:url(#ah11)" d="M230 85H172"/>
       <text class="s" x="230" y="140">fetched right to left; each header proven by its child's parentHash</text>
       <text class="s" x="20" y="180">Illustrative. Real downloads fetch headers in large batches and may keep several disjoint segments.</text>
+    </svg>
+    <svg class="arch narrow" viewBox="0 0 360 316" role="img" aria-label="Headers downloaded backwards from the consensus head (phone layout)">
+      <defs><marker id="ah37" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
+      <rect class="bx ext" x="10" y="10" width="340" height="49" rx="8"/>
+      <text x="180" y="31" text-anchor="middle">consensus client</text>
+      <text class="s" x="180" y="47" text-anchor="middle">forkchoiceUpdated</text>
+      <path class="ar" d="M180 59V77" style="marker-end:url(#ah37)"/>
+      <rect class="bx hl" x="10" y="79" width="340" height="34" rx="8"/>
+      <text x="180" y="100" text-anchor="middle">head h</text>
+      <path class="ar d" d="M180 113V131" style="marker-end:url(#ah37)"/>
+      <rect class="bx" x="10" y="133" width="98.6667" height="34" rx="8"/>
+      <text x="59.3333" y="154" text-anchor="middle">h−1</text>
+      <rect class="bx" x="130.667" y="133" width="98.6667" height="34" rx="8"/>
+      <text x="180" y="154" text-anchor="middle">h−2</text>
+      <rect class="bx" x="251.333" y="133" width="98.6667" height="34" rx="8"/>
+      <text x="300.667" y="154" text-anchor="middle">h−3</text>
+      <path class="ar d" d="M108.667 150H128.667" style="marker-end:url(#ah37)"/>
+      <path class="ar d" d="M229.333 150H249.333" style="marker-end:url(#ah37)"/>
+      <path class="ar d" d="M300 167V185" style="marker-end:url(#ah37)"/>
+      <rect class="bx disk" x="10" y="187" width="340" height="49" rx="8"/>
+      <text x="180" y="208" text-anchor="middle">local chain</text>
+      <text class="s" x="180" y="224" text-anchor="middle">genesis or last synced</text>
+      <text class="s" x="10" y="251" text-anchor="start">fetched from the head backwards; each header</text>
+      <text class="s" x="10" y="266" text-anchor="start">proven by its child’s parentHash. Illustrative.</text>
+      <text class="s" x="10" y="281" text-anchor="start">Real downloads fetch headers in large batches and</text>
+      <text class="s" x="10" y="296" text-anchor="start">may keep several disjoint segments.</text>
     </svg>
   </div></figure>
   <div class="chips">
