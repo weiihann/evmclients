@@ -20,6 +20,9 @@
  "besu:app/src/main/java/org/hyperledger/besu/cli/options/ApiConfigurationOptions.java@private final Double estimateGasToleranceRatio = 0.015;": {
   "line": 53
  },
+ "besu:app/src/main/java/org/hyperledger/besu/cli/options/ApiConfigurationOptions.java@private final Long maxTraceFilterRange = 1000L;": {
+  "line": 99
+ },
  "besu:app/src/main/java/org/hyperledger/besu/cli/options/EvmOptions.java@private boolean enableEvmV2 = false;": {
   "line": 84
  },
@@ -104,11 +107,26 @@
  "besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/jsonrpc/JsonRpcHttpService.java@private final Map<String, JsonRpcMethod> rpcMethods;": {
   "line": 123
  },
+ "besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/jsonrpc/RpcApis.java@DEBUG,": {
+  "line": 24
+ },
  "besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/jsonrpc/RpcApis.java@DEFAULT_RPC_APIS = Arrays.asList(\"ETH\", \"NET\", \"WEB3\");": {
   "line": 38
  },
+ "besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/jsonrpc/RpcApis.java@TRACE,": {
+  "line": 31
+ },
  "besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/jsonrpc/authentication/EngineAuthService.java@private static final int JWT_EXPIRATION_TIME_IN_SECONDS = 60;": {
   "line": 49
+ },
+ "besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/jsonrpc/internal/methods/AbstractBlockParameterMethod.java@// For now act like we are not mining and just return latest.": {
+  "line": 55
+ },
+ "besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/jsonrpc/internal/methods/AbstractBlockParameterMethod.java@return posRelatedResult(request, BlockchainQueries::finalizedBlockHeader);": {
+  "line": 64
+ },
+ "besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/jsonrpc/internal/methods/AbstractBlockParameterMethod.java@return resultByBlockNumber(request, blockchainQueriesSupplier.get().headBlockNumber());": {
+  "line": 60
  },
  "besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/jsonrpc/internal/methods/engine/EngineForkchoiceUpdatedV1.java@mergeCoordinator.updateForkChoice(": {
   "line": 221
@@ -1025,6 +1043,9 @@
  "erigon:rpc/jsonrpc/eth_accounts.go@func (api *APIImpl) GetBalance(": {
   "line": 74
  },
+ "erigon:rpc/jsonrpc/eth_block.go@if block := api.pendingBlock(); block != nil {": {
+  "line": 506
+ },
  "erigon:rpc/jsonrpc/eth_call.go@estimateGasErrorRatio = 0.015": {
   "line": 93
  },
@@ -1037,6 +1058,9 @@
  "erigon:rpc/jsonrpc/eth_receipts.go@it, err := tx.IndexRange(kv.LogAddrIdx, addr[:], int(from), int(to), asc, kv.Unlim)": {
   "line": 484
  },
+ "erigon:rpc/jsonrpc/trace_filtering.go@it, err := tx.IndexRange(kv.TracesFromIdx, addr[:], int(from), int(to), order.Asc, kv.Unlim)": {
+  "line": 269
+ },
  "erigon:rpc/rpccfg/rpccfg.go@WriteTimeout: 30 * time.Minute,": {
   "line": 56
  },
@@ -1046,11 +1070,20 @@
  "erigon:rpc/rpchelper/helper.go@cacheView, err := stateCache.View(ctx, tx)": {
   "line": 170
  },
+ "erigon:rpc/rpchelper/helper.go@case rpc.PendingBlockNumber, rpc.LatestExecutedBlockNumber:": {
+  "line": 125
+ },
  "erigon:rpc/rpchelper/helper.go@return CreateLatestCachedStateReader(cacheView, tx), nil": {
   "line": 175
  },
  "erigon:rpc/rpchelper/helper.go@return state.NewHistoryReaderV3(tx, txNum), nil": {
   "line": 197
+ },
+ "erigon:rpc/rpchelper/rpc_block.go@forkchoiceFinalizedHash := rawdb.ReadForkchoiceFinalized(tx)": {
+  "line": 56
+ },
+ "erigon:rpc/rpchelper/rpc_block.go@func GetLatestBlockNumber(tx kv.Tx) (uint64, error) {": {
+  "line": 38
  },
  "erigon:rpc/service.go@func suitableCallbacks(": {
   "line": 141
@@ -1424,6 +1457,15 @@
  "geth:crypto/signature_cgo.go@\"github.com/ethereum/go-ethereum/crypto/secp256k1\"": {
   "line": 28
  },
+ "geth:eth/api_backend.go@block, _, _ := b.eth.miner.Pending()": {
+  "line": 93
+ },
+ "geth:eth/api_backend.go@return b.eth.blockchain.CurrentBlock(), nil": {
+  "line": 101
+ },
+ "geth:eth/api_backend.go@return nil, errors.New(\"finalized block not found\")": {
+  "line": 106
+ },
  "geth:eth/api_backend.go@stateDb, err = b.eth.BlockChain().HistoricState(": {
   "line": 262
  },
@@ -1637,6 +1679,9 @@
  "geth:eth/protocols/snap/syncv2.go@maxCatchUpBlocks = params.FullImmutabilityThreshold": {
   "line": 66
  },
+ "geth:eth/tracers/api.go@defaultTraceTimeout = 5 * time.Second": {
+  "line": 52
+ },
  "geth:internal/ethapi/api.go@const estimateGasErrorRatio = 0.015": {
   "line": 54
  },
@@ -1651,6 +1696,9 @@
  },
  "geth:miner/payload_building.go@// Setup the timer for terminating the process if SECONDS_PER_SLOT (12s in": {
   "line": 313
+ },
+ "geth:miner/pending.go@const pendingTTL = 2 * time.Second": {
+  "line": 29
  },
  "geth:miner/worker.go@// Split the pending transactions into locals and remotes.": {
   "line": 621
@@ -1783,6 +1831,15 @@
  },
  "nethermind:Directory.Packages.props@<PackageVersion Include=\"Nethermind.Crypto.SecP256r1\" Version=\"1.1.0\" />": {
   "line": 61
+ },
+ "nethermind:src/Nethermind/Nethermind.Blockchain/BlockTree.cs@public Hash256? PendingHash => Head?.Hash;": {
+  "line": 1687
+ },
+ "nethermind:src/Nethermind/Nethermind.Blockchain/Find/IBlockFinder.cs@BlockParameterType.Latest => FindLatestBlock(),": {
+  "line": 98
+ },
+ "nethermind:src/Nethermind/Nethermind.Blockchain/Find/IBlockFinder.cs@public BlockHeader? FindFinalizedHeader() => FinalizedHash is null ? null : FindHeader(FinalizedHash, BlockTreeLookupOptions.None);": {
+  "line": 82
  },
  "nethermind:src/Nethermind/Nethermind.Blockchain/Receipts/IReceiptConfig.cs@int MaxBlockDepth": {
   "line": 47
@@ -1946,6 +2003,9 @@
  "nethermind:src/Nethermind/Nethermind.Init/Modules/WorldStateDbDeciderModule.cs@// Flat state can always serve snap requests; set before InitializeNetwork registers capabilities.": {
   "line": 45
  },
+ "nethermind:src/Nethermind/Nethermind.JsonRpc.TraceStore/ITraceStoreConfig.cs@Description = \"Whether to enable the TraceStore plugin. If enabled, traces come from the database whenever possible.\", DefaultValue = \"false\")]": {
+  "line": 11
+ },
  "nethermind:src/Nethermind/Nethermind.JsonRpc/IJsonRpcConfig.cs@DefaultValue = \"100000000\")]": {
   "line": 101
  },
@@ -1978,6 +2038,9 @@
  },
  "nethermind:src/Nethermind/Nethermind.JsonRpc/JsonRpcService.cs@IRpcModule rpcModule = await _rpcModuleProvider.Rent(method);": {
   "line": 128
+ },
+ "nethermind:src/Nethermind/Nethermind.JsonRpc/Modules/Eth/EthRpcModule.cs@blockForRpc.Hash = null;": {
+  "line": 753
  },
  "nethermind:src/Nethermind/Nethermind.JsonRpc/Modules/Eth/EthRpcModule.cs@public Task<ResultWrapper<UInt256?>> eth_getBalance(": {
   "line": 188
@@ -2756,8 +2819,14 @@
  "reth:crates/rpc/rpc-engine-api/src/engine_api.rs@async fn get_blobs_v4(": {
   "line": 1759
  },
+ "reth:crates/rpc/rpc-eth-api/src/helpers/pending_block.rs@Instant::now() + Duration::from_secs(1),": {
+  "line": 230
+ },
  "reth:crates/rpc/rpc-eth-api/src/helpers/state.rs@self.spawn_blocking_io_with_state(block_id.unwrap_or_default(), ": {
   "line": 84
+ },
+ "reth:crates/rpc/rpc-eth-types/src/builder/config.rs@pending_block_kind: PendingBlockKind::Full,": {
+  "line": 147
  },
  "reth:crates/rpc/rpc-eth-types/src/builder/config.rs@pub const DEFAULT_STALE_FILTER_TTL: Duration = Duration::from_secs(5 * 60);": {
   "line": 19
@@ -2774,20 +2843,32 @@
  "reth:crates/rpc/rpc-server-types/src/constants.rs@pub const DEFAULT_HTTP_RPC_PORT: u16 = 8545;": {
   "line": 4
  },
+ "reth:crates/rpc/rpc-server-types/src/constants.rs@pub const DEFAULT_MAX_TRACE_FILTER_BLOCKS: u64 = 100;": {
+  "line": 19
+ },
  "reth:crates/rpc/rpc-server-types/src/constants.rs@pub const ESTIMATE_GAS_ERROR_RATIO: f64 = 0.015;": {
   "line": 125
  },
  "reth:crates/rpc/rpc-server-types/src/constants.rs@pub const RPC_DEFAULT_GAS_CAP: u64 = 50_000_000;": {
   "line": 120
  },
+ "reth:crates/rpc/rpc-server-types/src/module.rs@    Ots,": {
+  "line": 316
+ },
  "reth:crates/rpc/rpc-server-types/src/module.rs@pub const STANDARD_MODULES: [RethRpcModule; 3] =": {
   "line": 31
+ },
+ "reth:crates/rpc/rpc-server-types/src/module.rs@pub enum RethRpcModule {": {
+  "line": 296
  },
  "reth:crates/rpc/rpc/src/eth/filter.rs@const MAX_HEADERS_RANGE: u64 = 1_000;": {
   "line": 79
  },
  "reth:crates/rpc/rpc/src/eth/filter.rs@if !filter.matches_bloom(header.logs_bloom()) {": {
   "line": 530
+ },
+ "reth:crates/rpc/rpc/src/trace.rs@pub async fn trace_filter(": {
+  "line": 381
  },
  "reth:crates/stages/stages/src/stages/headers.rs@/// NOTE: This stage downloads headers in reverse and pushes them to the ETL [`Collector`]. It then": {
   "line": 41
@@ -2839,6 +2920,12 @@
  },
  "reth:crates/storage/provider/src/providers/database/provider.rs@// Write to all backends in parallel.": {
   "line": 626
+ },
+ "reth:crates/storage/storage-api/src/block_id.rs@BlockNumberOrTag::Latest => self.best_block_number()?,": {
+  "line": 63
+ },
+ "reth:crates/storage/storage-api/src/block_id.rs@self.finalized_block_number()?.ok_or(ProviderError::FinalizedBlockNotFound)?": {
+  "line": 72
  },
  "reth:crates/storage/storage-overlay/src/provider.rs@.get_by_encoded_key::<tables::HashedAccounts>(&hashed_address)": {
   "line": 535

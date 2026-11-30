@@ -8,8 +8,10 @@
     <li><a href="#glance">02 · At a glance</a></li>
     <li><a href="#call">03 · eth_call and eth_estimateGas</a></li>
     <li><a href="#logs">04 · eth_getLogs</a></li>
-    <li><a href="#filters">05 · Filters and subscriptions</a></li>
-    <li><a href="#differ">06 · What actually differs</a></li>
+    <li><a href="#tags">05 · Block tags</a></li>
+    <li><a href="#tracing">06 · Tracing: debug and trace</a></li>
+    <li><a href="#filters">07 · Filters and subscriptions</a></li>
+    <li><a href="#differ">08 · What actually differs</a></li>
   </ul>
 </div>
 <section id="path">
@@ -226,8 +228,101 @@
   </div>
   </div><figcaption>Erigon answers from inverted indexes by default; Geth indexes a recent window; Besu keeps a cache of header blooms; Nethermind and Reth scan headers unless Nethermind’s optional index is on.</figcaption></figure>
 </section>
+<section id="tags">
+  <div class="eyebrow">05 · Block tags</div>
+  <h2>What “latest”, “safe”, “finalized” and “pending” mean</h2>
+  <div class="prose"><p>Most read methods take a block tag instead of a number. <code>latest</code> is the head the consensus client chose. <code>safe</code> and <code>finalized</code> are the other two hashes in its last <code>forkchoiceUpdated</code>, so they only exist once the node has followed the chain for a while. <code>pending</code> is the one tag the spec leaves loose, and here the clients really differ: some build a block from the pool, some just answer with the head.</p></div>
+  <div class="chips">
+    <button class="chip" data-focus-client="all" aria-pressed="true">all</button>
+    <button class="chip c-geth" data-focus-client="geth">geth</button>
+    <button class="chip c-nethermind" data-focus-client="nethermind">nethermind</button>
+    <button class="chip c-besu" data-focus-client="besu">besu</button>
+    <button class="chip c-erigon" data-focus-client="erigon">erigon</button>
+    <button class="chip c-reth" data-focus-client="reth">reth</button>
+  </div>
+  <figure><div class="fig">
+  <table class="tbl">
+    <thead><tr><th></th>
+      <th class="c-geth" data-client="geth"><span class="dot"></span>Geth</th>
+      <th class="c-nethermind" data-client="nethermind"><span class="dot"></span>Nethermind</th>
+      <th class="c-besu" data-client="besu"><span class="dot"></span>Besu</th>
+      <th class="c-erigon" data-client="erigon"><span class="dot"></span>Erigon</th>
+      <th class="c-reth" data-client="reth"><span class="dot"></span>Reth</th></tr></thead>
+    <tbody>
+    <tr><th>latest</th>
+      <td data-client="geth">current head [[geth:eth/api_backend.go@return b.eth.blockchain.CurrentBlock(), nil|api_backend.go]]</td>
+      <td data-client="nethermind">head [[nethermind:src/Nethermind/Nethermind.Blockchain/Find/IBlockFinder.cs@BlockParameterType.Latest => FindLatestBlock(),|IBlockFinder.cs]]</td>
+      <td data-client="besu">head block number [[besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/jsonrpc/internal/methods/AbstractBlockParameterMethod.java@return resultByBlockNumber(request, blockchainQueriesSupplier.get().headBlockNumber());|AbstractBlockParameterMethod.java]]</td>
+      <td data-client="erigon">forkchoice head, else last executed block [[erigon:rpc/rpchelper/rpc_block.go@func GetLatestBlockNumber(tx kv.Tx) (uint64, error) {|rpc_block.go]]</td>
+      <td data-client="reth">best block [[reth:crates/storage/storage-api/src/block_id.rs@BlockNumberOrTag::Latest => self.best_block_number()?,|block_id.rs]]</td></tr>
+    <tr><th>safe / finalized</th>
+      <td data-client="geth">from forkchoice; error if not set yet [[geth:eth/api_backend.go@return nil, errors.New("finalized block not found")|api_backend.go]]</td>
+      <td data-client="nethermind">stored forkchoice hashes [[nethermind:src/Nethermind/Nethermind.Blockchain/Find/IBlockFinder.cs@public BlockHeader? FindFinalizedHeader() => FinalizedHash is null ? null : FindHeader(FinalizedHash, BlockTreeLookupOptions.None);|IBlockFinder.cs]]</td>
+      <td data-client="besu">from forkchoice [[besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/jsonrpc/internal/methods/AbstractBlockParameterMethod.java@return posRelatedResult(request, BlockchainQueries::finalizedBlockHeader);|AbstractBlockParameterMethod.java]]</td>
+      <td data-client="erigon">stored forkchoice hashes; error if unknown [[erigon:rpc/rpchelper/rpc_block.go@forkchoiceFinalizedHash := rawdb.ReadForkchoiceFinalized(tx)|rpc_block.go]]</td>
+      <td data-client="reth">error if not set yet [[reth:crates/storage/storage-api/src/block_id.rs@self.finalized_block_number()?.ok_or(ProviderError::FinalizedBlockNotFound)?|block_id.rs]]</td></tr>
+    <tr><th>pending</th>
+      <td data-client="geth">a block built from the pool on top of the head [[geth:eth/api_backend.go@block, _, _ := b.eth.miner.Pending()|api_backend.go]], cached for 2 s per head [[geth:miner/pending.go@const pendingTTL = 2 * time.Second|pending.go]]</td>
+      <td data-client="nethermind">the head itself [[nethermind:src/Nethermind/Nethermind.Blockchain/BlockTree.cs@public Hash256? PendingHash => Head?.Hash;|BlockTree.cs]]; block methods blank its hash, nonce and miner [[nethermind:src/Nethermind/Nethermind.JsonRpc/Modules/Eth/EthRpcModule.cs@blockForRpc.Hash = null;|EthRpcModule.cs]]</td>
+      <td data-client="besu">same as latest [[besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/jsonrpc/internal/methods/AbstractBlockParameterMethod.java@// For now act like we are not mining and just return latest.|AbstractBlockParameterMethod.java]]</td>
+      <td data-client="erigon">state reads use the last executed block [[erigon:rpc/rpchelper/helper.go@case rpc.PendingBlockNumber, rpc.LatestExecutedBlockNumber:|helper.go]]; <code>eth_getBlockByNumber</code> returns the last pending block it was sent, if any [[erigon:rpc/jsonrpc/eth_block.go@if block := api.pendingBlock(); block != nil {|eth_block.go]]</td>
+      <td data-client="reth">a block built from the pool on top of the head, cached about 1 s [[reth:crates/rpc/rpc-eth-api/src/helpers/pending_block.rs@Instant::now() + Duration::from_secs(1),|pending_block.rs]]; can be set to empty or none [[reth:crates/rpc/rpc-eth-types/src/builder/config.rs@pending_block_kind: PendingBlockKind::Full,|config.rs]]</td></tr>
+    </tbody>
+  </table>
+  </div><figcaption>The pending row is the one to check before relying on it in a wallet: three different behaviours across five clients.</figcaption></figure>
+</section>
+<section id="tracing">
+  <div class="eyebrow">06 · Tracing</div>
+  <h2>debug_* and trace_*: replaying a transaction to watch it</h2>
+  <div class="prose"><p>Tracing re-runs a transaction or block with a tracer attached, then reports every call, state change or opcode. There are two families. <code>debug_trace*</code> comes from Geth and takes a named tracer (call tree, prestate, opcode log). <code>trace_*</code> comes from the old Parity client and returns a flat list of calls; <code>trace_filter</code> searches that list by address across a block range. None of these namespaces is on by default except in Nethermind, which enables <code>trace</code> (see section 02).</p>
+  <p>The interesting split is <code>trace_filter</code>: answering “every call that touched this address” either needs an index or means re-running every block in the range.</p></div>
+  <div class="chips">
+    <button class="chip" data-focus-client="all" aria-pressed="true">all</button>
+    <button class="chip c-geth" data-focus-client="geth">geth</button>
+    <button class="chip c-nethermind" data-focus-client="nethermind">nethermind</button>
+    <button class="chip c-besu" data-focus-client="besu">besu</button>
+    <button class="chip c-erigon" data-focus-client="erigon">erigon</button>
+    <button class="chip c-reth" data-focus-client="reth">reth</button>
+  </div>
+  <figure><div class="fig">
+  <table class="tbl">
+    <thead><tr><th></th>
+      <th class="c-geth" data-client="geth"><span class="dot"></span>Geth</th>
+      <th class="c-nethermind" data-client="nethermind"><span class="dot"></span>Nethermind</th>
+      <th class="c-besu" data-client="besu"><span class="dot"></span>Besu</th>
+      <th class="c-erigon" data-client="erigon"><span class="dot"></span>Erigon</th>
+      <th class="c-reth" data-client="reth"><span class="dot"></span>Reth</th></tr></thead>
+    <tbody>
+    <tr><th>debug_trace*</th>
+      <td data-client="geth">yes; 5 s default timeout [[geth:eth/tracers/api.go@defaultTraceTimeout = 5 * time.Second|tracers/api.go]]</td>
+      <td data-client="nethermind">yes [[nethermind:src/Nethermind/Nethermind.JsonRpc/Modules/DebugModule/DebugRpcModule.cs|DebugRpcModule.cs]]</td>
+      <td data-client="besu">yes, DEBUG namespace [[besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/jsonrpc/RpcApis.java@DEBUG,|RpcApis.java]]</td>
+      <td data-client="erigon">yes [[erigon:rpc/jsonrpc/debug_api.go|debug_api.go]]</td>
+      <td data-client="reth">yes [[reth:crates/rpc/rpc-server-types/src/module.rs@pub enum RethRpcModule {|module.rs]]</td></tr>
+    <tr><th>trace_* (Parity style)</th>
+      <td data-client="geth">no trace namespace; a flat call tracer gives the same shape through debug_* [[geth:eth/tracers/native/call_flat.go|call_flat.go]]</td>
+      <td data-client="nethermind">yes, on by default [[nethermind:src/Nethermind/Nethermind.JsonRpc/Modules/Trace/TraceRpcModule.cs|TraceRpcModule.cs]]</td>
+      <td data-client="besu">yes, TRACE namespace [[besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/jsonrpc/RpcApis.java@TRACE,|RpcApis.java]]</td>
+      <td data-client="erigon">yes [[erigon:rpc/jsonrpc/trace_api.go|trace_api.go]]</td>
+      <td data-client="reth">yes [[reth:crates/rpc/rpc/src/trace.rs@pub async fn trace_filter(|trace.rs]]</td></tr>
+    <tr><th>trace_filter</th>
+      <td data-client="geth">—</td>
+      <td data-client="nethermind">replays blocks by default; an optional TraceStore plugin, off by default, keeps traces for the last 10,000 blocks [[nethermind:src/Nethermind/Nethermind.JsonRpc.TraceStore/ITraceStoreConfig.cs@Description = "Whether to enable the TraceStore plugin. If enabled, traces come from the database whenever possible.", DefaultValue = "false")]|ITraceStoreConfig.cs]]</td>
+      <td data-client="besu">replays blocks, up to 1,000 per call [[besu:app/src/main/java/org/hyperledger/besu/cli/options/ApiConfigurationOptions.java@private final Long maxTraceFilterRange = 1000L;|ApiConfigurationOptions.java]]</td>
+      <td data-client="erigon">when the filter names addresses, looks them up in from/to indexes [[erigon:rpc/jsonrpc/trace_filtering.go@it, err := tx.IndexRange(kv.TracesFromIdx, addr[:], int(from), int(to), order.Asc, kv.Unlim)|trace_filtering.go]]</td>
+      <td data-client="reth">replays blocks, up to 100 per call [[reth:crates/rpc/rpc-server-types/src/constants.rs@pub const DEFAULT_MAX_TRACE_FILTER_BLOCKS: u64 = 100;|constants.rs]]</td></tr>
+    <tr><th>Otterscan (ots_*)</th>
+      <td data-client="geth">no</td>
+      <td data-client="nethermind">no</td>
+      <td data-client="besu">no</td>
+      <td data-client="erigon">yes [[erigon:rpc/jsonrpc/otterscan_api.go|otterscan_api.go]]</td>
+      <td data-client="reth">yes [[reth:crates/rpc/rpc-server-types/src/module.rs@    Ots,|module.rs]]</td></tr>
+    </tbody>
+  </table>
+  </div><figcaption>"no" and "—" mean nothing was found in the pinned source. Tracing old blocks also needs their state, which depends on the node’s pruning; see the storage page.</figcaption></figure>
+</section>
 <section id="filters">
-  <div class="eyebrow">05 · Filters and subscriptions</div>
+  <div class="eyebrow">07 · Filters and subscriptions</div>
   <h2>How long an idle filter lives</h2>
   <div class="prose"><p><code>eth_newFilter</code> creates server-side state that the caller polls with <code>eth_getFilterChanges</code>. If nobody polls, the server drops it after a timeout. WebSocket subscriptions push instead and end with the connection.</p></div>
   <div class="chips">
@@ -258,14 +353,16 @@
   </div></figure>
 </section>
 <section id="differ">
-  <div class="eyebrow">06 · What actually differs</div>
+  <div class="eyebrow">08 · What actually differs</div>
   <h2>Summary</h2>
   <div class="prose"><ul>
     <li><b>On or off.</b> Nethermind (in its mainnet config) and Erigon serve HTTP JSON-RPC out of the box; Geth, Besu and Reth need a flag. Every traced bind address is local-only.</li>
     <li><b>Namespaces.</b> Most start with eth, net and web3. Nethermind turns on far more, including trace and txpool; Erigon adds its own erigon namespace.</li>
     <li><b>Batches.</b> Erigon allows 100 calls per batch; Geth, Nethermind and Besu about 1000; no default limit was found for Reth.</li>
     <li><b>Simulation.</b> Gas caps are 50M (Geth, Erigon, Reth) or 100M (Nethermind, Besu). Every client stops estimateGas at 1.5%.</li>
+    <li><b>Pending.</b> Geth and Reth build a pending block from the pool; Nethermind and Besu answer with the head; Erigon uses its last executed block for state and a streamed pending block, if it has one, for block queries.</li>
+    <li><b>Tracing.</b> All five serve <code>debug_trace*</code>. Geth alone has no <code>trace_*</code> namespace. For <code>trace_filter</code>, Erigon uses address indexes; the others re-run blocks, capped at 1,000 (Besu) or 100 (Reth).</li>
     <li><b>Logs.</b> The biggest design difference. Erigon looks up an inverted index, Geth a recent-window index, Besu a bloom cache; Nethermind and Reth scan header blooms. Range limits follow: 1,000 blocks for Erigon, 5,000 for Besu, 10,000 for Nethermind without its index, 100,000 for Reth, none for Geth.</li>
   </ul></div>
-  <div class="callout"><b>Not traced yet</b>Reth’s default HTTP bind address, batch limit and request timeout; Besu’s cap on logs per response; how each client resolves <code>safe</code>, <code>finalized</code> and <code>pending</code> block tags; the debug and trace namespaces.</div>
+  <div class="callout"><b>Not traced yet</b>Reth’s default HTTP bind address, batch limit and request timeout; Besu’s cap on logs per response; Nethermind’s and Erigon’s <code>trace_filter</code> range limits; per-client trace timeouts other than Geth’s.</div>
 </section>
