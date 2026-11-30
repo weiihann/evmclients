@@ -65,6 +65,9 @@
  "besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/query/BlockchainQueries.java@.getWorldState(withBlockHeaderAndNoUpdateNodeHead(blockHeader))": {
   "line": 1093
  },
+ "besu:ethereum/blockcreation/src/main/java/org/hyperledger/besu/ethereum/blockcreation/txselection/BlockTransactionSelector.java@blockSelectionContext.transactionPool().selectTransactions(this::timeLimitedSelection);": {
+  "line": 226
+ },
  "besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/MainnetBlockValidator.java@.withShouldWorldStateUpdateHead(shouldUpdateHead)": {
   "line": 296
  },
@@ -215,6 +218,93 @@
  "besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/sync/snapsync/SnapWorldDownloadState.java@startTrieHeal();": {
   "line": 198
  },
+ "besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/transactions/BlobCache.java@3 * 32 * 12L, TimeUnit.SECONDS) // 3 epochs of 32 slots which take 12 seconds each.": {
+  "line": 42
+ },
+ "besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/transactions/TransactionBroadcaster.java@\"Send all txpool hashes, size={}, to newly connected peer={}\",": {
+  "line": 86
+ },
+ "besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/transactions/TransactionBroadcaster.java@ANNOUNCE_HASH_ONLY_TX_TYPES = EnumSet.of(BLOB);": {
+  "line": 44
+ },
+ "besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/transactions/TransactionBroadcaster.java@final int numPeersToSendFullTransactions = (int) Math.round(Math.sqrt(currPeerCount));": {
+  "line": 100
+ },
+ "besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/transactions/TransactionPool.java@.validateForSender(": {
+  "line": 634
+ },
+ "besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/transactions/TransactionPool.java@private ValidationResultAndAccount validateTransaction(": {
+  "line": 541
+ },
+ "besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/transactions/TransactionPoolConfiguration.java@DEFAULT_BLOB_PRICE_BUMP = Percentage.fromInt(100)": {
+  "line": 97
+ },
+ "besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/transactions/TransactionPoolConfiguration.java@DEFAULT_MAX_FUTURE_BY_SENDER = 200": {
+  "line": 108
+ },
+ "besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/transactions/TransactionPoolConfiguration.java@DEFAULT_MAX_PRIORITIZED_TRANSACTIONS = 10000": {
+  "line": 105
+ },
+ "besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/transactions/TransactionPoolConfiguration.java@DEFAULT_PENDING_TRANSACTIONS_LAYER_MAX_CAPACITY_BYTES = 75L * 1_000_000L": {
+  "line": 104
+ },
+ "besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/transactions/TransactionPoolConfiguration.java@DEFAULT_PRICE_BUMP = Percentage.fromInt(10)": {
+  "line": 96
+ },
+ "besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/transactions/TransactionPoolConfiguration.java@DEFAULT_TX_POOL_IMPLEMENTATION = Implementation.LAYERED": {
+  "line": 109
+ },
+ "besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/transactions/TransactionPoolConfiguration.java@DEFAULT_TX_POOL_MAX_TX_BYTES = 128 * 1024": {
+  "line": 114
+ },
+ "besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/transactions/TransactionPoolConfiguration.java@DEFAULT_TX_POOL_MIN_GAS_PRICE = Wei.of(1000)": {
+  "line": 111
+ },
+ "besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/transactions/TransactionPoolConfiguration.java@DEFAULT_TX_RETENTION_HOURS = 13": {
+  "line": 91
+ },
+ "besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/transactions/TransactionPoolConfiguration.java@new EnumMap<>(Map.of(TransactionType.BLOB, 21));": {
+  "line": 107
+ },
+ "besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/transactions/TransactionReplacementByFeeMarketRule.java@.multiply(100 + blobPriceBump.getValue())": {
+  "line": 95
+ },
+ "besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/transactions/TransactionReplacementByFeeMarketRule.java@// blob tx can only replace and be replaced by blob tx": {
+  "line": 104
+ },
+ "besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/transactions/TransactionReplacementByFeeMarketRule.java@// if effective price is bumped by percent:": {
+  "line": 70
+ },
+ "besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/transactions/layered/LayeredPendingTransactions.java@candidateTxsByScore = prioritizedTransactions.getByScore();": {
+  "line": 310
+ },
+ "besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/transactions/layered/LayeredPendingTransactions.java@public void evictOldTransactions() {}": {
+  "line": 291
+ },
+ "besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/transactions/layered/LayeredPendingTransactions.java@return NONCE_TOO_FAR_IN_FUTURE_FOR_SENDER;": {
+  "line": 285
+ },
+ "besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/transactions/layered/LayeredPendingTransactions.java@} else if (nonceDistance >= poolConfig.getMaxFutureBySender()) {": {
+  "line": 278
+ },
+ "besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/transactions/layered/package-info.java@ * <p>Prioritized: This is where candidate transactions are selected for creating a new block.": {
+  "line": 59
+ },
+ "besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/transactions/layered/package-info.java@ * <p>Ready: Similar to the Prioritized, it does not allow nonce gaps, and the first transaction for": {
+  "line": 67
+ },
+ "besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/transactions/layered/package-info.java@ * <p>Sparse: This is the first layer where nonce gaps are allowed and where the first transaction": {
+  "line": 75
+ },
+ "besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/transactions/layered/package-info.java@ * limited by space, and eviction select the oldest transaction first, that is sent to the End Layer": {
+  "line": 80
+ },
+ "besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/transactions/layered/package-info.java@ * that just drop it. When promoting to the prev layer Ready, only transactions that will not create": {
+  "line": 81
+ },
+ "erigon:cmd/txpool/main.go@Short: \"Launch external Transaction Pool instance - same as built-into Erigon, but as independent Process\",": {
+  "line": 111
+ },
  "erigon:cmd/utils/flags.go@Usage: \"Disables downloader component\",": {
   "line": 824
  },
@@ -280,6 +370,9 @@
  },
  "erigon:db/state/statecfg/state_schema.go@const DefaultParallelCommitment = true": {
   "line": 199
+ },
+ "erigon:execution/builder/exec.go@allTxns, err := cfg.txnProvider.ProvideTxns(ctx, provideOpts...)": {
+  "line": 314
  },
  "erigon:execution/commitment/commitment.go@slices.SortStableFunc(t.direct, func(a, b KeyUpdate) int {": {
   "line": 1665
@@ -443,6 +536,96 @@
  "erigon:rpc/rpchelper/helper.go@return state.NewHistoryReaderV3(tx, txNum), nil": {
   "line": 197
  },
+ "erigon:txnprovider/txpool/README.md@only transactions from pending pool should be relayed": {
+  "line": 65
+ },
+ "erigon:txnprovider/txpool/blob_store.go@bundles map[common.Hash]blobStoreEntry": {
+  "line": 27
+ },
+ "erigon:txnprovider/txpool/pool.go@// Both tip and feecap need to be larger than previously to replace the transaction": {
+  "line": 1853
+ },
+ "erigon:txnprovider/txpool/pool.go@// Evict \"zombie\" queued transactions whose nonce is so far ahead of the sender": {
+  "line": 2261
+ },
+ "erigon:txnprovider/txpool/pool.go@// Potential latent overdraft attack": {
+  "line": 1849
+ },
+ "erigon:txnprovider/txpool/pool.go@// state change for longer than cfg.QueuedDormancyDuration. It also prunes stale entries from": {
+  "line": 1958
+ },
+ "erigon:txnprovider/txpool/pool.go@best := p.pending.best": {
+  "line": 766
+ },
+ "erigon:txnprovider/txpool/pool.go@const localTxnsBroadcastMaxPeers uint64 = 10": {
+  "line": 2609
+ },
+ "erigon:txnprovider/txpool/pool.go@const remoteTxnsBroadcastMaxPeers uint64 = 3": {
+  "line": 2621
+ },
+ "erigon:txnprovider/txpool/pool.go@for p.queued.Len() > p.queued.limit {": {
+  "line": 2430
+ },
+ "erigon:txnprovider/txpool/pool.go@for worst := p.baseFee.Worst(); p.baseFee.Len() > 0 && worst.subPool < BaseFeePoolBits; worst = p.baseFee.Worst() {": {
+  "line": 2398
+ },
+ "erigon:txnprovider/txpool/pool.go@func (p *TxPool) addLocked(mt *metaTxn, announcements *Announcements) txpoolcfg.DiscardReason {": {
+  "line": 1815
+ },
+ "erigon:txnprovider/txpool/pool.go@func (p *TxPool) promote(pendingBaseFee uint64, pendingBlobFee uint64, announcements *Announcements, logger log.Logger) {": {
+  "line": 2369
+ },
+ "erigon:txnprovider/txpool/pool.go@func (p *TxPool) validateTx(txn *TxnSlot, isLocal bool, stateCache kvcache.CacheView) (txpoolcfg.DiscardReason, error) {": {
+  "line": 996
+ },
+ "erigon:txnprovider/txpool/pool.go@if t != BlobTxnType && len(slotRlp) < txMaxBroadcastSize {": {
+  "line": 2594
+ },
+ "erigon:txnprovider/txpool/pool.go@minedBlobTxnsByBlock    map[uint64][]*metaTxn            // (blockNum => slice): cache of recently mined blobs": {
+  "line": 131
+ },
+ "erigon:txnprovider/txpool/pool.go@p.p2pSender.AnnouncePooledTxns(remoteTxnTypes, remoteTxnSizes, remoteTxnHashes, remoteTxnsBroadcastMaxPeers*2)": {
+  "line": 2623
+ },
+ "erigon:txnprovider/txpool/pool.go@priceBump = p.cfg.BlobPriceBump": {
+  "line": 1826
+ },
+ "erigon:txnprovider/txpool/pool.go@return txpoolcfg.BlobTxReplace": {
+  "line": 1820
+ },
+ "erigon:txnprovider/txpool/sub_pool.go@// SubPoolMarker is an ordered bitset of five bits": {
+  "line": 46
+ },
+ "erigon:txnprovider/txpool/sub_pool.go@NoNonceGaps       SubPoolMarker = 0b010000": {
+  "line": 55
+ },
+ "erigon:txnprovider/txpool/txpoolcfg/txpoolcfg.go@AccountSlots:       16,": {
+  "line": 81
+ },
+ "erigon:txnprovider/txpool/txpoolcfg/txpoolcfg.go@BlobPriceBump:      100,": {
+  "line": 85
+ },
+ "erigon:txnprovider/txpool/txpoolcfg/txpoolcfg.go@BlobSlots:          540,": {
+  "line": 82
+ },
+ "erigon:txnprovider/txpool/txpoolcfg/txpoolcfg.go@MaxNonceGap: 64, // Evict queued txns with a nonce gap > 64 from the on-chain nonce": {
+  "line": 87
+ },
+ "erigon:txnprovider/txpool/txpoolcfg/txpoolcfg.go@MinFeeCap:          1,": {
+  "line": 80
+ },
+ "erigon:txnprovider/txpool/txpoolcfg/txpoolcfg.go@PendingSubPoolLimit: 10_000,": {
+  "line": 76
+ },
+ "erigon:txnprovider/txpool/txpoolcfg/txpoolcfg.go@PriceBump:          10,": {
+  "line": 84
+ },
+ "erigon:txnprovider/txpool/txpoolcfg/txpoolcfg.go@QueuedDormancyDuration: 3 * time.Hour,": {
+  "line": 89
+ },
+ "erigon:txnprovider/txpool/txpoolcfg/txpoolcfg.go@TotalBlobPoolLimit: 5400,": {
+  "line": 83
+ },
  "geth:cmd/utils/flags.go@Number of recent blocks to retain state history for, only relevant in state.scheme=path": {
   "line": 310
  },
@@ -542,6 +725,84 @@
  "geth:core/state/trie_prefetcher.go@func newTriePrefetcher(": {
   "line": 67
  },
+ "geth:core/txpool/blobpool/blobpool.go@//     already propagated (future) blob txs (cumulative fee); b) nonce-gapped blob": {
+  "line": 433
+ },
+ "geth:core/txpool/blobpool/blobpool.go@//     includable is suppressed. The pool will only announce blob transactions that": {
+  "line": 447
+ },
+ "geth:core/txpool/blobpool/blobpool.go@maxTxsPerAccount = 16": {
+  "line": 85
+ },
+ "geth:core/txpool/blobpool/blobpool.go@multiplier = uint256.NewInt(100 + p.config.PriceBump)": {
+  "line": 1744
+ },
+ "geth:core/txpool/blobpool/config.go@Datacap:   10 * 1024 * 1024 * 1024 / 4,": {
+  "line": 37
+ },
+ "geth:core/txpool/blobpool/config.go@PriceBump: 100,": {
+  "line": 38
+ },
+ "geth:core/txpool/blobpool/limbo.go@// limbo is a light, indexed database to temporarily store recently included": {
+  "line": 39
+ },
+ "geth:core/txpool/legacypool/legacypool.go@// If the transaction pool is full, discard underpriced transactions": {
+  "line": 700
+ },
+ "geth:core/txpool/legacypool/legacypool.go@// New transaction isn't replacing a pending one, push into queue": {
+  "line": 784
+ },
+ "geth:core/txpool/legacypool/legacypool.go@// replacements to 25% of the slots": {
+  "line": 712
+ },
+ "geth:core/txpool/legacypool/legacypool.go@// truncateQueue drops the oldest transactions in the queue if the pool is above the global queue limit.": {
+  "line": 1510
+ },
+ "geth:core/txpool/legacypool/legacypool.go@AccountQueue: 64,": {
+  "line": 167
+ },
+ "geth:core/txpool/legacypool/legacypool.go@AccountSlots: 16,": {
+  "line": 165
+ },
+ "geth:core/txpool/legacypool/legacypool.go@GlobalQueue:  1024,": {
+  "line": 168
+ },
+ "geth:core/txpool/legacypool/legacypool.go@GlobalSlots:  4096 + 1024, // urgent + floating queue capacity with 4:1 ratio": {
+  "line": 166
+ },
+ "geth:core/txpool/legacypool/legacypool.go@Lifetime: 3 * time.Hour,": {
+  "line": 170
+ },
+ "geth:core/txpool/legacypool/legacypool.go@PriceBump:  10,": {
+  "line": 163
+ },
+ "geth:core/txpool/legacypool/legacypool.go@PriceLimit: 1,": {
+  "line": 162
+ },
+ "geth:core/txpool/legacypool/legacypool.go@func (pool *LegacyPool) demoteUnexecutables(": {
+  "line": 1535
+ },
+ "geth:core/txpool/legacypool/legacypool.go@func (pool *LegacyPool) promoteExecutables(": {
+  "line": 1399
+ },
+ "geth:core/txpool/legacypool/legacypool.go@func (pool *LegacyPool) truncatePending(": {
+  "line": 1431
+ },
+ "geth:core/txpool/legacypool/legacypool.go@txMaxSize = 4 * txSlotSize // 128KB": {
+  "line": 56
+ },
+ "geth:core/txpool/legacypool/list.go@// thresholdFeeCap = oldFC  * (100 + priceBump) / 100": {
+  "line": 310
+ },
+ "geth:core/txpool/reserver.go@// ReservationTracker is a struct shared between different subpools. It is used to reserve": {
+  "line": 38
+ },
+ "geth:core/txpool/validation.go@func ValidateTransaction(tx *types.Transaction, head *types.Header, signer types.Signer, opts *ValidationOptions) error {": {
+  "line": 63
+ },
+ "geth:core/txpool/validation.go@func ValidateTransactionWithState(": {
+  "line": 270
+ },
  "geth:eth/api_backend.go@stateDb, err = b.eth.BlockChain().HistoricState(": {
   "line": 262
  },
@@ -623,6 +884,12 @@
  "geth:eth/ethconfig/syncmode.go@FullSync SyncMode = iota // Synchronise the entire blockchain history from full blocks": {
   "line": 26
  },
+ "geth:eth/handler.go@// - To a square root of all peers for non-blob transactions": {
+  "line": 550
+ },
+ "geth:eth/handler.go@txMaxBroadcastSize = 4096": {
+  "line": 65
+ },
  "geth:eth/protocols/snap/protocol.go@// different protocol versions. snap/2 adds GetAccessLists/AccessLists (0x08/0x09).": {
   "line": 44
  },
@@ -655,6 +922,18 @@
  },
  "geth:internal/ethapi/api.go@func (api *BlockChainAPI) GetBalance(": {
   "line": 347
+ },
+ "geth:miner/worker.go@// Split the pending transactions into locals and remotes.": {
+  "line": 621
+ },
+ "geth:miner/worker.go@pendingBlobTxs, blobTxCount := miner.txpool.Pending(filter)": {
+  "line": 615
+ },
+ "geth:miner/worker.go@plainTxs := txorder.NewTransactionsByPriceAndNonce(env.signer, prioPlainTxs, env.header.BaseFee)": {
+  "line": 637
+ },
+ "geth:miner/worker.go@txpool.PendingFilter{": {
+  "line": 594
  },
  "geth:node/database.go@Defaulting to pebble as the backing database": {
   "line": 100
@@ -734,6 +1013,12 @@
  "nethermind:src/Nethermind/Nethermind.Consensus/Processing/ProcessingBranchBuilder.cs@// We only walk back far enough to find a base block that still has state: those are the blocks": {
   "line": 139
  },
+ "nethermind:src/Nethermind/Nethermind.Consensus/Producers/TxPoolTxSource.cs@/// Uses a 1D knapsack dynamic programming approach to find the optimal selection.": {
+  "line": 306
+ },
+ "nethermind:src/Nethermind/Nethermind.Consensus/Producers/TxPoolTxSource.cs@PendingTransactionsView pending = _transactionPool.GetPendingForProduction(targetBlock, filterSource, baseFee);": {
+  "line": 58
+ },
  "nethermind:src/Nethermind/Nethermind.Consensus/Validators/BlockValidator.cs@if (processedBlock.Header.StateRoot != suggestedBlock.Header.StateRoot)": {
   "line": 239
  },
@@ -805,6 +1090,9 @@
  },
  "nethermind:src/Nethermind/Nethermind.Merge.Plugin/MergeConfig.cs@public const int DefaultNewPayloadBlockProcessingTimeout = 7000;": {
   "line": 34
+ },
+ "nethermind:src/Nethermind/Nethermind.Network/P2P/Subprotocols/Eth/V68/Eth68ProtocolHandler.cs@if (tx.CanBeBroadcast())": {
+  "line": 363
  },
  "nethermind:src/Nethermind/Nethermind.Network/SnapP2PCapabilityResolver.cs@// snap/2 drops GetTrieNodes/TrieNodes (EIP-8189). Only advertise it once we no longer need": {
   "line": 69
@@ -934,6 +1222,81 @@
  },
  "nethermind:src/Nethermind/Nethermind.Trie/PatriciaTree.BulkSet.cs@public const int MinEntriesToParallelizeThreshold = 128;": {
   "line": 16
+ },
+ "nethermind:src/Nethermind/Nethermind.TxPool/BlobsSupportMode.cs@/// Blob transactions stored in db with support for restoring reorganized blob transactions to blob pool.": {
+  "line": 33
+ },
+ "nethermind:src/Nethermind/Nethermind.TxPool/Comparison/CompareReplacedBlobTx.cs@// To replace old blob transaction, new transaction needs to have fee at least 2x higher than current fee.": {
+  "line": 18
+ },
+ "nethermind:src/Nethermind/Nethermind.TxPool/Comparison/CompareReplacedBlobTx.cs@if (oldTx.MaxFeePerGas * 2 > newTx.MaxFeePerGas) return TxComparisonResult.KeepOld;": {
+  "line": 36
+ },
+ "nethermind:src/Nethermind/Nethermind.TxPool/Comparison/CompareReplacedTxByFee.cs@// To replace old transaction, new transaction needs to have fee higher by at least 10% (1/10) of current fee.": {
+  "line": 19
+ },
+ "nethermind:src/Nethermind/Nethermind.TxPool/Comparison/CompareReplacedTxByFee.cs@private const ulong PartOfFeeRequiredToIncrease = 10;": {
+  "line": 21
+ },
+ "nethermind:src/Nethermind/Nethermind.TxPool/Filters/FutureNonceFilter.cs@// MaxPendingTxsPerSender/MaxPendingBlobTxsPerSender equal 0 means no limit": {
+  "line": 27
+ },
+ "nethermind:src/Nethermind/Nethermind.TxPool/Filters/GapNonceFilter.cs@if (nonceGapsAllowed && !tx.CarriesBlobs)": {
+  "line": 30
+ },
+ "nethermind:src/Nethermind/Nethermind.TxPool/ITxPoolConfig.cs@[ConfigItem(DefaultValue = \"5\", Description = \"The average percentage of transaction hashes from persistent broadcast sent to a peer together with hashes of the last added transactions.\")]": {
+  "line": 11
+ },
+ "nethermind:src/Nethermind/Nethermind.TxPool/TransactionExtensions.cs@public static bool CanBeBroadcast(this Transaction tx) => !tx.CarriesBlobs && tx.GetLength() <= MaxSizeOfTxForBroadcast;": {
+  "line": 139
+ },
+ "nethermind:src/Nethermind/Nethermind.TxPool/TxBroadcaster.cs@// Don't broadcast txs while producing a block as it": {
+  "line": 391
+ },
+ "nethermind:src/Nethermind/Nethermind.TxPool/TxBroadcaster.cs@Notify(peer, _txsToSend, false);": {
+  "line": 385
+ },
+ "nethermind:src/Nethermind/Nethermind.TxPool/TxPool.cs@_transactions = new TxDistinctSortedPool(txPoolConfig.Size, comparer, logManager);": {
+  "line": 238
+ },
+ "nethermind:src/Nethermind/Nethermind.TxPool/TxPool.cs@new GapNonceFilter(_transactions, _blobTransactions, _logger),": {
+  "line": 345
+ },
+ "nethermind:src/Nethermind/Nethermind.TxPool/TxPool.cs@new NullHashTxFilter(), // needs to be first as it assigns the hash": {
+  "line": 325
+ },
+ "nethermind:src/Nethermind/Nethermind.TxPool/TxPool.cs@new SizeTxFilter(txPoolConfig, _logger),": {
+  "line": 314
+ },
+ "nethermind:src/Nethermind/Nethermind.TxPool/TxPool.cs@new UnderpricedReplacementFilter(_transactions, _blobTransactions), // before the filters that recover signatures": {
+  "line": 347
+ },
+ "nethermind:src/Nethermind/Nethermind.TxPool/TxPool.cs@postHashFilters.Add(new BlobProofsTxFilter());": {
+  "line": 359
+ },
+ "nethermind:src/Nethermind/Nethermind.TxPool/TxPool.cs@private int UpdateGasBottleneckAndMarkForEviction(": {
+  "line": 2153
+ },
+ "nethermind:src/Nethermind/Nethermind.TxPool/TxPoolConfig.cs@public BlobsSupportMode BlobsSupport { get; set; } = BlobsSupportMode.StorageWithReorgs;": {
+  "line": 15
+ },
+ "nethermind:src/Nethermind/Nethermind.TxPool/TxPoolConfig.cs@public int MaxPendingBlobTxsPerSender { get; set; } = 16;": {
+  "line": 29
+ },
+ "nethermind:src/Nethermind/Nethermind.TxPool/TxPoolConfig.cs@public int MaxPendingTxsPerSender { get; set; } = 0;": {
+  "line": 22
+ },
+ "nethermind:src/Nethermind/Nethermind.TxPool/TxPoolConfig.cs@public int PersistentBlobStorageSize { get; set; } = 16 * 1024;": {
+  "line": 17
+ },
+ "nethermind:src/Nethermind/Nethermind.TxPool/TxPoolConfig.cs@public int Size { get; set; } = 2048;": {
+  "line": 14
+ },
+ "nethermind:src/Nethermind/Nethermind.TxPool/TxPoolConfig.cs@public long? MaxBlobTxSize { get; set; } = 1.MiB;": {
+  "line": 36
+ },
+ "nethermind:src/Nethermind/Nethermind.TxPool/TxPoolConfig.cs@public long? MaxTxSize { get; set; } = 128.KiB;": {
+  "line": 35
  },
  "reth:Cargo.toml@evm2 = { git = \"https://github.com/alloy-rs/evm2\"": {
   "line": 437
@@ -1085,6 +1448,21 @@
  "reth:crates/ethereum/node/src/snap/selection.rs@//! Picks the engine's backfill at launch: the staged pipeline, or snap sync with `--snap.v2`.": {
   "line": 1
  },
+ "reth:crates/ethereum/payload/src/lib.rs@let mut best_txs = best_txs(BestTransactionsAttributes::new(base_fee, blob_fee));": {
+  "line": 242
+ },
+ "reth:crates/net/network/src/transactions/config.rs@Self::Sqrt => (peer_count as f64).sqrt().round() as usize,": {
+  "line": 90
+ },
+ "reth:crates/net/network/src/transactions/mod.rs@/// Disabled during initial sync.": {
+  "line": 314
+ },
+ "reth:crates/net/network/src/transactions/mod.rs@/// Note: EIP-4844 are disallowed from being broadcast in full and are only ever sent as hashes": {
+  "line": 973
+ },
+ "reth:crates/node/builder/src/components/pool.rs@Ok(reth_transaction_pool::blobstore::DiskFileBlobStore::open(data_dir.blobstore(), config)?)": {
+  "line": 230
+ },
  "reth:crates/node/core/src/args/network.rs@#[arg(long = \"snap.v2\")]": {
   "line": 246
  },
@@ -1165,6 +1543,66 @@
  },
  "reth:crates/storage/storage-overlay/src/provider.rs@if let Some(account) = overlay.accounts().get(address) {": {
   "line": 498
+ },
+ "reth:crates/transaction-pool/src/config.rs@// Check if the max fee per gas is underpriced.": {
+  "line": 240
+ },
+ "reth:crates/transaction-pool/src/config.rs@// Check max blob fee per gas": {
+  "line": 259
+ },
+ "reth:crates/transaction-pool/src/config.rs@// This enforces that blob txs can only be replaced by blob txs": {
+  "line": 261
+ },
+ "reth:crates/transaction-pool/src/config.rs@pub const DEFAULT_PRICE_BUMP: u128 = 10;": {
+  "line": 24
+ },
+ "reth:crates/transaction-pool/src/config.rs@pub const REPLACE_BLOB_PRICE_BUMP: u128 = 100;": {
+  "line": 29
+ },
+ "reth:crates/transaction-pool/src/config.rs@pub const TXPOOL_MAX_ACCOUNT_SLOTS_PER_SENDER: usize = 16;": {
+  "line": 12
+ },
+ "reth:crates/transaction-pool/src/config.rs@pub const TXPOOL_SUBPOOL_MAX_SIZE_MB_DEFAULT: usize = 20;": {
+  "line": 18
+ },
+ "reth:crates/transaction-pool/src/config.rs@pub const TXPOOL_SUBPOOL_MAX_TXS_DEFAULT: usize = 10_000;": {
+  "line": 15
+ },
+ "reth:crates/transaction-pool/src/lib.rs@//! **Demotions**: Nonce gaps created, balance/fee degradation": {
+  "line": 128
+ },
+ "reth:crates/transaction-pool/src/lib.rs@//! **Promotions**: Nonce gaps filled, balance/fee improvements": {
+  "line": 127
+ },
+ "reth:crates/transaction-pool/src/lib.rs@//! 2. **Queued**: Future transactions (nonce gaps or insufficient balance)": {
+  "line": 111
+ },
+ "reth:crates/transaction-pool/src/lib.rs@//! The pool maintains four distinct subpools, each serving a specific purpose": {
+  "line": 106
+ },
+ "reth:crates/transaction-pool/src/maintain.rs@pub const MAX_QUEUED_TRANSACTION_LIFETIME: Duration = Duration::from_secs(3 * 60 * 60);": {
+  "line": 45
+ },
+ "reth:crates/transaction-pool/src/ordering.rs@/// The transactions are ordered by their coinbase tip.": {
+  "line": 63
+ },
+ "reth:crates/transaction-pool/src/pool/txpool.rs@Eip4844PoolTransactionError::Eip4844NonceGap.into(),": {
+  "line": 914
+ },
+ "reth:crates/transaction-pool/src/pool/txpool.rs@pub(crate) fn add_transaction(": {
+  "line": 787
+ },
+ "reth:crates/transaction-pool/src/pool/txpool.rs@pub(crate) fn discard_worst(&mut self) -> Vec<Arc<ValidPoolTransaction<T::Transaction>>> {": {
+  "line": 1297
+ },
+ "reth:crates/transaction-pool/src/validate/constants.rs@pub const DEFAULT_MAX_TX_INPUT_BYTES: usize = 4 * TX_SLOT_BYTE_SIZE; // 128KB": {
+  "line": 12
+ },
+ "reth:crates/transaction-pool/src/validate/eth.rs@pub fn validate_stateful<P>(": {
+  "line": 664
+ },
+ "reth:crates/transaction-pool/src/validate/eth.rs@pub fn validate_stateless(": {
+  "line": 457
  },
  "reth:crates/trie/sparse/src/arena/mod.rs@///   the upper arena. Each subtrie owns its own arena, enabling lock-free parallel mutation.": {
   "line": 564
