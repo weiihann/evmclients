@@ -167,6 +167,8 @@ svg.arch marker path { fill: var(--muted); }
 .foot a { color: var(--muted); }
 
 @media (max-width: 640px) {
+  .brand { flex-shrink: 0; }
+  .nav a { padding: .3rem .45rem; font-size: .8rem; }
   .keyrow { grid-template-columns: 1fr; }
   .hero { padding-top: 2.5rem; }
 }
