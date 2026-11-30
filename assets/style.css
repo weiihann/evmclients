@@ -70,7 +70,7 @@ a.src:hover { color: var(--fg); border-color: var(--faint); }
 .cols { display: grid; grid-template-columns: repeat(5, minmax(10.5rem, 1fr)); gap: .75rem; min-width: 56rem; }
 .col { border-top: 3px solid var(--c); padding-top: .6rem; transition: opacity .2s; }
 .col > h4 { margin: 0 0 .15rem; font-size: .95rem; }
-.col > .sub { font: .72rem var(--mono); color: var(--muted); margin-bottom: .7rem; }
+.col > .sub { font: .72rem var(--mono); color: var(--muted); margin-bottom: .7rem; overflow-wrap: anywhere; }
 body[data-focus] .col, body[data-focus] tr[data-client] { opacity: .28; }
 body[data-focus="geth"] [data-client="geth"], body[data-focus="nethermind"] [data-client="nethermind"],
 body[data-focus="besu"] [data-client="besu"], body[data-focus="erigon"] [data-client="erigon"],
@@ -118,7 +118,8 @@ body[data-focus] th[data-client], body[data-focus] td[data-client] { opacity: .2
 .keyrow .kv { font-size: .75rem; color: var(--muted); margin-top: .25rem; }
 
 /* matrix tables */
-.tbl { width: 100%; border-collapse: collapse; font-size: .84rem; min-width: 60rem; }
+.tbl { width: 100%; border-collapse: collapse; font-size: .84rem; min-width: 60rem; table-layout: fixed; }
+.tbl thead th:first-child { width: 10rem; }
 .tbl th, .tbl td { text-align: left; vertical-align: top; padding: .55rem .6rem; border-bottom: 1px solid var(--line); }
 .tbl thead th { font: 600 .78rem var(--mono); border-bottom: 2px solid var(--line); white-space: nowrap; }
 .tbl thead th[data-client] { border-bottom-color: var(--c); }
