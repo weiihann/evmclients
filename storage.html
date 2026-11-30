@@ -104,7 +104,7 @@
       <tr><th>Recent state in memory</th>
         <td data-client="geth">128 diff layers + a write buffer (64 MiB default)</td>
         <td data-client="nethermind">per-block snapshots, at least 128 blocks</td>
-        <td data-client="besu">none for the head; each block is persisted</td>
+        <td data-client="besu">none for the head; disk state is rolled to each new head at forkchoiceUpdated</td>
         <td data-client="erigon">the current block's batch, flushed on each forkchoiceUpdated</td>
         <td data-client="reth">executed blocks not yet persisted (5–50)</td></tr>
       <tr><th>Old state comes from</th>

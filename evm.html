@@ -50,15 +50,15 @@
       <rect class="bx mem" x="358" y="198" width="120" height="44" rx="6"/><text x="418" y="218" text-anchor="middle">stack check</text><text class="s" x="418" y="234" text-anchor="middle">under/overflow</text>
       <rect class="bx mem" x="494" y="198" width="120" height="44" rx="6"/><text x="554" y="218" text-anchor="middle">charge gas</text><text class="s" x="554" y="234" text-anchor="middle">static + dynamic</text>
       <rect class="bx mem" x="630" y="198" width="110" height="44" rx="6"/><text x="685" y="225" text-anchor="middle">execute</text>
-      <path class="ar" d="M342 220H356" marker-end="url(#ah17)"/><path class="ar" d="M478 220H492" marker-end="url(#ah17)"/><path class="ar" d="M614 220H628" marker-end="url(#ah17)"/>
-      <path class="ar d" d="M685 242V262H282V244" marker-end="url(#ah17)"/><text class="s" x="480" y="282" text-anchor="middle">next pc · CALL/CREATE opens a child frame (recursion or an explicit frame stack)</text>
+      <path class="ar" d="M342 220H356" style="marker-end:url(#ah17)"/><path class="ar" d="M478 220H492" style="marker-end:url(#ah17)"/><path class="ar" d="M614 220H628" style="marker-end:url(#ah17)"/>
+      <path class="ar d" d="M685 242V262H282V244" style="marker-end:url(#ah17)"/><text class="s" x="480" y="282" text-anchor="middle">next pc · CALL/CREATE opens a child frame (recursion or an explicit frame stack)</text>
       <rect class="bx ext" x="30" y="160" width="150" height="70" rx="8"/><text x="105" y="188" text-anchor="middle">precompiles</text><text class="s" x="105" y="206" text-anchor="middle">native crypto libs</text>
       <rect class="bx ext" x="780" y="160" width="150" height="70" rx="8"/><text x="855" y="188" text-anchor="middle">tracer hooks</text><text class="s" x="855" y="206" text-anchor="middle">opcode, call, state</text>
-      <path class="ar d" d="M200 195H182" marker-end="url(#ah17)"/><path class="ar d" d="M760 195H778" marker-end="url(#ah17)"/>
+      <path class="ar d" d="M200 195H182" style="marker-end:url(#ah17)"/><path class="ar d" d="M760 195H778" style="marker-end:url(#ah17)"/>
       <rect class="bx mem" x="200" y="332" width="560" height="50" rx="8"/><text x="480" y="354" text-anchor="middle">host / world-state view</text><text class="s" x="480" y="372" text-anchor="middle">journal for reverts · warm/cold sets · transient storage · per-tx dirty values</text>
       <rect class="bx mem" x="200" y="404" width="560" height="44" rx="8"/><text x="480" y="424" text-anchor="middle">block-level and shared caches</text><text class="s" x="480" y="440" text-anchor="middle">accounts, slots, code, jumpdest analysis, precompile results, prewarmed values</text>
       <rect class="bx disk" x="200" y="470" width="560" height="40" rx="8"/><text x="480" y="495" text-anchor="middle">state database (see the storage page)</text>
-      <path class="ar" d="M480 66V86" marker-end="url(#ah17)"/><path class="ar" d="M480 138V158" marker-end="url(#ah17)"/><path class="ar" d="M480 310V330" marker-end="url(#ah17)"/><path class="ar" d="M480 382V402" marker-end="url(#ah17)"/><path class="ar" d="M480 448V468" marker-end="url(#ah17)"/>
+      <path class="ar" d="M480 66V86" style="marker-end:url(#ah17)"/><path class="ar" d="M480 138V158" style="marker-end:url(#ah17)"/><path class="ar" d="M480 310V330" style="marker-end:url(#ah17)"/><path class="ar" d="M480 382V402" style="marker-end:url(#ah17)"/><path class="ar" d="M480 448V468" style="marker-end:url(#ah17)"/>
     </svg>
   </div><figcaption>The shared shape. The black-bordered box is the hot loop this page compares.</figcaption></figure>
 </section>
@@ -133,20 +133,20 @@
       <rect class="bx mem" x="50" y="66" width="230" height="40" rx="6"/><text x="165" y="91" text-anchor="middle">op = code[pc]</text>
       <rect class="bx mem" x="50" y="126" width="230" height="40" rx="6"/><text x="165" y="151" text-anchor="middle">table[op].execute()  · indirect</text>
       <rect class="bx mem" x="50" y="186" width="230" height="40" rx="6"/><text x="165" y="211" text-anchor="middle">pc++ · back to the top</text>
-      <path class="ar" d="M165 106V124" marker-end="url(#ah18)"/><path class="ar" d="M165 166V184" marker-end="url(#ah18)"/><path class="ar d" d="M50 206H34V86H48" marker-end="url(#ah18)"/>
+      <path class="ar" d="M165 106V124" style="marker-end:url(#ah18)"/><path class="ar" d="M165 166V184" style="marker-end:url(#ah18)"/><path class="ar d" d="M50 206H34V86H48" style="marker-end:url(#ah18)"/>
       <text class="s" x="165" y="256" text-anchor="middle">Geth/Erigon traced path · Besu fallback</text>
       <rect class="bx" x="335" y="20" width="290" height="260" rx="10"/><text x="480" y="46" text-anchor="middle">switch fast path</text>
       <rect class="bx mem" x="365" y="66" width="230" height="40" rx="6"/><text x="480" y="91" text-anchor="middle">switch op</text>
       <rect class="bx hl" x="365" y="126" width="105" height="40" rx="6"/><text x="417" y="151" text-anchor="middle">ADD: inline</text>
       <rect class="bx hl" x="490" y="126" width="105" height="40" rx="6"/><text x="542" y="151" text-anchor="middle">PUSH1: inline</text>
       <rect class="bx mem" x="365" y="186" width="230" height="40" rx="6"/><text x="480" y="211" text-anchor="middle">default: table[op]</text>
-      <path class="ar" d="M440 106V124" marker-end="url(#ah18)"/><path class="ar" d="M520 106V124" marker-end="url(#ah18)"/><path class="ar d" d="M480 106V184" marker-end="url(#ah18)"/>
+      <path class="ar" d="M440 106V124" style="marker-end:url(#ah18)"/><path class="ar" d="M520 106V124" style="marker-end:url(#ah18)"/><path class="ar d" d="M480 106V184" style="marker-end:url(#ah18)"/>
       <text class="s" x="480" y="256" text-anchor="middle">Geth/Erigon untraced · Besu main loop</text>
       <rect class="bx" x="650" y="20" width="290" height="260" rx="10"/><text x="795" y="46" text-anchor="middle">tail-call chain</text>
       <rect class="bx hl" x="680" y="66" width="230" height="40" rx="6"/><text x="795" y="91" text-anchor="middle">handler(ADD) … then jumps</text>
       <rect class="bx hl" x="680" y="126" width="230" height="40" rx="6"/><text x="795" y="151" text-anchor="middle">handler(next op) … then jumps</text>
       <rect class="bx hl" x="680" y="186" width="230" height="40" rx="6"/><text x="795" y="211" text-anchor="middle">… until STOP / error / CALL</text>
-      <path class="ar" d="M795 106V124" marker-end="url(#ah18)"/><path class="ar" d="M795 166V184" marker-end="url(#ah18)"/>
+      <path class="ar" d="M795 106V124" style="marker-end:url(#ah18)"/><path class="ar" d="M795 166V184" style="marker-end:url(#ah18)"/>
       <text class="s" x="795" y="256" text-anchor="middle">Nethermind · evm2 on nightly Rust</text>
     </svg>
   </div><figcaption>In a tail-call chain each handler ends by jumping straight to the next opcode's handler, so there is no central loop to return to.</figcaption></figure>

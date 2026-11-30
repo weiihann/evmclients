@@ -197,3 +197,21 @@ svg.arch marker path { fill: var(--muted); }
 .nibs.fine { gap: 1px; }
 .nibs.fine > i { border-width: 0; }
 .fanlbl { font: .66rem var(--mono); color: var(--muted); }
+
+/* phones: wide diagrams fit the screen and open full size on tap; some have a narrow redraw */
+svg.arch.narrow { display: none; }
+.zoom { display: none; }
+dialog.zoomer { border: 0; padding: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; background: var(--bg); color: var(--fg); }
+dialog.zoomer::backdrop { background: rgba(0,0,0,.6); }
+dialog.zoomer .zbar { position: sticky; top: 0; left: 0; display: flex; justify-content: space-between; align-items: center; gap: .5rem; padding: .6rem .9rem; background: var(--card); border-bottom: 1px solid var(--line); font: .75rem var(--mono); color: var(--muted); }
+dialog.zoomer .zbar button { font: 600 .8rem var(--mono); border: 1px solid var(--line); background: var(--bg); color: var(--fg); border-radius: 6px; padding: .3rem .7rem; }
+dialog.zoomer .zbody { overflow: auto; height: calc(100dvh - 3rem); padding: 1rem; }
+dialog.zoomer svg.arch { width: 960px; max-width: none; min-width: 960px; }
+@media (max-width: 640px) {
+  .fig:has(svg.arch.narrow) svg.arch.wide { display: none; }
+  svg.arch.narrow { display: block; min-width: 0; }
+  .fig svg.arch { min-width: 0; }
+  .fig:has(> svg.arch:not(.narrow)) { padding: .6rem; }
+  .zoom { display: inline-flex; align-items: center; gap: .3rem; margin: .5rem 0 0; font: 600 .75rem var(--mono); border: 1px solid var(--line); background: var(--bg); color: var(--fg); border-radius: 6px; padding: .3rem .65rem; }
+  .fig:has(svg.arch.narrow) .zoom { display: none; }
+}

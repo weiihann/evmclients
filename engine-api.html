@@ -38,22 +38,41 @@
   <div class="prose"><p>The CL connects over HTTP (or WebSocket) to a separate, authenticated port, 8551 by default in every client. Each request carries a JWT signed with a shared secret file, and the token's issued-at time must be recent. In a normal slot the CL sends <code>newPayload</code> for the block it received, then <code>forkchoiceUpdated</code> to make it the head. When its validator is due to propose, that <code>forkchoiceUpdated</code> carries payload attributes, the EL starts building, and a few seconds later <code>getPayload</code> collects the result.</p></div>
   <div class="legend"><span class="lg-mem">in memory</span><span class="lg-disk">network</span></div>
   <figure><div class="fig">
-    <svg class="arch" viewBox="0 0 960 400" role="img" aria-label="Engine API calls between consensus and execution clients">
+    <svg class="arch wide" viewBox="0 0 960 400" role="img" aria-label="Engine API calls between consensus and execution clients">
       <defs><marker id="ah19" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
       <rect class="bx ext" x="20" y="20" width="200" height="360" rx="10"/><text x="120" y="48" text-anchor="middle">consensus client</text><text class="s" x="120" y="68" text-anchor="middle">beacon node</text>
       <rect class="bx disk" x="250" y="20" width="140" height="360" rx="10"/><text x="320" y="48" text-anchor="middle">:8551</text><text class="s" x="320" y="68" text-anchor="middle">HTTP + JWT</text><text class="s" x="320" y="86" text-anchor="middle">HS256, shared</text><text class="s" x="320" y="104" text-anchor="middle">secret file</text>
       <rect class="bx hl" x="420" y="20" width="520" height="360" rx="10"/><text x="680" y="48" text-anchor="middle">execution client</text>
       <rect class="bx mem" x="440" y="80" width="230" height="60" rx="8"/><text x="555" y="104" text-anchor="middle">validate + execute block</text><text class="s" x="555" y="124" text-anchor="middle">VALID · INVALID · SYNCING</text>
       <rect class="bx mem" x="440" y="170" width="230" height="60" rx="8"/><text x="555" y="194" text-anchor="middle">set head, safe, finalized</text><text class="s" x="555" y="214" text-anchor="middle">reorg if needed</text>
-      <rect class="bx mem" x="700" y="170" width="220" height="60" rx="8"/><text x="810" y="194" text-anchor="middle">payload builder</text><text class="s" x="810" y="214" text-anchor="middle">empty block first, then improve</text>
+      <rect class="bx mem" x="700" y="170" width="220" height="60" rx="8"/><text x="810" y="194" text-anchor="middle">payload builder</text><text class="s" x="810" y="214" text-anchor="middle">keeps improving the block</text>
       <rect class="bx mem" x="440" y="260" width="230" height="44" rx="8"/><text x="555" y="287" text-anchor="middle">blob pool</text>
       <rect class="bx mem" x="700" y="80" width="220" height="60" rx="8"/><text x="810" y="104" text-anchor="middle">sync</text><text class="s" x="810" y="124" text-anchor="middle">when the parent is unknown</text>
-      <path class="ar" d="M220 110H438" marker-end="url(#ah19)"/><text class="s" x="120" y="102" text-anchor="middle">newPayload</text>
-      <path class="ar" d="M220 200H438" marker-end="url(#ah19)"/><text class="s" x="120" y="192" text-anchor="middle">forkchoiceUpdated (+attrs)</text>
-      <path class="ar" d="M670 200H698" marker-end="url(#ah19)"/>
-      <path class="ar d" d="M670 110H698" marker-end="url(#ah19)"/>
-      <path class="ar" d="M220 282H438" marker-end="url(#ah19)"/><text class="s" x="120" y="274" text-anchor="middle">getBlobs</text>
-      <path class="ar" d="M810 230V350H222" marker-end="url(#ah19)"/><text class="s" x="120" y="342" text-anchor="middle">getPayload ← built block,</text><text class="s" x="120" y="368" text-anchor="middle">blobs bundle, requests</text>
+      <path class="ar" d="M220 110H438" style="marker-end:url(#ah19)"/><text class="s" x="120" y="102" text-anchor="middle">newPayload</text>
+      <path class="ar" d="M220 200H438" style="marker-end:url(#ah19)"/><text class="s" x="120" y="192" text-anchor="middle">forkchoiceUpdated (+attrs)</text>
+      <path class="ar" d="M670 200H698" style="marker-end:url(#ah19)"/>
+      <path class="ar d" d="M670 110H698" style="marker-end:url(#ah19)"/>
+      <path class="ar" d="M220 282H438" style="marker-end:url(#ah19)"/><text class="s" x="120" y="274" text-anchor="middle">getBlobs</text>
+      <path class="ar" d="M810 230V350H222" style="marker-end:url(#ah19)"/><text class="s" x="120" y="342" text-anchor="middle">getPayload ← built block,</text><text class="s" x="120" y="368" text-anchor="middle">blobs bundle, requests</text>
+    </svg>
+    <svg class="arch narrow" viewBox="0 0 360 640" role="img" aria-label="Engine API calls between consensus and execution clients, stacked for small screens">
+      <defs><marker id="ah20" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
+      <rect class="bx ext" x="10" y="10" width="340" height="54" rx="10"/><text x="180" y="34" text-anchor="middle">consensus client</text><text class="s" x="180" y="52" text-anchor="middle">beacon node</text>
+      <path class="ar" d="M180 64V84" style="marker-end:url(#ah20)"/>
+      <rect class="bx disk" x="10" y="86" width="340" height="54" rx="10"/><text x="180" y="110" text-anchor="middle">:8551 · HTTP + JWT</text><text class="s" x="180" y="128" text-anchor="middle">HS256 token, shared secret file</text>
+      <path class="ar" d="M180 140V160" style="marker-end:url(#ah20)"/>
+      <rect class="bx hl" x="10" y="162" width="340" height="468" rx="10"/><text x="180" y="186" text-anchor="middle">execution client</text>
+      <text class="s" x="28" y="214">→ newPayload</text>
+      <rect class="bx mem" x="28" y="222" width="304" height="50" rx="8"/><text x="180" y="243" text-anchor="middle">validate + execute block</text><text class="s" x="180" y="261" text-anchor="middle">VALID · INVALID · SYNCING</text>
+      <path class="ar d" d="M180 272V290" style="marker-end:url(#ah20)"/>
+      <rect class="bx mem" x="70" y="292" width="220" height="36" rx="8"/><text class="s" x="180" y="314" text-anchor="middle">sync, if the parent is unknown</text>
+      <text class="s" x="28" y="356">→ forkchoiceUpdated (+attrs)</text>
+      <rect class="bx mem" x="28" y="364" width="304" height="50" rx="8"/><text x="180" y="385" text-anchor="middle">set head, safe, finalized</text><text class="s" x="180" y="403" text-anchor="middle">reorg if needed</text>
+      <path class="ar" d="M180 414V432" style="marker-end:url(#ah20)"/>
+      <rect class="bx mem" x="28" y="434" width="304" height="50" rx="8"/><text x="180" y="455" text-anchor="middle">payload builder</text><text class="s" x="180" y="473" text-anchor="middle">keeps improving the block</text>
+      <text class="s" x="28" y="504">← getPayload: block, blobs bundle,</text><text class="s" x="42" y="520">requests</text>
+      <text class="s" x="28" y="560">→ getBlobs</text>
+      <rect class="bx mem" x="28" y="568" width="304" height="44" rx="8"/><text x="180" y="595" text-anchor="middle">blob pool</text>
     </svg>
   </div><figcaption>Arrows point the way data flows. The dashed arrow is only taken when the EL lacks the parent block.</figcaption></figure>
 </section>
