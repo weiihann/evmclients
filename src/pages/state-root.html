@@ -103,7 +103,7 @@
 </section>
 <section id="glance">
   <div class="eyebrow">02 · At a glance</div>
-  <h2>Five answers to the same question</h2>
+  <h2>Seven answers to the same question</h2>
   <div class="prose"><p>Defaults at the pinned releases, for a block validated at the chain head. Blocks carrying a block access list (EIP-7928, Glamsterdam) take different paths in some clients; those are covered at the end of section 04.</p></div>
   <div class="chips">
     <button class="chip" data-focus-client="all" aria-pressed="true">all</button>
@@ -112,6 +112,8 @@
     <button class="chip c-besu" data-focus-client="besu">besu</button>
     <button class="chip c-erigon" data-focus-client="erigon">erigon</button>
     <button class="chip c-reth" data-focus-client="reth">reth</button>
+    <button class="chip c-ethrex" data-focus-client="ethrex">ethrex</button>
+    <button class="chip c-nimbus" data-focus-client="nimbus">nimbus</button>
   </div>
   <figure><div class="fig">
   <table class="tbl">
@@ -120,41 +122,53 @@
       <th class="c-nethermind" data-client="nethermind"><span class="dot"></span>Nethermind</th>
       <th class="c-besu" data-client="besu"><span class="dot"></span>Besu</th>
       <th class="c-erigon" data-client="erigon"><span class="dot"></span>Erigon</th>
-      <th class="c-reth" data-client="reth"><span class="dot"></span>Reth</th></tr></thead>
+      <th class="c-reth" data-client="reth"><span class="dot"></span>Reth</th>
+      <th class="c-ethrex" data-client="ethrex"><span class="dot"></span>ethrex</th>
+      <th class="c-nimbus" data-client="nimbus"><span class="dot"></span>Nimbus</th></tr></thead>
     <tbody>
     <tr><th>Trie code</th>
       <td data-client="geth">hex MPT in <code>trie/</code>, nodes from <code>triedb/pathdb</code> [[geth:trie/trie.go@h := newHasher(t.unhashed >= 100)|trie.go]]</td>
       <td data-client="nethermind"><code>PatriciaTree</code>; nodes read through the flat snapshot bundle [[nethermind:src/Nethermind/Nethermind.State.Flat/ScopeProvider/FlatWorldStateScope.cs@StateTree tree = new(new StateTrieStoreAdapter(_snapshotBundle), _logManager)|FlatWorldStateScope.cs]]</td>
       <td data-client="besu"><code>ParallelStoredMerklePatriciaTrie</code> over Bonsai storage [[besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/trie/pathbased/bonsai/worldview/BonsaiWorldState.java@return new ParallelStoredMerklePatriciaTrie<>(|BonsaiWorldState.java]]</td>
       <td data-client="erigon"><code>HexPatriciaHashed</code>: a 128×16 grid walk, not a node tree [[erigon:execution/commitment/hex_patricia_hashed.go@grid          [128][16]cell|hex_patricia_hashed.go]]</td>
-      <td data-client="reth">in-memory sparse trie, revealed from proofs [[reth:crates/trie/sparse/src/arena/mod.rs@pub struct ArenaParallelSparseTrie {|arena/mod.rs]]</td></tr>
+      <td data-client="reth">in-memory sparse trie, revealed from proofs [[reth:crates/trie/sparse/src/arena/mod.rs@pub struct ArenaParallelSparseTrie {|arena/mod.rs]]</td>
+      <td data-client="ethrex">hex MPT in <code>crates/common/trie</code>, nodes read through the per-block layer cache [[ethrex:crates/common/trie/|crates/common/trie]] [[ethrex:crates/storage/layering.rs@pub struct TrieLayerCache {|layering.rs]]</td>
+      <td data-client="nimbus">Aristo: vertices keyed by vertex ID, each stored with its hash key [[nimbus:execution_chain/db/aristo/aristo_init/rocks_db/rdb_put.nim@vtx.blobifyTo(key, vtxBuf)|rdb_put.nim]]</td></tr>
     <tr><th>When hashing runs</th>
       <td data-client="geth">after execution; a prefetcher loads trie paths during it</td>
       <td data-client="nethermind">after execution, at block end</td>
       <td data-client="besu">at persist after execution; with a BAL, in the background during it</td>
       <td data-client="erigon">after each block near the head; batched during catch-up</td>
-      <td data-client="reth"><b>during</b> execution, fed per transaction</td></tr>
+      <td data-client="reth"><b>during</b> execution, fed per transaction</td>
+      <td data-client="ethrex"><b>during</b> execution: a merkleizer thread is fed account updates as they happen, or from the block access list [[ethrex:crates/blockchain/blockchain.rs@// Synthesize BAL updates pre-scope so the merkleizer thread can start|blockchain.rs]]</td>
+      <td data-client="nimbus">after execution, when the block's state root is checked [[nimbus:execution_chain/core/executor/process_block.nim@let stateRoot = vmState.ledger.getStateRoot()|process_block.nim]]</td></tr>
     <tr><th>Main parallelism</th>
       <td data-client="geth">one goroutine per changed storage trie; root's 16 children when ≥100 nodes are dirty</td>
       <td data-client="nethermind">storage trees in parallel, biggest first; account trie split at the root; level-batched Keccak</td>
       <td data-client="besu">recursive fork/join at any branch with several busy children</td>
       <td data-client="erigon">workers mounted on the root's 16 nibbles (default on)</td>
-      <td data-client="reth">up to 256 subtries below a 2-nibble upper trie</td></tr>
+      <td data-client="reth">up to 256 subtries below a 2-nibble upper trie</td>
+      <td data-client="ethrex">16 workers sharded by key nibble, plus a watcher [[ethrex:crates/blockchain/blockchain.rs@/// Build a fresh 17-thread merkleization pool.|blockchain.rs]]</td>
+      <td data-client="nimbus">single-threaded by default; a hidden flag turns on parallel hashing [[nimbus:execution_chain/conf.nim@defaultParallelStateRootComputation* = false|conf.nim]]</td></tr>
     <tr><th>Trie nodes stored</th>
       <td data-client="geth">all nodes, keyed by path</td>
       <td data-client="nethermind">all nodes, keyed by path</td>
       <td data-client="besu">all nodes, keyed by location</td>
       <td data-client="erigon">branch data only, in the commitment domain</td>
-      <td data-client="reth">branch nodes only, in <code>AccountsTrie</code> / <code>StoragesTrie</code></td></tr>
+      <td data-client="reth">branch nodes only, in <code>AccountsTrie</code> / <code>StoragesTrie</code></td>
+      <td data-client="ethrex">inner nodes, keyed by path; leaves go to flat tables [[ethrex:crates/storage/trie.rs@account leaf at 65 bytes, storage leaf at 131 bytes|trie.rs]]</td>
+      <td data-client="nimbus">all vertices, keyed by (root, vertex ID) [[nimbus:execution_chain/db/aristo/aristo_desc/desc_identifiers.nim@RootedVertexID* = tuple[root, vid: VertexID]|desc_identifiers.nim]]</td></tr>
     <tr><th>Leaf values read from</th>
       <td data-client="geth">trie leaf nodes</td>
       <td data-client="nethermind">trie leaf nodes</td>
       <td data-client="besu">trie leaf nodes</td>
       <td data-client="erigon">accounts and storage domains, by plain key</td>
-      <td data-client="reth">hashed flat tables or proofs</td></tr>
+      <td data-client="reth">hashed flat tables or proofs</td>
+      <td data-client="ethrex">flat key-value tables [[ethrex:crates/storage/trie.rs@account leaf at 65 bytes, storage leaf at 131 bytes|trie.rs]]</td>
+      <td data-client="nimbus">leaf vertices, with an in-memory leaf cache [[nimbus:execution_chain/db/aristo/aristo_desc.nim@accLeaves*: ConcurrentLruCache[Hash32, CachedAccLeaf]|aristo_desc.nim]]</td></tr>
     </tbody>
   </table>
-  </div><figcaption>Summary only. Every cell is sourced in the sections below.</figcaption></figure>
+  </div><figcaption>Summary only. Geth to Reth cells are sourced in the sections below; ethrex and Nimbus cells link their sources here. ethrex and Nimbus appear in this table only; the rest of the page compares the first five.</figcaption></figure>
 </section>
 <section id="when">
   <div class="eyebrow">03 · When hashing happens</div>

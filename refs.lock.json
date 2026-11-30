@@ -1202,11 +1202,38 @@
  "ethrex:cmd/ethrex/cli.rs@long = \"authrpc.port\",": {
   "line": 452
  },
+ "ethrex:cmd/ethrex/cli.rs@long = \"http.addr\",": {
+  "line": 333
+ },
+ "ethrex:cmd/ethrex/cli.rs@long = \"http.api\",": {
+  "line": 352
+ },
+ "ethrex:cmd/ethrex/cli.rs@long = \"http.port\",": {
+  "line": 343
+ },
  "ethrex:cmd/ethrex/cli.rs@long = \"mempool.maxsize\",": {
   "line": 270
  },
+ "ethrex:cmd/ethrex/cli.rs@long = \"p2p.discv4\",": {
+  "line": 521
+ },
+ "ethrex:cmd/ethrex/cli.rs@long = \"p2p.discv5\",": {
+  "line": 529
+ },
  "ethrex:cmd/ethrex/initializers.rs@let engine_type = EngineType::RocksDB;": {
   "line": 284
+ },
+ "ethrex:crates/blockchain/blockchain.rs@// Synthesize BAL updates pre-scope so the merkleizer thread can start": {
+  "line": 936
+ },
+ "ethrex:crates/blockchain/blockchain.rs@/// Build a fresh 17-thread merkleization pool.": {
+  "line": 572
+ },
+ "ethrex:crates/blockchain/blockchain.rs@/// If true (default), Amsterdam+ validation runs transactions in parallel": {
+  "line": 393
+ },
+ "ethrex:crates/blockchain/blockchain.rs@precompile_cache_enabled: true,": {
+  "line": 448
  },
  "ethrex:crates/blockchain/blockchain.rs@pub const DEFAULT_BLOB_PRICE_BUMP_PERCENT: u64 = 100;": {
   "line": 472
@@ -1220,6 +1247,12 @@
  "ethrex:crates/blockchain/blockchain.rs@pub const DEFAULT_PRICE_BUMP_PERCENT: u64 = 10;": {
   "line": 468
  },
+ "ethrex:crates/blockchain/fork_choice.rs@/// - the oldest journal entry, whose reverse-diff overlay reconstructs deeper state.": {
+  "line": 26
+ },
+ "ethrex:crates/blockchain/fork_choice.rs@/// After the validity checks, the canonical chain is updated so that all head's ancestors": {
+  "line": 68
+ },
  "ethrex:crates/blockchain/mempool.rs@pub const MAX_BLOB_MEMPOOL_SIZE: usize = 512;": {
   "line": 120
  },
@@ -1228,6 +1261,18 @@
  },
  "ethrex:crates/common/types/constants.rs@pub const MAX_TX_SIZE: usize = 131_072;": {
   "line": 43
+ },
+ "ethrex:crates/networking/p2p/network.rs@const MAX_INBOUND_CONNECTIONS: usize = 150;": {
+  "line": 63
+ },
+ "ethrex:crates/networking/p2p/peer_table.rs@pub const TARGET_PEERS: usize = 100;": {
+  "line": 52
+ },
+ "ethrex:crates/networking/p2p/rlpx/connection/codec.rs@type Aes256Ctr64BE = ctr::Ctr64BE<aes::Aes256>;": {
+  "line": 32
+ },
+ "ethrex:crates/networking/p2p/rlpx/p2p.rs@pub const SUPPORTED_ETH_CAPABILITIES: [Capability; 5] = [": {
+  "line": 17
  },
  "ethrex:crates/networking/p2p/rlpx/p2p.rs@pub const SUPPORTED_SNAP_CAPABILITIES: [Capability; 2] = [Capability::snap(1), Capability::snap(2)];": {
   "line": 24
@@ -1253,14 +1298,32 @@
  "ethrex:crates/networking/rpc/engine/in_flight.rs@//! `engine_newPayload` executions that are still running, by block hash.": {
   "line": 1
  },
+ "ethrex:crates/networking/rpc/engine/payload.rs@\"Parent state not materialized; stashing payload as ACCEPTED\"": {
+  "line": 1477
+ },
+ "ethrex:crates/networking/rpc/engine/payload.rs@Err(ChainError::ParentNotFound) => {": {
+  "line": 1621
+ },
+ "ethrex:crates/networking/rpc/engine/payload.rs@syncer.sync_to_head(block_hash);": {
+  "line": 1623
+ },
  "ethrex:crates/networking/rpc/rpc.rs@.name(\"block_executor\".to_string())": {
   "line": 565
+ },
+ "ethrex:crates/networking/rpc/rpc.rs@/// 1. **HTTP** (`http_addr`): Public JSON-RPC endpoint for standard Ethereum methods": {
+  "line": 616
+ },
+ "ethrex:crates/networking/rpc/rpc.rs@const MAX_BATCH_SIZE: usize = 1000;": {
+  "line": 1269
  },
  "ethrex:crates/storage/api/tables.rs@pub const ACCOUNT_TRIE_NODES: &str = \"account_trie_nodes\";": {
   "line": 69
  },
  "ethrex:crates/storage/journal.rs@//! Per-block reverse-diff entries persisted to disk so reorgs deeper than the": {
   "line": 3
+ },
+ "ethrex:crates/storage/layering.rs@/// In-memory cache of trie diff-layers, one per block (or batch in full sync), forming a": {
+  "line": 118
  },
  "ethrex:crates/storage/layering.rs@pub fn apply_prefix(prefix: Option<H256>, path: Nibbles) -> Nibbles {": {
   "line": 569
@@ -1279,6 +1342,18 @@
  },
  "ethrex:crates/storage/trie.rs@account leaf at 65 bytes, storage leaf at 131 bytes": {
   "line": 128
+ },
+ "ethrex:crates/vm/levm/src/opcodes.rs@pub(crate) fn build_opcode_table(fork: Fork) -> &'static [OpCodeFn; 256] {": {
+  "line": 424
+ },
+ "ethrex:crates/vm/levm/src/precompiles.rs@/// single block, and a block's working set sits far below this, so in normal operation": {
+  "line": 376
+ },
+ "ethrex:crates/vm/levm/src/vm.rs@/// Nested calls (CALL, DELEGATECALL, etc.) push new frames onto `call_frames`.": {
+  "line": 475
+ },
+ "ethrex:crates/vm/levm/src/vm.rs@let op_result = opcode_table[opcode as usize].call(self, &mut error);": {
+  "line": 2936
  },
  "geth:cmd/geth/config.go@cfg.HTTPModules = append(cfg.HTTPModules, \"eth\")": {
   "line": 137
@@ -2540,11 +2615,29 @@
  "nethermind:src/Nethermind/Nethermind.TxPool/TxPoolConfig.cs@public long? MaxTxSize { get; set; } = 128.KiB;": {
   "line": 35
  },
+ "nimbus:execution_chain/beacon/api_handler/api_newpayload.nim@warn \"State not available, ignoring new payload\",": {
+  "line": 324
+ },
+ "nimbus:execution_chain/beacon/beacon_engine.nim@info \"New payload with unknown parent, syncing\",": {
+  "line": 393
+ },
  "nimbus:execution_chain/conf.nim@\" option, a full sync will be performed by beacon syncing.\" &": {
   "line": 555
  },
+ "nimbus:execution_chain/conf.nim@defaultAdminListenAddress = (static parseIpAddress(\"127.0.0.1\"))": {
+  "line": 52
+ },
+ "nimbus:execution_chain/conf.nim@defaultBalParallelExecution* = false": {
+  "line": 60
+ },
  "nimbus:execution_chain/conf.nim@defaultEngineApiPort*    = 8551": {
   "line": 51
+ },
+ "nimbus:execution_chain/conf.nim@defaultHttpPort          = 8545": {
+  "line": 49
+ },
+ "nimbus:execution_chain/conf.nim@defaultParallelStateRootComputation* = false": {
+  "line": 55
  },
  "nimbus:execution_chain/conf.nim@desc: \"Start syncing using the snap/2 protocol to be followed by\" &": {
   "line": 553
@@ -2555,14 +2648,35 @@
  "nimbus:execution_chain/conf.nim@name: \"debug-snap-sync\" .}: bool": {
   "line": 560
  },
+ "nimbus:execution_chain/conf.nim@name: \"discv5\" .}: bool": {
+  "line": 274
+ },
  "nimbus:execution_chain/conf.nim@name: \"engine-api\" .}: bool": {
   "line": 508
+ },
+ "nimbus:execution_chain/conf.nim@name: \"prune\" .}: bool": {
+  "line": 535
+ },
+ "nimbus:execution_chain/conf.nim@name: \"rpc\" .}: bool": {
+  "line": 471
  },
  "nimbus:execution_chain/core/chain/forked_chain.nim@# so we can answer state queries about history that deep.": {
   "line": 180
  },
+ "nimbus:execution_chain/core/chain/forked_chain.nim@## Update head if the new head is different from current head. The head is": {
+  "line": 244
+ },
+ "nimbus:execution_chain/core/chain/forked_chain.nim@## where `B1..B5` is the `base` arc and `[B5]` is the `base.head`.": {
+  "line": 338
+ },
  "nimbus:execution_chain/core/chain/forked_chain.nim@BaseDistance = 128'u64": {
   "line": 70
+ },
+ "nimbus:execution_chain/core/chain/forked_chain/chain_branch.nim@txFrame* : CoreDbTxRef": {
+  "line": 20
+ },
+ "nimbus:execution_chain/core/executor/process_block.nim@let stateRoot = vmState.ledger.getStateRoot()": {
+  "line": 301
  },
  "nimbus:execution_chain/core/tx_pool/tx_desc.nim@# No tip checking as tip is optional after EIP-1559": {
   "line": 241
@@ -2603,8 +2717,29 @@
  "nimbus:execution_chain/db/aristo/aristo_init/rocks_db/rdb_put.nim@dsc.put(rvid.blobify().data(), vtxBuf.data(), rdb.vtxCol.handle()).isOkOr:": {
   "line": 95
  },
+ "nimbus:execution_chain/db/aristo/aristo_init/rocks_db/rdb_put.nim@vtx.blobifyTo(key, vtxBuf)": {
+  "line": 93
+ },
  "nimbus:execution_chain/db/core_db/backend/aristo_rocksdb.nim@@[($AristoCFs.VtxCF, acfOpts)] & KvtCFs.items().toSeq().mapIt(($it, kcfOpts))": {
   "line": 197
+ },
+ "nimbus:execution_chain/evm/interpreter_dispatch.nim@# No actual recursion, but simulate recursion including before/after/dispose.": {
+  "line": 230
+ },
+ "nimbus:execution_chain/evm/interpreter_dispatch.nim@## VM instruction handler main loop - for each fork, a distinc version of": {
+  "line": 34
+ },
+ "nimbus:execution_chain/networking/eth1_discovery.nim@eth/p2p/discoveryv5/[protocol as discv5_protocol],": {
+  "line": 18
+ },
+ "nimbus:execution_chain/networking/p2p_protocols.nim@## devp2p, eth68, eth69, eth70, eth71, snap1, snap2": {
+  "line": 23
+ },
+ "nimbus:execution_chain/networking/peer_pool.nim@defaultMaxPeers* = 50": {
+  "line": 52
+ },
+ "nimbus:execution_chain/networking/peer_pool.nim@outboundSlotDivisor = 3": {
+  "line": 56
  },
  "nimbus:execution_chain/nimbus.nim@EngineApiUrl.init(&\"http://127.0.0.1:{defaultEngineApiPort}/\", Opt.some(jwtKey))": {
   "line": 268
@@ -2615,8 +2750,23 @@
  "nimbus:execution_chain/nimbus_execution_client.nim@nimbus.txEvictor.start()": {
   "line": 91
  },
+ "nimbus:execution_chain/rpc.nim@if RpcFlag.Eth in flags:": {
+  "line": 47
+ },
+ "nimbus:execution_chain/rpc/common.nim@proc setupCommonRpc*": {
+  "line": 63
+ },
  "nimbus:execution_chain/rpc/jwt_auth.nim@if delta < -60 or 60 < delta:": {
   "line": 106
+ },
+ "nimbus:execution_chain/rpc/rpc_server.nim@httpHeadersTimeout: 10.seconds,": {
+  "line": 81
+ },
+ "nimbus:execution_chain/rpc/rpc_server.nim@maxRequestBodySize: 26 * 1024 * 1024,": {
+  "line": 84
+ },
+ "nimbus:execution_chain/rpc/server_api.nim@return err(\"Historical data not available\")": {
+  "line": 112
  },
  "reth:Cargo.toml@evm2 = { git = \"https://github.com/alloy-rs/evm2\"": {
   "line": 437

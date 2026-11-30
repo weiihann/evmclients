@@ -63,7 +63,7 @@
 </section>
 <section id="glance">
   <div class="eyebrow">02 · At a glance</div>
-  <h2>Five interpreters</h2>
+  <h2>Seven interpreters</h2>
   <div class="prose"><p>The same opcodes run in five codebases. This table is a quick reference: where each EVM lives, how it dispatches opcodes, and whether it has a JIT, parallel execution or a precompile cache. The sections after it explain the rows that matter for speed.</p></div>
   <div class="chips">
     <button class="chip" data-focus-client="all" aria-pressed="true">all</button>
@@ -72,6 +72,8 @@
     <button class="chip c-besu" data-focus-client="besu">besu</button>
     <button class="chip c-erigon" data-focus-client="erigon">erigon</button>
     <button class="chip c-reth" data-focus-client="reth">reth</button>
+    <button class="chip c-ethrex" data-focus-client="ethrex">ethrex</button>
+    <button class="chip c-nimbus" data-focus-client="nimbus">nimbus</button>
   </div>
   <figure><div class="fig">
   <table class="tbl">
@@ -80,47 +82,61 @@
       <th class="c-nethermind" data-client="nethermind"><span class="dot"></span>Nethermind</th>
       <th class="c-besu" data-client="besu"><span class="dot"></span>Besu</th>
       <th class="c-erigon" data-client="erigon"><span class="dot"></span>Erigon</th>
-      <th class="c-reth" data-client="reth"><span class="dot"></span>Reth</th></tr></thead>
+      <th class="c-reth" data-client="reth"><span class="dot"></span>Reth</th>
+      <th class="c-ethrex" data-client="ethrex"><span class="dot"></span>ethrex</th>
+      <th class="c-nimbus" data-client="nimbus"><span class="dot"></span>Nimbus</th></tr></thead>
     <tbody>
     <tr><th>EVM code lives in</th>
       <td data-client="geth"><code>core/vm</code> [[geth:core/vm/interpreter.go@func (evm *EVM) Run(contract *Contract, input []byte, readOnly bool) (ret []byte, err error) {|interpreter.go]]</td>
       <td data-client="nethermind"><code>Nethermind.Evm</code> [[nethermind:src/Nethermind/Nethermind.Evm/VirtualMachine.cs@ExecuteTransaction<OffFlag>(vmState, worldState, txTracer);|VirtualMachine.cs]]</td>
       <td data-client="besu"><code>evm</code> module [[besu:evm/src/main/java/org/hyperledger/besu/evm/EVM.java@public void runToHalt(final MessageFrame frame, @NonNull final OperationTracer operationTracer) {|EVM.java]]</td>
       <td data-client="erigon"><code>execution/vm</code>, a Geth fork [[erigon:execution/vm/interpreter.go@func (evm *EVM) Run(contract Contract, gas mdgas.MdGas, input []byte, readOnly bool)|interpreter.go]]</td>
-      <td data-client="reth">external crate evm2 [[reth:Cargo.toml@evm2 = { git = "https://github.com/alloy-rs/evm2", rev = "66687c18b34d3bdbb899f5eb7605070615c03475", default-features = false }|Cargo.toml]]</td></tr>
+      <td data-client="reth">external crate evm2 [[reth:Cargo.toml@evm2 = { git = "https://github.com/alloy-rs/evm2", rev = "66687c18b34d3bdbb899f5eb7605070615c03475", default-features = false }|Cargo.toml]]</td>
+      <td data-client="ethrex">in-tree LEVM, <code>crates/vm/levm</code> [[ethrex:crates/vm/levm/|crates/vm/levm]]</td>
+      <td data-client="nimbus">in-tree, <code>execution_chain/evm</code> [[nimbus:execution_chain/evm/|evm/]]</td></tr>
     <tr><th>Dispatch</th>
       <td data-client="geth">generated <code>switch</code> for hot opcodes, table for the rest</td>
       <td data-client="nethermind">tail-call chain of function pointers</td>
       <td data-client="besu"><code>switch</code> for common opcodes, <code>Operation</code> object for the rest</td>
       <td data-client="erigon">generated fast-path <code>switch</code> + table</td>
-      <td data-client="reth">tail calls on nightly Rust, packed table otherwise</td></tr>
+      <td data-client="reth">tail calls on nightly Rust, packed table otherwise</td>
+      <td data-client="ethrex">256-entry table of handler functions, one per fork [[ethrex:crates/vm/levm/src/opcodes.rs@pub(crate) fn build_opcode_table(fork: Fork) -> &'static [OpCodeFn; 256] {|opcodes.rs]] [[ethrex:crates/vm/levm/src/vm.rs@let op_result = opcode_table[opcode as usize].call(self, &mut error);|vm.rs]]</td>
+      <td data-client="nimbus">Nim <code>computedGoto</code> loop, compiled once per fork [[nimbus:execution_chain/evm/interpreter_dispatch.nim@## VM instruction handler main loop - for each fork, a distinc version of|interpreter_dispatch.nim]]</td></tr>
     <tr><th>Nested calls</th>
       <td data-client="geth">recursive: CALL runs <code>evm.Run</code> again [[geth:core/vm/evm.go@ret, err = evm.Run(contract, input, false)|evm.go]]</td>
       <td data-client="nethermind">explicit frame stack; a CALL suspends the frame [[nethermind:src/Nethermind/Nethermind.Evm/VirtualMachine.cs@_stateStack.Push(_currentState);|VirtualMachine.cs]]</td>
       <td data-client="besu">explicit <code>MessageFrame</code> deque [[besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/mainnet/MainnetTransactionProcessor.java@while (!messageFrameStack.isEmpty()) {|MainnetTransactionProcessor.java]]</td>
       <td data-client="erigon">recursive, as Geth [[erigon:execution/vm/evm.go@ret, gasRemaining, gasUsed, err = evm.Run(contract, gasRemaining, input, false)|evm.go]]</td>
-      <td data-client="reth">recursive dispatch per nested frame [[rethevm:crates/evm2/src/interpreter/runtime.rs@/// Only `self` is live across the dispatch call, which recurses once per nested frame.|runtime.rs]]</td></tr>
+      <td data-client="reth">recursive dispatch per nested frame [[rethevm:crates/evm2/src/interpreter/runtime.rs@/// Only `self` is live across the dispatch call, which recurses once per nested frame.|runtime.rs]]</td>
+      <td data-client="ethrex">not recursive: each call pushes a frame onto <code>call_frames</code> [[ethrex:crates/vm/levm/src/vm.rs@/// Nested calls (CALL, DELEGATECALL, etc.) push new frames onto `call_frames`.|vm.rs]]</td>
+      <td data-client="nimbus">not recursive: a loop steps into child computations [[nimbus:execution_chain/evm/interpreter_dispatch.nim@# No actual recursion, but simulate recursion including before/after/dispose.|interpreter_dispatch.nim]]</td></tr>
     <tr><th>JIT</th>
       <td data-client="geth">no</td>
       <td data-client="nethermind">no</td>
       <td data-client="besu">no</td>
       <td data-client="erigon">no</td>
-      <td data-client="reth">LLVM JIT built into the default binary, <b>off</b> unless <code>--jit</code> [[reth:crates/node/core/src/args/jit.rs@#[arg(id = "jit.enabled", long = "jit", default_value_t = false, help_heading = "JIT")]|args/jit.rs]]</td></tr>
+      <td data-client="reth">LLVM JIT built into the default binary, <b>off</b> unless <code>--jit</code> [[reth:crates/node/core/src/args/jit.rs@#[arg(id = "jit.enabled", long = "jit", default_value_t = false, help_heading = "JIT")]|args/jit.rs]]</td>
+      <td data-client="ethrex">no</td>
+      <td data-client="nimbus">no</td></tr>
     <tr><th>Parallel tx execution</th>
       <td data-client="geth">with a block access list (Amsterdam)</td>
       <td data-client="nethermind">with a block access list</td>
       <td data-client="besu">optimistic, on by default for Bonsai; BAL-driven when present</td>
       <td data-client="erigon"><b>on by default</b>, Block-STM-style version map</td>
-      <td data-client="reth">with a block access list</td></tr>
+      <td data-client="reth">with a block access list</td>
+      <td data-client="ethrex">with a block access list, on by default [[ethrex:crates/blockchain/blockchain.rs@/// If true (default), Amsterdam+ validation runs transactions in parallel|blockchain.rs]]</td>
+      <td data-client="nimbus">with a block access list, <b>off</b> by default (hidden flag) [[nimbus:execution_chain/conf.nim@defaultBalParallelExecution* = false|conf.nim]]</td></tr>
     <tr><th>Precompile result cache</th>
       <td data-client="geth">on; <code>--cache.noprecompile</code> disables [[geth:cmd/utils/flags.go@Name:     "cache.noprecompile",|flags.go]]</td>
       <td data-client="nethermind">on, 32 MB budget [[nethermind:src/Nethermind/Nethermind.Config/IBlocksConfig.cs@DefaultValue = "32768", HiddenFromDocs = true|IBlocksConfig.cs]]</td>
       <td data-client="besu"><b>off</b>; <code>--cache-precompiles</code> [[besu:app/src/main/java/org/hyperledger/besu/cli/BesuCommand.java@names = {"--cache-precompiles"},|BesuCommand.java]]</td>
       <td data-client="erigon"><span class="unsure">none found</span></td>
-      <td data-client="reth">on [[reth:crates/node/core/src/args/engine.rs@precompile_cache_disabled: false,|args/engine.rs]]</td></tr>
+      <td data-client="reth">on [[reth:crates/node/core/src/args/engine.rs@precompile_cache_disabled: false,|args/engine.rs]]</td>
+      <td data-client="ethrex">on, per block [[ethrex:crates/blockchain/blockchain.rs@precompile_cache_enabled: true,|blockchain.rs]] [[ethrex:crates/vm/levm/src/precompiles.rs@/// single block, and a block's working set sits far below this, so in normal operation|precompiles.rs]]</td>
+      <td data-client="nimbus"><span class="unsure">none found</span></td></tr>
     </tbody>
   </table>
-  </div><figcaption>Defaults at the pinned releases. Section 07 explains each parallel mode.</figcaption></figure>
+  </div><figcaption>Defaults at the pinned releases. Section 07 explains each parallel mode. ethrex and Nimbus appear in this table only; the rest of the page compares the first five.</figcaption></figure>
 </section>
 <section id="dispatch">
   <div class="eyebrow">03 · Interpreter design and dispatch</div>

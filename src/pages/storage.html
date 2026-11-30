@@ -142,7 +142,7 @@
         <td data-client="erigon">history files + inverted indexes, by transaction number</td>
         <td data-client="reth">history index → changesets → current state</td>
         <td data-client="ethrex">in-memory layers and the disk tip only; the reverse-diff journal back to finality is for deep reorgs, not reads [[ethrex:crates/storage/journal.rs@//! Per-block reverse-diff entries persisted to disk so reorgs deeper than the|journal.rs]] [[ethrex:crates/storage/store.rs@/// Opens a [`StateView`] of `state_root`, or `None` when the node does not|store.rs]]</td>
-        <td data-client="nimbus">the in-memory frames above the base [[nimbus:execution_chain/core/chain/forked_chain.nim@# so we can answer state queries about history that deep.|forked_chain.nim]]; older: <span class="unsure">not traced</span></td></tr>
+        <td data-client="nimbus">the in-memory frames above the base [[nimbus:execution_chain/core/chain/forked_chain.nim@# so we can answer state queries about history that deep.|forked_chain.nim]]; below the base, RPC answers "Historical data not available" [[nimbus:execution_chain/rpc/server_api.nim@return err("Historical data not available")|server_api.nim]]</td></tr>
       <tr><th>Default retention</th>
         <td data-client="geth">full node; state history for 90,000 blocks</td>
         <td data-client="nethermind">full node; flat history off</td>
@@ -150,7 +150,7 @@
         <td data-client="erigon"><code>--prune.mode=full</code></td>
         <td data-client="reth">archive unless <code>--full</code> or <code>--minimal</code></td>
         <td data-client="ethrex">about 128 blocks of state; no archive mode. Journal entries above finality are kept, the rest pruned [[ethrex:cmd/ethrex/cli.rs@It does not enable historical state queries (this is not an archive node).|cli.rs]] [[ethrex:crates/storage/store.rs@// Prune every STATE_HISTORY entry at or below the new finalized number|store.rs]]</td>
-        <td data-client="nimbus"><span class="unsure">not traced</span></td></tr>
+        <td data-client="nimbus">state from the base (at least 128 blocks back) up; no archive mode found. Bodies and receipts kept unless <code>--prune</code> [[nimbus:execution_chain/conf.nim@name: "prune" .}: bool|conf.nim]]</td></tr>
     </tbody>
   </table>
   </div><figcaption>Summary only. Geth to Reth cells are sourced in the sections below; ethrex and Nimbus cells link their sources here, as the rest of the page covers only the first five.</figcaption></figure>

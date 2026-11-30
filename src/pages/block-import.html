@@ -82,6 +82,8 @@
     <button class="chip c-besu" data-focus-client="besu">besu</button>
     <button class="chip c-erigon" data-focus-client="erigon">erigon</button>
     <button class="chip c-reth" data-focus-client="reth">reth</button>
+    <button class="chip c-ethrex" data-focus-client="ethrex">ethrex</button>
+    <button class="chip c-nimbus" data-focus-client="nimbus">nimbus</button>
   </div>
   <figure><div class="fig">
   <table class="tbl">
@@ -90,53 +92,69 @@
       <th class="c-nethermind" data-client="nethermind"><span class="dot"></span>Nethermind</th>
       <th class="c-besu" data-client="besu"><span class="dot"></span>Besu</th>
       <th class="c-erigon" data-client="erigon"><span class="dot"></span>Erigon</th>
-      <th class="c-reth" data-client="reth"><span class="dot"></span>Reth</th></tr></thead>
+      <th class="c-reth" data-client="reth"><span class="dot"></span>Reth</th>
+      <th class="c-ethrex" data-client="ethrex"><span class="dot"></span>ethrex</th>
+      <th class="c-nimbus" data-client="nimbus"><span class="dot"></span>Nimbus</th></tr></thead>
     <tbody>
     <tr><th>Parent unknown at newPayload</th>
       <td data-client="geth">extend the beacon sync skeleton, reply <code>SYNCING</code> [[geth:eth/catalyst/api.go@return api.delayPayloadImport(block), nil|api.go]]</td>
       <td data-client="nethermind">insert as a beacon block, reply <code>Syncing</code> [[nethermind:src/Nethermind/Nethermind.Merge.Plugin/Handlers/NewPayloadHandler.cs@BlockTreeInsertHeaderOptions.MoveToBeaconMainChain; // we're extending|NewPayloadHandler.cs]]</td>
       <td data-client="besu">hand to backward sync, reply <code>SYNCING</code> [[besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/jsonrpc/internal/methods/engine/EngineNewPayloadV1.java@appendNewPayloadToSync(unvalidatedBlock, blockParam);|EngineNewPayloadV1.java]]</td>
       <td data-client="erigon">download the parent; may wait up to one slot, then validate [[erigon:execution/engineapi/engine_server.go@// wait for the slot duration for full download|engine_server.go]]</td>
-      <td data-client="reth">buffer the block, reply <code>Syncing</code> [[reth:crates/engine/tree/src/tree/mod.rs@InsertPayloadOk::Inserted(BlockStatus::Disconnected { .. }) =>|tree/mod.rs]]</td></tr>
+      <td data-client="reth">buffer the block, reply <code>Syncing</code> [[reth:crates/engine/tree/src/tree/mod.rs@InsertPayloadOk::Inserted(BlockStatus::Disconnected { .. }) =>|tree/mod.rs]]</td>
+      <td data-client="ethrex">start syncing towards the block, reply <code>SYNCING</code> [[ethrex:crates/networking/rpc/engine/payload.rs@Err(ChainError::ParentNotFound) => {|payload.rs]]</td>
+      <td data-client="nimbus">keep it as an orphan, reply <code>SYNCING</code> [[nimbus:execution_chain/beacon/beacon_engine.nim@info "New payload with unknown parent, syncing",|beacon_engine.nim]]</td></tr>
     <tr><th>Where the payload executes</th>
       <td data-client="geth">inserted without setting head; state becomes a diff layer [[geth:eth/catalyst/api.go@proofs, err := api.eth.BlockChain().InsertBlockWithoutSetHead(|api.go]]</td>
       <td data-client="nethermind">processing queue, marked "do not set as main" [[nethermind:src/Nethermind/Nethermind.Merge.Plugin/Handlers/NewPayloadHandler.cs@_blockTree.SuggestBlockAsync(block, BlockTreeSuggestOptions.ForceDontSetAsMain)|NewPayloadHandler.cs]]</td>
       <td data-client="besu">frozen copy of the parent's world state [[besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/trie/pathbased/bonsai/provider/PathBasedWorldStateProvider.java@.map(MutableWorldState::freezeStorage);|PathBasedWorldStateProvider.java]]</td>
       <td data-client="erigon">fresh in-memory overlay, merged at forkchoiceUpdated [[erigon:execution/execmodule/exec_module.go@// Use the overlay-as-rwTx pattern: the validation pipeline writes through|exec_module.go]]</td>
-      <td data-client="reth">in-memory tree of executed blocks, all forks [[reth:crates/engine/tree/src/tree/state.rs@/// __All__ unique executed blocks by block hash that are connected to the canonical chain.|state.rs]]</td></tr>
+      <td data-client="reth">in-memory tree of executed blocks, all forks [[reth:crates/engine/tree/src/tree/state.rs@/// __All__ unique executed blocks by block hash that are connected to the canonical chain.|state.rs]]</td>
+      <td data-client="ethrex">a single block-executor thread; the state becomes one diff layer per block [[ethrex:crates/networking/rpc/rpc.rs@.name("block_executor".to_string())|rpc.rs]] [[ethrex:crates/storage/layering.rs@/// In-memory cache of trie diff-layers, one per block (or batch in full sync), forming a|layering.rs]]</td>
+      <td data-client="nimbus">in-memory ForkedChain; each block keeps its own state frame [[nimbus:execution_chain/core/chain/forked_chain/chain_branch.nim@txFrame* : CoreDbTxRef|chain_branch.nim]]</td></tr>
     <tr><th><code>ACCEPTED</code> when</th>
       <td data-client="geth">parent block known but its state is not [[geth:eth/catalyst/api.go@return engine.PayloadStatusV1{Status: engine.ACCEPTED}, nil|api.go]]</td>
       <td data-client="nethermind">never: the status is defined, but no handler returns it [[nethermind:src/Nethermind/Nethermind.Merge.Plugin/Data/PayloadStatusV1.cs@public static readonly PayloadStatusV1 Accepted = new() { Status = PayloadStatus.Accepted };|PayloadStatusV1.cs]]</td>
       <td data-client="besu">never; a known parent means full validation [[besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/jsonrpc/internal/methods/engine/EngineNewPayloadV1.java@// never responds with ACCEPTED|EngineNewPayloadV1.java]]</td>
       <td data-client="erigon">block 96+ blocks from the head (not executed) [[erigon:execution/engineapi/engine_server.go@if math.AbsoluteDifference(*currentHeadNumber, headerNumber) >= e.maxReorgDepth {|engine_server.go]] [[erigon:common/dbg/experiments.go@MaxReorgDepth = EnvUint("MAX_REORG_DEPTH", 96)|96]]</td>
-      <td data-client="reth">never: the tree’s insert result is Valid, Syncing or invalid [[reth:crates/engine/tree/src/tree/mod.rs@/// - `Syncing`: Parent missing, payload buffered for later|tree/mod.rs]]</td></tr>
+      <td data-client="reth">never: the tree’s insert result is Valid, Syncing or invalid [[reth:crates/engine/tree/src/tree/mod.rs@/// - `Syncing`: Parent missing, payload buffered for later|tree/mod.rs]]</td>
+      <td data-client="ethrex">parent block known but its state is not; the block is stored, not executed [[ethrex:crates/networking/rpc/engine/payload.rs@"Parent state not materialized; stashing payload as ACCEPTED"|payload.rs]]</td>
+      <td data-client="nimbus">parent block known but its state is not [[nimbus:execution_chain/beacon/api_handler/api_newpayload.nim@warn "State not available, ignoring new payload",|api_newpayload.nim]]</td></tr>
     <tr><th>Time limit on newPayload</th>
       <td data-client="geth"><span class="unsure">none found</span></td>
       <td data-client="nethermind">7 s, then <code>Syncing</code> [[nethermind:src/Nethermind/Nethermind.Merge.Plugin/MergeConfig.cs@public const int DefaultNewPayloadBlockProcessingTimeout = 7000;|MergeConfig.cs]]</td>
       <td data-client="besu"><span class="unsure">none found</span></td>
       <td data-client="erigon">no limit on execution; waits up to 500 ms for a busy execution module, else <code>SYNCING</code> [[erigon:execution/engineapi/engine_server.go@const defaultReadinessWait = 500 * time.Millisecond|engine_server.go]]</td>
-      <td data-client="reth"><span class="unsure">none found</span></td></tr>
+      <td data-client="reth"><span class="unsure">none found</span></td>
+      <td data-client="ethrex"><span class="unsure">not traced</span></td>
+      <td data-client="nimbus"><span class="unsure">not traced</span></td></tr>
     <tr><th>forkchoiceUpdated moves the head by</th>
       <td data-client="geth"><code>SetCanonical</code>, reorg if parent ≠ head [[geth:core/blockchain.go@func (bc *BlockChain) SetCanonical(|blockchain.go]]</td>
       <td data-client="nethermind"><code>TryUpdateMainChain</code> [[nethermind:src/Nethermind/Nethermind.Merge.Plugin/Handlers/ForkchoiceUpdatedHandler.cs@if (shouldUpdateHead && !_blockTree.TryUpdateMainChain(newHeadHeader, wereProcessed: true, forceUpdateHeadBlock: true))|ForkchoiceUpdatedHandler.cs]]</td>
       <td data-client="besu">rolling the world state, then forward or rewind [[besu:consensus/merge/src/main/java/org/hyperledger/besu/consensus/merge/blockcreation/MergeCoordinator.java@if (!moveWorldStateTo(newHead)) {|MergeCoordinator.java]]</td>
       <td data-client="erigon">unwind, merge the validated fork, run stages, commit [[erigon:execution/execmodule/forkchoice.go@result, fcuUnwindPoint, err := e.unwindIfNeeded(|forkchoice.go]]</td>
-      <td data-client="reth">swapping the in-memory canonical chain [[reth:crates/engine/tree/src/tree/mod.rs@fn make_canonical(&mut self, target: B256) -> ProviderResult<()> {|tree/mod.rs]]</td></tr>
+      <td data-client="reth">swapping the in-memory canonical chain [[reth:crates/engine/tree/src/tree/mod.rs@fn make_canonical(&mut self, target: B256) -> ProviderResult<()> {|tree/mod.rs]]</td>
+      <td data-client="ethrex">marking the head and its ancestors canonical; a deep reorg takes a separate path [[ethrex:crates/blockchain/fork_choice.rs@/// After the validity checks, the canonical chain is updated so that all head's ancestors|fork_choice.rs]]</td>
+      <td data-client="nimbus">moving the ForkedChain head; the base on disk follows finality [[nimbus:execution_chain/core/chain/forked_chain.nim@## Update head if the new head is different from current head. The head is|forked_chain.nim]]</td></tr>
     <tr><th>Reorg undoes state with</th>
       <td data-client="geth">nothing to undo: diff layers form a tree by root [[geth:triedb/pathdb/layertree.go@func (tree *layerTree) add(root common.Hash, parentRoot common.Hash, block uint64, nodes *nodeSetWithOrigin, states *StateSetWithOrigin) error {|layertree.go]]</td>
       <td data-client="nethermind">process from the nearest block that still has state [[nethermind:src/Nethermind/Nethermind.Consensus/Processing/ProcessingBranchBuilder.cs@// We only walk back far enough to find a base block that still has state: those are the blocks|ProcessingBranchBuilder.cs]]</td>
       <td data-client="besu">trie logs: roll back, then roll forward [[besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/trie/pathbased/bonsai/provider/PathBasedWorldStateProvider.java@// roll back from persisted to even with target|PathBasedWorldStateProvider.java]]</td>
       <td data-client="erigon">stage unwind to the common ancestor [[erigon:execution/execmodule/forkchoice.go@if err := e.pipelineExecutor.UnwindTo(unwindTarget, stagedsync.ForkChoice, tx); err != nil {|forkchoice.go]]</td>
-      <td data-client="reth">in memory; removes persisted blocks only if needed [[reth:crates/engine/tree/src/tree/mod.rs@let _ = self.persistence.remove_blocks_above(new_tip_num, tx);|tree/mod.rs]]</td></tr>
+      <td data-client="reth">in memory; removes persisted blocks only if needed [[reth:crates/engine/tree/src/tree/mod.rs@let _ = self.persistence.remove_blocks_above(new_tip_num, tx);|tree/mod.rs]]</td>
+      <td data-client="ethrex">nothing inside the layer cache; deeper, a reverse-diff overlay from the journal [[ethrex:crates/blockchain/fork_choice.rs@/// - the oldest journal entry, whose reverse-diff overlay reconstructs deeper state.|fork_choice.rs]]</td>
+      <td data-client="nimbus">nothing above the base: every fork keeps its own frames [[nimbus:execution_chain/core/chain/forked_chain.nim@## where `B1..B5` is the `base` arc and `[B5]` is the `base.head`.|forked_chain.nim]]</td></tr>
     <tr><th>Far behind</th>
       <td data-client="geth">beacon sync, then batches into <code>InsertChain</code> [[geth:eth/downloader/downloader.go@if index, err := d.blockchain.InsertChain(blocks); err != nil {|downloader.go]]</td>
       <td data-client="nethermind">beacon header sync, then blocks suggested for processing [[nethermind:src/Nethermind/Nethermind.Synchronization/Blocks/BlockDownloader.cs@if (SuggestBlock(entry.PeerInfo, entry.Block, blockIndex == 0, shouldProcess,|BlockDownloader.cs]]</td>
       <td data-client="besu">backward sync, then per-block validate and append [[besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/sync/backwardsync/BackwardSyncContext.java@.appendBlock(|BackwardSyncContext.java]]</td>
       <td data-client="erigon"><b>staged</b>: stage loop over the gap [[erigon:execution/stagedsync/default_stages.go@func PipelineStages(|default_stages.go]]</td>
-      <td data-client="reth"><b>staged</b>: backfill pipeline past 32 blocks [[reth:crates/engine/primitives/src/config.rs@pub const DEFAULT_BACKFILL_RUN_THRESHOLD: u64 = EPOCH_SLOTS;|config.rs]]</td></tr>
+      <td data-client="reth"><b>staged</b>: backfill pipeline past 32 blocks [[reth:crates/engine/primitives/src/config.rs@pub const DEFAULT_BACKFILL_RUN_THRESHOLD: u64 = EPOCH_SLOTS;|config.rs]]</td>
+      <td data-client="ethrex">the syncer takes over (snap by default) [[ethrex:crates/networking/rpc/engine/payload.rs@syncer.sync_to_head(block_hash);|payload.rs]]</td>
+      <td data-client="nimbus">beacon sync fetches the gap, then imports through ForkedChain [[nimbus:execution_chain/sync/beacon/README.md|beacon/README.md]]</td></tr>
     </tbody>
   </table>
-  </div><figcaption>"None found" means the pinned source has no such path in the handler that was read, not that one cannot exist elsewhere.</figcaption></figure>
+  </div><figcaption>"None found" means the pinned source has no such path in the handler that was read, not that one cannot exist elsewhere. ethrex and Nimbus appear in this table only; the rest of the page compares the first five.</figcaption></figure>
 </section>
 <section id="newpayload">
   <div class="eyebrow">03 · newPayload, step by step</div>

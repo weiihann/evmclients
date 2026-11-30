@@ -53,7 +53,7 @@
 <section id="glance">
   <div class="eyebrow">02 · At a glance</div>
   <h2>What you get with no flags</h2>
-  <div class="prose"><p>Start each client on mainnet without RPC flags. Is the HTTP server listening, and what will it accept? All five use port 8545, and every bind address traced here is local-only. They differ on whether the server starts and which namespaces it offers.</p></div>
+  <div class="prose"><p>Start each client on mainnet without RPC flags. Is the HTTP server listening, and what will it accept? All seven use port 8545, and every bind address traced here is local-only. They differ on whether the server starts and which namespaces it offers.</p></div>
   <div class="chips">
     <button class="chip" data-focus-client="all" aria-pressed="true">all</button>
     <button class="chip c-geth" data-focus-client="geth">geth</button>
@@ -61,6 +61,8 @@
     <button class="chip c-besu" data-focus-client="besu">besu</button>
     <button class="chip c-erigon" data-focus-client="erigon">erigon</button>
     <button class="chip c-reth" data-focus-client="reth">reth</button>
+    <button class="chip c-ethrex" data-focus-client="ethrex">ethrex</button>
+    <button class="chip c-nimbus" data-focus-client="nimbus">nimbus</button>
   </div>
   <figure><div class="fig">
   <table class="tbl">
@@ -69,47 +71,61 @@
       <th class="c-nethermind" data-client="nethermind"><span class="dot"></span>Nethermind</th>
       <th class="c-besu" data-client="besu"><span class="dot"></span>Besu</th>
       <th class="c-erigon" data-client="erigon"><span class="dot"></span>Erigon</th>
-      <th class="c-reth" data-client="reth"><span class="dot"></span>Reth</th></tr></thead>
+      <th class="c-reth" data-client="reth"><span class="dot"></span>Reth</th>
+      <th class="c-ethrex" data-client="ethrex"><span class="dot"></span>ethrex</th>
+      <th class="c-nimbus" data-client="nimbus"><span class="dot"></span>Nimbus</th></tr></thead>
     <tbody>
     <tr><th>HTTP server on by default?</th>
       <td data-client="geth">no; <code>--http</code> turns it on [[geth:cmd/utils/flags.go@HTTPEnabledFlag = &cli.BoolFlag{|flags.go]]</td>
       <td data-client="nethermind">yes in the mainnet config (the generic default is off) [[nethermind:src/Nethermind/Nethermind.Runner/configs/mainnet.json@"Enabled": true,|mainnet.json]] [[nethermind:src/Nethermind/Nethermind.JsonRpc/IJsonRpcConfig.cs@Description = "Whether to enable the JSON-RPC service.",|IJsonRpcConfig.cs]]</td>
       <td data-client="besu">no; <code>--rpc-http-enabled</code> [[besu:app/src/main/java/org/hyperledger/besu/cli/options/JsonRpcHttpOptions.java@private final Boolean isRpcHttpEnabled = false;|JsonRpcHttpOptions.java]]</td>
       <td data-client="erigon">yes [[erigon:cmd/utils/flags.go@Usage: "JSON-RPC server (enabled by default). Use --http=false to disable it",|flags.go]]</td>
-      <td data-client="reth">no; <code>--http</code> [[reth:crates/node/core/src/args/rpc_server.rs@http: false,|rpc_server.rs]]</td></tr>
+      <td data-client="reth">no; <code>--http</code> [[reth:crates/node/core/src/args/rpc_server.rs@http: false,|rpc_server.rs]]</td>
+      <td data-client="ethrex">yes; no switch to turn it off found [[ethrex:crates/networking/rpc/rpc.rs@/// 1. **HTTP** (`http_addr`): Public JSON-RPC endpoint for standard Ethereum methods|rpc.rs]]</td>
+      <td data-client="nimbus">no; <code>--rpc</code> turns it on [[nimbus:execution_chain/conf.nim@name: "rpc" .}: bool|conf.nim]]</td></tr>
     <tr><th>Listens on</th>
       <td data-client="geth">127.0.0.1:8545 [[geth:cmd/utils/flags.go@cfg.HTTPHost = "127.0.0.1"|flags.go]] [[geth:node/defaults.go@DefaultHTTPPort = 8545|defaults.go]]</td>
       <td data-client="nethermind">127.0.0.1:8545 [[nethermind:src/Nethermind/Nethermind.Runner/configs/mainnet.json@"Host": "127.0.0.1",|mainnet.json]]</td>
       <td data-client="besu">127.0.0.1:8545 [[besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/jsonrpc/JsonRpcConfiguration.java@DEFAULT_JSON_RPC_PORT = 8545;|JsonRpcConfiguration.java]]</td>
       <td data-client="erigon">localhost:8545 [[erigon:node/nodecfg/defaults.go@DefaultHTTPHost    = "localhost"|defaults.go]]</td>
-      <td data-client="reth">port 8545 [[reth:crates/rpc/rpc-server-types/src/constants.rs@pub const DEFAULT_HTTP_RPC_PORT: u16 = 8545;|constants.rs]]; address <span class="unsure">not traced</span></td></tr>
+      <td data-client="reth">port 8545 [[reth:crates/rpc/rpc-server-types/src/constants.rs@pub const DEFAULT_HTTP_RPC_PORT: u16 = 8545;|constants.rs]]; address <span class="unsure">not traced</span></td>
+      <td data-client="ethrex">127.0.0.1:8545 [[ethrex:cmd/ethrex/cli.rs@long = "http.addr",|http.addr]] [[ethrex:cmd/ethrex/cli.rs@long = "http.port",|http.port]]</td>
+      <td data-client="nimbus">127.0.0.1:8545 [[nimbus:execution_chain/conf.nim@defaultAdminListenAddress = (static parseIpAddress("127.0.0.1"))|conf.nim]] [[nimbus:execution_chain/conf.nim@defaultHttpPort          = 8545|port]]</td></tr>
     <tr><th>Namespaces on HTTP</th>
       <td data-client="geth">eth, net, web3 [[geth:node/defaults.go@HTTPModules:|defaults.go]] [[geth:cmd/geth/config.go@cfg.HTTPModules = append(cfg.HTTPModules, "eth")|config.go]]</td>
       <td data-client="nethermind">Eth, Subscribe, Trace, TxPool, Web3, Proof, Net, Parity, Health, Rpc [[nethermind:src/Nethermind/Nethermind.JsonRpc/IJsonRpcConfig.cs@DefaultValue = "[Eth,Subscribe,Trace,TxPool,Web3,Proof,Net,Parity,Health,Rpc]")]|IJsonRpcConfig.cs]]</td>
       <td data-client="besu">ETH, NET, WEB3 [[besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/jsonrpc/RpcApis.java@DEFAULT_RPC_APIS = Arrays.asList("ETH", "NET", "WEB3");|RpcApis.java]]</td>
       <td data-client="erigon">eth, erigon, engine [[erigon:cmd/utils/flags.go@Value: "eth,erigon,engine",|flags.go]]</td>
-      <td data-client="reth">eth, net, web3 [[reth:crates/rpc/rpc-server-types/src/module.rs@pub const STANDARD_MODULES: [RethRpcModule; 3] =|module.rs]]</td></tr>
+      <td data-client="reth">eth, net, web3 [[reth:crates/rpc/rpc-server-types/src/module.rs@pub const STANDARD_MODULES: [RethRpcModule; 3] =|module.rs]]</td>
+      <td data-client="ethrex">eth, net, web3 [[ethrex:cmd/ethrex/cli.rs@long = "http.api",|cli.rs]]</td>
+      <td data-client="nimbus">eth, plus web3_* and net_* [[nimbus:execution_chain/rpc.nim@if RpcFlag.Eth in flags:|rpc.nim]] [[nimbus:execution_chain/rpc/common.nim@proc setupCommonRpc*|common.nim]]</td></tr>
     <tr><th>Max calls in a batch</th>
       <td data-client="geth">1000 [[geth:node/defaults.go@BatchRequestLimit:|defaults.go]]</td>
       <td data-client="nethermind">1024 [[nethermind:src/Nethermind/Nethermind.JsonRpc/IJsonRpcConfig.cs@The max number of JSON-RPC requests in a batch.|IJsonRpcConfig.cs]]</td>
       <td data-client="besu">1024 [[besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/jsonrpc/JsonRpcConfiguration.java@DEFAULT_MAX_BATCH_SIZE = 1024;|JsonRpcConfiguration.java]]</td>
       <td data-client="erigon">100 [[erigon:cmd/utils/flags.go@Name:  "rpc.batch.limit",|flags.go]]</td>
-      <td data-client="reth"><span class="unsure">none found</span></td></tr>
+      <td data-client="reth"><span class="unsure">none found</span></td>
+      <td data-client="ethrex">1000 [[ethrex:crates/networking/rpc/rpc.rs@const MAX_BATCH_SIZE: usize = 1000;|rpc.rs]]</td>
+      <td data-client="nimbus"><span class="unsure">none found</span></td></tr>
     <tr><th>Max request body</th>
       <td data-client="geth">5 MiB [[geth:rpc/http.go@defaultBodyLimit = 5 * 1024 * 1024|http.go]]</td>
       <td data-client="nethermind">30 MB [[nethermind:src/Nethermind/Nethermind.JsonRpc/IJsonRpcConfig.cs@The max length of HTTP request body, in bytes.|IJsonRpcConfig.cs]]</td>
       <td data-client="besu">10 MiB [[besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/jsonrpc/JsonRpcConfiguration.java@DEFAULT_MAX_REQUEST_CONTENT_LENGTH = 10 * 1024 * 1024;|JsonRpcConfiguration.java]]</td>
       <td data-client="erigon">32 MiB [[erigon:rpc/http.go@maxRequestContentLength = 1024 * 1024 * 32|http.go]]</td>
-      <td data-client="reth">15 MB [[reth:crates/node/core/src/args/rpc_server.rs@RPC_DEFAULT_MAX_REQUEST_SIZE_MB: u32 = 15;|rpc_server.rs]]</td></tr>
+      <td data-client="reth">15 MB [[reth:crates/node/core/src/args/rpc_server.rs@RPC_DEFAULT_MAX_REQUEST_SIZE_MB: u32 = 15;|rpc_server.rs]]</td>
+      <td data-client="ethrex"><span class="unsure">not traced</span></td>
+      <td data-client="nimbus">26 MiB [[nimbus:execution_chain/rpc/rpc_server.nim@maxRequestBodySize: 26 * 1024 * 1024,|rpc_server.nim]]</td></tr>
     <tr><th>Request timeout</th>
       <td data-client="geth">30 s write [[geth:rpc/http.go@WriteTimeout:      30 * time.Second,|http.go]]</td>
       <td data-client="nethermind">20 s [[nethermind:src/Nethermind/Nethermind.JsonRpc/IJsonRpcConfig.cs@The request timeout, in milliseconds.|IJsonRpcConfig.cs]]</td>
       <td data-client="besu">30 s [[besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/handlers/TimeoutOptions.java@DEFAULT_TIMEOUT_SECONDS = Duration.ofSeconds(30).toSeconds();|TimeoutOptions.java]]</td>
       <td data-client="erigon">30 s read, 30 min write [[erigon:rpc/rpccfg/rpccfg.go@WriteTimeout: 30 * time.Minute,|rpccfg.go]]</td>
-      <td data-client="reth"><span class="unsure">not traced</span></td></tr>
+      <td data-client="reth"><span class="unsure">not traced</span></td>
+      <td data-client="ethrex"><span class="unsure">not traced</span></td>
+      <td data-client="nimbus">10 s to receive headers; whole request <span class="unsure">not traced</span> [[nimbus:execution_chain/rpc/rpc_server.nim@httpHeadersTimeout: 10.seconds,|rpc_server.nim]]</td></tr>
     </tbody>
   </table>
-  </div><figcaption>Mainnet defaults read from the pinned source. "none found" means no default limit was found in the pinned code, not that none can be configured.</figcaption></figure>
+  </div><figcaption>Mainnet defaults read from the pinned source. "none found" means no default limit was found in the pinned code, not that none can be configured. ethrex and Nimbus appear in this table only; the rest of the page compares the first five.</figcaption></figure>
 </section>
 <section id="call">
   <div class="eyebrow">03 · eth_call and eth_estimateGas</div>
