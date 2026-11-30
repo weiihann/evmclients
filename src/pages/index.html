@@ -21,7 +21,7 @@
   </div>
   <figure>
     <div class="fig">
-      <svg class="arch" viewBox="0 0 960 530" role="img" aria-label="Generic execution client architecture">
+      <svg class="arch wide" viewBox="0 0 960 530" role="img" aria-label="Generic execution client architecture">
         <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
         <rect class="bx ext" x="360" y="8" width="240" height="48" rx="10"/><text x="480" y="30" text-anchor="middle">Consensus client</text><text class="s" x="480" y="47" text-anchor="middle">picks the head (separate process*)</text>
         <rect class="bx ext" x="20" y="8" width="200" height="48" rx="10"/><text x="120" y="30" text-anchor="middle">Other nodes</text><text class="s" x="120" y="47" text-anchor="middle">the p2p network</text>
@@ -49,6 +49,38 @@
         <path class="ar" d="M840 56V98"/>
         <path class="ar d" d="M840 154V397H702"/>
         <text class="s" x="228" y="210">blocks</text><text class="s" x="228" y="300">payload</text><text class="s" x="740" y="390">reads</text>
+      </svg>
+      <svg class="arch narrow" viewBox="0 0 360 486" role="img" aria-label="Generic execution client architecture, arranged for small screens">
+        <defs><marker id="ahn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
+        <rect class="bx ext" x="10" y="10" width="160" height="46" rx="9"/><text x="90" y="30" text-anchor="middle">Other nodes</text><text class="s" x="90" y="47" text-anchor="middle">the p2p network</text>
+        <rect class="bx ext" x="190" y="10" width="160" height="46" rx="9"/><text x="270" y="30" text-anchor="middle">Consensus client</text><text class="s" x="270" y="47" text-anchor="middle">picks the head*</text>
+        <path class="ar" d="M90 56V76" style="marker-end:url(#ahn)"/>
+        <path class="ar" d="M270 56V76" style="marker-end:url(#ahn)"/>
+        <rect class="bx " x="10" y="78" width="160" height="46" rx="9"/><text x="90" y="98" text-anchor="middle">Networking</text><text class="s" x="90" y="115" text-anchor="middle">discovery · eth · snap</text>
+        <rect class="bx hl" x="190" y="78" width="160" height="46" rx="9"/><text x="270" y="98" text-anchor="middle">Engine API</text><text class="s" x="270" y="115" text-anchor="middle">newPayload · FCU</text>
+        <path class="ar" d="M90 124V144" style="marker-end:url(#ahn)"/>
+        <path class="ar" d="M270 124V144" style="marker-end:url(#ahn)"/>
+        <rect class="bx " x="10" y="146" width="160" height="46" rx="9"/><text x="90" y="166" text-anchor="middle">Sync</text><text class="s" x="90" y="183" text-anchor="middle">headers · bodies</text>
+        <rect class="bx hl" x="190" y="146" width="160" height="46" rx="9"/><text x="270" y="166" text-anchor="middle">Block import</text><text class="s" x="270" y="183" text-anchor="middle">validate → commit</text>
+        <path class="ar" d="M170 169H188" style="marker-end:url(#ahn)"/>
+        
+        <path class="ar" d="M270 192V212" style="marker-end:url(#ahn)"/>
+        <rect class="bx " x="10" y="214" width="160" height="46" rx="9"/><text x="90" y="234" text-anchor="middle">Transaction pool</text><text class="s" x="90" y="251" text-anchor="middle">pending · blobs</text>
+        <rect class="bx hl" x="190" y="214" width="160" height="46" rx="9"/><text x="270" y="234" text-anchor="middle">EVM</text><text class="s" x="270" y="251" text-anchor="middle">interpreter</text>
+        <path class="ar d" d="M170 237H180V112H188" style="marker-end:url(#ahn)"/>
+        <path class="ar" d="M8 101H4V237H8" style="marker-end:url(#ahn)"/>
+        <path class="ar" d="M270 260V280" style="marker-end:url(#ahn)"/>
+        <rect class="bx " x="10" y="282" width="160" height="46" rx="9"/><text x="90" y="302" text-anchor="middle">Commitment</text><text class="s" x="90" y="319" text-anchor="middle">trie · state root</text>
+        <rect class="bx mem" x="190" y="282" width="160" height="46" rx="9"/><text x="270" y="302" text-anchor="middle">State</text><text class="s" x="270" y="319" text-anchor="middle">accounts · storage</text>
+        <path class="ar" d="M190 305H172" style="marker-end:url(#ahn)"/>
+        <path class="ar" d="M90 328V348" style="marker-end:url(#ahn)"/>
+        <path class="ar" d="M270 328V348" style="marker-end:url(#ahn)"/>
+        <rect class="bx disk" x="10" y="350" width="340" height="46" rx="9"/><text x="180" y="370" text-anchor="middle">Database engine</text><text class="s" x="180" y="387" text-anchor="middle">key-value store · immutable files</text>
+        <rect class="bx ext" x="10" y="428" width="160" height="46" rx="9"/><text x="90" y="448" text-anchor="middle">Wallets, apps</text><text class="s" x="90" y="465" text-anchor="middle">HTTP / WS / IPC</text>
+        <path class="ar" d="M170 451H188" style="marker-end:url(#ahn)"/>
+        <rect class="bx " x="190" y="428" width="160" height="46" rx="9"/><text x="270" y="448" text-anchor="middle">JSON-RPC</text><text class="s" x="270" y="465" text-anchor="middle">eth · debug · trace</text>
+        <path class="ar d" d="M270 428V398" style="marker-end:url(#ahn)"/>
+        <text class="s" x="282" y="416">reads</text>
       </svg>
     </div>
     <figcaption>Solid arrows carry blocks and writes; dashed arrows are reads or block building. *Erigon ships an embedded consensus client, Caplin, enabled unless <code>--externalcl</code> is set ([[erigon:cmd/utils/flags.go@cfg.InternalCL = !ctx.Bool(ExternalConsensusFlag.Name)|flags.go]]).</figcaption>

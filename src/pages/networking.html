@@ -27,17 +27,17 @@
       <rect class="bx disk" x="30" y="94" width="200" height="54" rx="8"/><text x="130" y="117" text-anchor="middle">DNS node list</text><text class="s" x="130" y="135" text-anchor="middle">EIP-1459 enrtree://</text>
       <rect class="bx mem" x="290" y="20" width="250" height="128" rx="8"/><text x="415" y="48" text-anchor="middle">discovery (UDP)</text><text class="s" x="415" y="72" text-anchor="middle">discv4: PING/PONG, FINDNODE</text><text class="s" x="415" y="92" text-anchor="middle">discv5: encrypted sessions, ENRs</text><text class="s" x="415" y="112" text-anchor="middle">Kademlia table, k=16</text>
       <rect class="bx" x="600" y="20" width="330" height="128" rx="8"/><text x="765" y="48" text-anchor="middle">peer manager / dialer</text><text class="s" x="765" y="72" text-anchor="middle">candidate pool, max peers,</text><text class="s" x="765" y="92" text-anchor="middle">outbound vs inbound split,</text><text class="s" x="765" y="112" text-anchor="middle">reputation and bans</text>
-      <path class="ar" d="M230 47H288" marker-end="url(#ah15)"/><path class="ar" d="M230 121H288" marker-end="url(#ah15)"/><path class="ar" d="M540 84H598" marker-end="url(#ah15)"/>
+      <path class="ar" d="M230 47H288" style="marker-end:url(#ah15)"/><path class="ar" d="M230 121H288" style="marker-end:url(#ah15)"/><path class="ar" d="M540 84H598" style="marker-end:url(#ah15)"/>
       <rect class="bx" x="30" y="190" width="900" height="50" rx="8"/><text x="480" y="212" text-anchor="middle">TCP · RLPx: ECIES auth / ack handshake, then AES-CTR frames with MACs</text><text class="s" x="480" y="230" text-anchor="middle">one encrypted stream per peer</text>
-      <path class="ar" d="M765 148V188" marker-end="url(#ah15)"/>
+      <path class="ar" d="M765 148V188" style="marker-end:url(#ah15)"/>
       <rect class="bx" x="30" y="262" width="900" height="50" rx="8"/><text x="480" y="284" text-anchor="middle">devp2p p2p protocol: Hello (capabilities), Ping, Disconnect · Snappy-compressed payloads</text><text class="s" x="480" y="302" text-anchor="middle">shared capabilities get consecutive message-id ranges</text>
       <rect class="bx hl" x="30" y="334" width="440" height="54" rx="8"/><text x="250" y="357" text-anchor="middle">eth/69…72</text><text class="s" x="250" y="375" text-anchor="middle">Status + fork id check, headers, bodies, receipts, txs</text>
       <rect class="bx hl" x="490" y="334" width="440" height="54" rx="8"/><text x="710" y="357" text-anchor="middle">snap/1, snap/2</text><text class="s" x="710" y="375" text-anchor="middle">state ranges, bytecodes, trie nodes / block access lists</text>
       <rect class="bx mem" x="30" y="410" width="280" height="44" rx="8"/><text x="170" y="437" text-anchor="middle">sync / downloaders</text>
       <rect class="bx mem" x="340" y="410" width="280" height="44" rx="8"/><text x="480" y="437" text-anchor="middle">transaction pool</text>
       <rect class="bx mem" x="650" y="410" width="280" height="44" rx="8"/><text x="790" y="437" text-anchor="middle">request server (reads DB)</text>
-      <path class="ar" d="M480 240V260" marker-end="url(#ah15)"/><path class="ar" d="M250 312V332" marker-end="url(#ah15)"/><path class="ar" d="M710 312V332" marker-end="url(#ah15)"/>
-      <path class="ar d" d="M170 388V408" marker-end="url(#ah15)"/><path class="ar d" d="M400 388L470 408" marker-end="url(#ah15)"/><path class="ar d" d="M760 388L790 408" marker-end="url(#ah15)"/>
+      <path class="ar" d="M480 240V260" style="marker-end:url(#ah15)"/><path class="ar" d="M250 312V332" style="marker-end:url(#ah15)"/><path class="ar" d="M710 312V332" style="marker-end:url(#ah15)"/>
+      <path class="ar d" d="M170 388V408" style="marker-end:url(#ah15)"/><path class="ar d" d="M400 388L470 408" style="marker-end:url(#ah15)"/><path class="ar d" d="M760 388L790 408" style="marker-end:url(#ah15)"/>
     </svg>
   </div><figcaption>The layers every client implements. Section 08 shows where each client routes the last arrow.</figcaption></figure>
 </section>
@@ -342,7 +342,7 @@
       <td data-client="reth">described as a satellite protocol [[reth:crates/net/network/src/config.rs@/// Whether to advertise the `snap/2` satellite protocol (EIP-8189) in the handshake.|network/config.rs]]</td></tr>
     <tr><th>Serving</th>
       <td data-client="geth">serves from the snapshot; 2 MB soft response cap [[geth:eth/protocols/snap/handler.go@softResponseLimit = 2 * 1024 * 1024|handler.go]]</td>
-      <td data-client="nethermind">on by default for the halfpath layout [[nethermind:src/Nethermind/Nethermind.Blockchain/Synchronization/ISyncConfig.cs@[ConfigItem(Description = "_Technical._ Whether to enable snap serving. WARNING: Very slow on hash db layout. Default is to enable on halfpath layout.", DefaultValue = "null", HiddenFromDocs = true)]|ISyncConfig.cs]]</td>
+      <td data-client="nethermind">on by default: the Flat state backend (default for new nodes) and the halfpath trie both turn it on [[nethermind:src/Nethermind/Nethermind.Init/Modules/WorldStateDbDeciderModule.cs@// Flat state can always serve snap requests; set before InitializeNetwork registers capabilities.|WorldStateDbDeciderModule.cs]] [[nethermind:src/Nethermind/Nethermind.Blockchain/Synchronization/ISyncConfig.cs@[ConfigItem(Description = "_Technical._ Whether to enable snap serving. WARNING: Very slow on hash db layout. Default is to enable on halfpath layout.", DefaultValue = "null", HiddenFromDocs = true)]|ISyncConfig.cs]]</td>
       <td data-client="besu"><b>off</b> by default [[besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/manager/snap/SnapServer.java@class SnapServer implements BesuEvents.InitialSyncCompletionListener {|SnapServer.java]]</td>
       <td data-client="erigon">does not serve</td>
       <td data-client="reth">when enabled: ranges from retained canonical roots, on blocking tasks [[reth:crates/net/network/src/eth_requests.rs@/// `GetAccountRange`/`GetStorageRanges` are hash-native throughout and served from retained|eth_requests.rs]]</td></tr>
@@ -370,8 +370,8 @@
       <rect class="bx disk" x="640" y="20" width="290" height="60" rx="8"/><text x="785" y="54" text-anchor="middle">reply to the peer</text>
       <rect class="bx" x="640" y="120" width="290" height="60" rx="8"/><text x="785" y="146" text-anchor="middle">sync downloaders</text><text class="s" x="785" y="164" text-anchor="middle">headers, bodies, receipts, state</text>
       <rect class="bx" x="640" y="220" width="290" height="60" rx="8"/><text x="785" y="246" text-anchor="middle">tx fetcher → txpool</text><text class="s" x="785" y="264" text-anchor="middle">GetPooledTransactions for unknown hashes</text>
-      <path class="ar" d="M210 140L298 56" marker-end="url(#ah16)"/><path class="ar" d="M210 150H298" marker-end="url(#ah16)"/><path class="ar" d="M210 162L298 246" marker-end="url(#ah16)"/>
-      <path class="ar" d="M550 50H638" marker-end="url(#ah16)"/><path class="ar" d="M550 150H638" marker-end="url(#ah16)"/><path class="ar" d="M550 250H638" marker-end="url(#ah16)"/>
+      <path class="ar" d="M210 140L298 56" style="marker-end:url(#ah16)"/><path class="ar" d="M210 150H298" style="marker-end:url(#ah16)"/><path class="ar" d="M210 162L298 246" style="marker-end:url(#ah16)"/>
+      <path class="ar" d="M550 50H638" style="marker-end:url(#ah16)"/><path class="ar" d="M550 150H638" style="marker-end:url(#ah16)"/><path class="ar" d="M550 250H638" style="marker-end:url(#ah16)"/>
     </svg>
   </div></figure>
   <div class="chips">

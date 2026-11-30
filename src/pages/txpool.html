@@ -29,7 +29,7 @@
       <rect class="bx mem" x="350" y="12" width="150" height="40" rx="8"/><text x="425" y="37" text-anchor="middle">legacypool · queue</text>
       <rect class="bx disk" x="540" y="12" width="170" height="40" rx="8"/><text x="625" y="37" text-anchor="middle">blobpool (disk)</text>
       <rect class="bx disk" x="730" y="12" width="120" height="40" rx="8"/><text x="790" y="37" text-anchor="middle">limbo</text>
-      <path class="ar d" d="M350 32H332" marker-end="url(#ah12)"/><text class="s" x="180" y="68">an account lives in only one subpool (reservation tracker)</text>
+      <path class="ar d" d="M350 32H332" style="marker-end:url(#ah12)"/><text class="s" x="180" y="68">an account lives in only one subpool (reservation tracker)</text>
 
       <text x="20" y="126" font-weight="600">Nethermind</text><text class="s" x="20" y="144">one ranked set + blobs</text>
       <rect class="bx hl" x="180" y="112" width="320" height="40" rx="8"/><text x="340" y="137" text-anchor="middle">TxDistinctSortedPool (2048, by gas bottleneck)</text>
@@ -41,14 +41,14 @@
       <rect class="bx mem" x="370" y="212" width="150" height="40" rx="8"/><text x="445" y="237" text-anchor="middle">Ready</text>
       <rect class="bx mem" x="560" y="212" width="150" height="40" rx="8"/><text x="635" y="237" text-anchor="middle">Sparse (gaps ok)</text>
       <rect class="bx ext" x="750" y="212" width="100" height="40" rx="8"/><text x="800" y="237" text-anchor="middle">End: drop</text>
-      <path class="ar" d="M330 232H368" marker-end="url(#ah12)"/><path class="ar" d="M520 232H558" marker-end="url(#ah12)"/><path class="ar" d="M710 232H748" marker-end="url(#ah12)"/>
+      <path class="ar" d="M330 232H368" style="marker-end:url(#ah12)"/><path class="ar" d="M520 232H558" style="marker-end:url(#ah12)"/><path class="ar" d="M710 232H748" style="marker-end:url(#ah12)"/>
       <text class="s" x="180" y="268">evicted txs fall one layer down; freed space promotes them back up</text>
 
       <text x="20" y="326" font-weight="600">Erigon</text><text class="s" x="20" y="344">sorted by a 5-bit marker</text>
       <rect class="bx hl" x="180" y="312" width="200" height="40" rx="8"/><text x="280" y="337" text-anchor="middle">pending (10k)</text>
       <rect class="bx mem" x="400" y="312" width="200" height="40" rx="8"/><text x="500" y="337" text-anchor="middle">baseFee (30k)</text>
       <rect class="bx mem" x="620" y="312" width="230" height="40" rx="8"/><text x="735" y="337" text-anchor="middle">queued (30k)</text>
-      <path class="ar d" d="M400 332H382" marker-end="url(#ah12)"/><path class="ar d" d="M620 332H602" marker-end="url(#ah12)"/>
+      <path class="ar d" d="M400 332H382" style="marker-end:url(#ah12)"/><path class="ar d" d="M620 332H602" style="marker-end:url(#ah12)"/>
       <text class="s" x="180" y="368">marker bits: no nonce gap · enough balance · not too much gas · fee cap ≥ base fee · local</text>
 
       <text x="20" y="426" font-weight="600">Reth</text><text class="s" x="20" y="444">four subpools</text>
@@ -57,7 +57,7 @@
       <rect class="bx mem" x="520" y="412" width="150" height="40" rx="8"/><text x="595" y="437" text-anchor="middle">blob (parked)</text>
       <rect class="bx mem" x="690" y="412" width="160" height="40" rx="8"/><text x="770" y="437" text-anchor="middle">queued</text>
       <rect class="bx disk" x="520" y="470" width="150" height="34" rx="8"/><text x="595" y="492" text-anchor="middle">blob store (disk)</text>
-      <path class="ar d" d="M350 432H332" marker-end="url(#ah12)"/><path class="ar d" d="M520 432H502" marker-end="url(#ah12)"/><path class="ar d" d="M690 432H672" marker-end="url(#ah12)"/>
+      <path class="ar d" d="M350 432H332" style="marker-end:url(#ah12)"/><path class="ar d" d="M520 432H502" style="marker-end:url(#ah12)"/><path class="ar d" d="M690 432H672" style="marker-end:url(#ah12)"/>
       <text class="s" x="180" y="530">each subpool capped at 10,000 txs and 20 MB by default; sidecars kept outside the pool</text>
     </svg>
   </div><figcaption>Dashed arrows: promotion towards the executable set as gaps fill or fees drop. The highlighted box is what the block builder reads.</figcaption></figure>
@@ -208,7 +208,7 @@
       <rect class="bx mem" x="340" y="12" width="90" height="34" rx="8"/><text x="385" y="34" text-anchor="middle">n=7</text>
       <rect class="bx mem" x="450" y="12" width="90" height="34" rx="8"/><text x="495" y="34" text-anchor="middle">n=8</text>
       <text class="s" x="580" y="26">5 is executable (pending)</text><text class="s" x="580" y="42">7 and 8 wait (queued / Sparse / gapped)</text>
-      <path class="ar" d="M275 52V96" marker-end="url(#ah13)"/><text class="s" x="290" y="80">nonce 6 arrives</text>
+      <path class="ar" d="M275 52V96" style="marker-end:url(#ah13)"/><text class="s" x="290" y="80">nonce 6 arrives</text>
       <text x="20" y="128" font-weight="600">After</text>
       <rect class="bx hl" x="120" y="110" width="90" height="34" rx="8"/><text x="165" y="132" text-anchor="middle">n=5</text>
       <rect class="bx hl" x="230" y="110" width="90" height="34" rx="8"/><text x="275" y="132" text-anchor="middle">n=6</text>
@@ -418,9 +418,9 @@
       <rect class="bx disk" x="40" y="230" width="160" height="50" rx="10"/><text x="120" y="252" text-anchor="middle">blob or large tx</text><text class="s" x="120" y="270" text-anchor="middle">announce only</text>
       <rect class="bx ext" x="420" y="230" width="220" height="50" rx="8"/><text x="530" y="252" text-anchor="middle">all peers: hash</text><text class="s" x="530" y="270" text-anchor="middle">peer fetches if it wants</text>
       <rect class="bx" x="720" y="130" width="200" height="50" rx="8"/><text x="820" y="152" text-anchor="middle">GetPooledTransactions</text><text class="s" x="820" y="170" text-anchor="middle">peer pulls the body</text>
-      <path class="ar" d="M200 140L418 58" marker-end="url(#ah14)"/><path class="ar" d="M200 152H418" marker-end="url(#ah14)"/>
-      <path class="ar" d="M200 255H418" marker-end="url(#ah14)"/>
-      <path class="ar d" d="M640 155H718" marker-end="url(#ah14)"/><path class="ar d" d="M640 250L718 172" marker-end="url(#ah14)"/>
+      <path class="ar" d="M200 140L418 58" style="marker-end:url(#ah14)"/><path class="ar" d="M200 152H418" style="marker-end:url(#ah14)"/>
+      <path class="ar" d="M200 255H418" style="marker-end:url(#ah14)"/>
+      <path class="ar d" d="M640 155H718" style="marker-end:url(#ah14)"/><path class="ar d" d="M640 250L718 172" style="marker-end:url(#ah14)"/>
     </svg>
   </div><figcaption>Geth, Besu and Reth follow this shape. Erigon uses fixed peer counts, and Nethermind announces remote txs to every peer as hashes.</figcaption></figure>
   <div class="chips">
