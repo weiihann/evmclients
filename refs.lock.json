@@ -29,6 +29,9 @@
  "besu:consensus/merge/src/main/java/org/hyperledger/besu/consensus/merge/blockcreation/MergeCoordinator.java@.validateAndProcessBlockDeferringTrieLog(": {
   "line": 833
  },
+ "besu:consensus/merge/src/main/java/org/hyperledger/besu/consensus/merge/blockcreation/MergeCoordinator.java@// put the empty block in first": {
+  "line": 345
+ },
  "besu:consensus/merge/src/main/java/org/hyperledger/besu/consensus/merge/blockcreation/MergeCoordinator.java@HeaderValidationMode.FULL,": {
   "line": 786
  },
@@ -62,10 +65,28 @@
  "besu:docs/trie/parallel-merkle-trie.md@1. The group has more than 1 update, AND": {
   "line": 175
  },
+ "besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/jsonrpc/JsonRpcConfiguration.java@public static final int DEFAULT_ENGINE_JSON_RPC_PORT = 8551;": {
+  "line": 37
+ },
+ "besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/jsonrpc/authentication/EngineAuthService.java@private static final int JWT_EXPIRATION_TIME_IN_SECONDS = 60;": {
+  "line": 49
+ },
+ "besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/jsonrpc/internal/methods/engine/EngineForkchoiceUpdatedV1.java@mergeCoordinator.updateForkChoice(": {
+  "line": 221
+ },
+ "besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/jsonrpc/internal/methods/engine/EngineGetBlobsV4.java@public class EngineGetBlobsV4 extends ExecutionEngineJsonRpcMethod {": {
+  "line": 62
+ },
  "besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/jsonrpc/internal/methods/engine/EngineNewPayloadV1.java@* Stores a valid block once the reply is sent.": {
   "line": 534
  },
+ "besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/jsonrpc/internal/methods/engine/EngineNewPayloadV1.java@* Stores a valid block once the reply is sent. The calls that need the block are only sent after": {
+  "line": 534
+ },
  "besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/jsonrpc/internal/methods/engine/EngineNewPayloadV1.java@// never responds with ACCEPTED": {
+  "line": 263
+ },
+ "besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/jsonrpc/internal/methods/engine/EngineNewPayloadV1.java@// never responds with ACCEPTED — a payload whose parent is known is always fully validated,": {
   "line": 263
  },
  "besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/jsonrpc/internal/methods/engine/EngineNewPayloadV1.java@appendNewPayloadToSync(unvalidatedBlock, blockParam);": {
@@ -74,8 +95,17 @@
  "besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/jsonrpc/internal/methods/engine/EngineNewPayloadV1.java@if (mergeCoordinator.isBadBlock(blockParam.getBlockHash())) {": {
   "line": 184
  },
+ "besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/jsonrpc/internal/methods/engine/EngineNewPayloadV1.java@mergeCoordinator.appendNewPayloadToSync(block, Optional.empty());": {
+  "line": 553
+ },
  "besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/jsonrpc/internal/methods/engine/EngineNewPayloadV1.java@validateNewBlock(unvalidatedBlock, protocolSpec, maybeParentHeader, requestParameters);": {
   "line": 228
+ },
+ "besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/jsonrpc/internal/methods/engine/README.md@- Engine methods execute concurrently by default. Engine methods that require ordering (FIFO)": {
+  "line": 14
+ },
+ "besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/jsonrpc/internal/methods/engine/README.md@`org.hyperledger.besu.ethereum.api.jsonrpc.methods.ExecutionEngineJsonRpcMethods` declares, per": {
+  "line": 43
  },
  "besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/query/BlockchainQueries.java@.getWorldState(withBlockHeaderAndNoUpdateNodeHead(blockHeader))": {
   "line": 1093
@@ -88,6 +118,12 @@
  },
  "besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/MainnetBlockValidator.java@if (!blockBodyValidator.validateBodyLight(": {
   "line": 537
+ },
+ "besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/core/MiningConfiguration.java@long DEFAULT_POS_BLOCK_CREATION_MAX_TIME = Duration.ofSeconds(12).toMillis();": {
+  "line": 347
+ },
+ "besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/core/MiningConfiguration.java@long DEFAULT_POS_BLOCK_CREATION_REPETITION_MIN_DURATION = Duration.ofMillis(500).toMillis();": {
+  "line": 348
  },
  "besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/mainnet/AbstractBlockProcessor.java@worldState.persist(blockHeader, stateRootCommitter)": {
   "line": 505
@@ -452,11 +488,17 @@
  "erigon:cmd/txpool/main.go@Short: \"Launch external Transaction Pool instance - same as built-into Erigon, but as independent Process\",": {
   "line": 111
  },
+ "erigon:cmd/utils/flags.go@Name:  \"externalcl\",": {
+  "line": 177
+ },
  "erigon:cmd/utils/flags.go@Usage:   \"Enables the V4 discovery mechanism\",": {
   "line": 684
  },
  "erigon:cmd/utils/flags.go@Usage: \"Disables downloader component\",": {
   "line": 824
+ },
+ "erigon:cmd/utils/flags.go@Usage: \"FCU timeout before it switches to being process async (use 0 to disable)\",": {
+  "line": 1207
  },
  "erigon:cmd/utils/flags.go@cfg.InternalCL = !ctx.Bool(ExternalConsensusFlag.Name)": {
   "line": 2185
@@ -569,17 +611,35 @@
  "erigon:execution/commitment/parallel_patricia_hashed.go@var defaultParallelCommitmentWorkers = max(1, runtime.GOMAXPROCS(0))": {
   "line": 34
  },
+ "erigon:execution/engineapi/engine_api_methods.go@\"engine_getInclusionListV1\",": {
+  "line": 56
+ },
+ "erigon:execution/engineapi/engine_api_methods.go@func (e *EngineServer) GetBlobsV4(": {
+  "line": 309
+ },
+ "erigon:execution/engineapi/engine_api_methods.go@var ourCapabilities = []string{": {
+  "line": 31
+ },
  "erigon:execution/engineapi/engine_block_downloader/block_downloader.go@// EngineBlockDownloader is responsible to download blocks in reverse, and then insert them in the database.": {
   "line": 55
  },
  "erigon:execution/engineapi/engine_server.go@// wait for the slot duration for full download": {
   "line": 1065
  },
+ "erigon:execution/engineapi/engine_server.go@cli.AuthenticatedEngineRESTHandler = e.SSZRESTHandler()": {
+  "line": 165
+ },
  "erigon:execution/engineapi/engine_server.go@e.blockDownloader.ReportBadHeader(block.Hash(), latestValidHash, common.Deref(validationErr))": {
   "line": 1142
  },
  "erigon:execution/engineapi/engine_server.go@e.blockDownloader.StartDownloading(headerHash, nil, engine_block_downloader.FcuTrigger)": {
   "line": 1233
+ },
+ "erigon:execution/engineapi/engine_server.go@func (e *EngineServer) HandleForkChoice(": {
+  "line": 1214
+ },
+ "erigon:execution/engineapi/engine_server.go@func (e *EngineServer) HandleNewPayload(": {
+  "line": 1030
  },
  "erigon:execution/engineapi/engine_server.go@if !e.blockDownloader.StartDownloading(header.ParentHash, block, engine_block_downloader.NewPayloadTrigger) {": {
   "line": 1060
@@ -589,6 +649,9 @@
  },
  "erigon:execution/engineapi/engine_server.go@if math.AbsoluteDifference(*currentHeadNumber, headerNumber) >= e.maxReorgDepth {": {
   "line": 1115
+ },
+ "erigon:execution/engineapi/engine_server.go@if status == execmodule.ExecutionStatusBusy": {
+  "line": 1094
  },
  "erigon:execution/engineapi/engine_server.go@return &engine_types.PayloadStatus{Status: engine_types.AcceptedStatus}, nil": {
   "line": 1116
@@ -740,8 +803,17 @@
  "erigon:node/components/sentry/provider.go@// Create one GrpcServer per protocol version. Each instance keeps its own": {
   "line": 261
  },
+ "erigon:node/eth/backend.go@// If we choose not to run a consensus layer, run our embedded.": {
+  "line": 965
+ },
+ "erigon:node/ethconfig/config.go@FcuTimeout:         1 * time.Second,": {
+  "line": 111
+ },
  "erigon:node/ethconfig/config.go@ParallelStateFlushing:    true,": {
   "line": 87
+ },
+ "erigon:node/nodecfg/defaults.go@DefaultAuthRpcPort = 8551": {
+  "line": 32
  },
  "erigon:node/nodecfg/defaults.go@DiscoveryV4:     false,": {
   "line": 55
@@ -781,6 +853,9 @@
  },
  "erigon:p2p/server.go@defaultDialRatio = 3": {
   "line": 61
+ },
+ "erigon:rpc/http.go@jwtTokenExpiry          = 60 * time.Second": {
+  "line": 50
  },
  "erigon:rpc/jsonrpc/eth_accounts.go@func (api *APIImpl) GetBalance(": {
   "line": 74
@@ -1163,14 +1238,26 @@
  "geth:eth/catalyst/api.go@api.invalidTipsets[block.Hash()] = block.Header()": {
   "line": 1037
  },
+ "geth:eth/catalyst/api.go@api.newPayloadLock.Lock()": {
+  "line": 919
+ },
  "geth:eth/catalyst/api.go@block, err := engine.ExecutableDataToBlock(params, versionedHashes, beaconRoot, requests)": {
   "line": 923
  },
  "geth:eth/catalyst/api.go@err := api.eth.Downloader().BeaconExtend(block.Header())": {
   "line": 1077
  },
+ "geth:eth/catalyst/api.go@func (api *ConsensusAPI) ExchangeCapabilities(caps []string) []string {": {
+  "line": 1241
+ },
+ "geth:eth/catalyst/api.go@func (api *ConsensusAPI) GetBlobsV4(hashes []common.Hash, indicesBitarray types.CustodyBitmap) ([]*engine.BlobCellsAndProofsV1, error) {": {
+  "line": 725
+ },
  "geth:eth/catalyst/api.go@func (api *ConsensusAPI) checkInvalidAncestor(check common.Hash, head common.Hash) *engine.PayloadStatusV1 {": {
   "line": 1112
+ },
+ "geth:eth/catalyst/api.go@func (api *ConsensusAPI) delayPayloadImport(block *types.Block) engine.PayloadStatusV1 {": {
+  "line": 1064
  },
  "geth:eth/catalyst/api.go@if api.maxReorgDepth > 0 && depth > api.maxReorgDepth {": {
   "line": 342
@@ -1178,13 +1265,22 @@
  "geth:eth/catalyst/api.go@if err := api.eth.Downloader().BeaconSync(header, finalized); err != nil {": {
   "line": 298
  },
+ "geth:eth/catalyst/api.go@if latestValid, err := api.eth.BlockChain().SetCanonical(block); err != nil {": {
+  "line": 326
+ },
  "geth:eth/catalyst/api.go@if res := api.checkInvalidAncestor(block.Hash(), block.Hash()); res != nil {": {
   "line": 971
  },
  "geth:eth/catalyst/api.go@log.Warn(\"State not available, ignoring new payload\")": {
   "line": 1001
  },
+ "geth:eth/catalyst/api.go@newPayloadLock sync.Mutex // Lock for the NewPayload method": {
+  "line": 129
+ },
  "geth:eth/catalyst/api.go@proofs, err := api.eth.BlockChain().InsertBlockWithoutSetHead(": {
+  "line": 1006
+ },
+ "geth:eth/catalyst/api.go@proofs, err := api.eth.BlockChain().InsertBlockWithoutSetHead(ctx, block, witness)": {
   "line": 1006
  },
  "geth:eth/catalyst/api.go@return api.delayPayloadImport(block), nil": {
@@ -1313,6 +1409,15 @@
  "geth:internal/ethapi/api.go@func (api *BlockChainAPI) GetBalance(": {
   "line": 347
  },
+ "geth:miner/miner.go@Recommit: 2 * time.Second,": {
+  "line": 64
+ },
+ "geth:miner/payload_building.go@// Build the initial version with no transaction included. It should be fast": {
+  "line": 274
+ },
+ "geth:miner/payload_building.go@// Setup the timer for terminating the process if SECONDS_PER_SLOT (12s in": {
+  "line": 313
+ },
  "geth:miner/worker.go@// Split the pending transactions into locals and remotes.": {
   "line": 621
  },
@@ -1328,11 +1433,17 @@
  "geth:node/database.go@Defaulting to pebble as the backing database": {
   "line": 100
  },
+ "geth:node/defaults.go@DefaultAuthPort = 8551": {
+  "line": 37
+ },
  "geth:node/defaults.go@DiscoveryV5: true,": {
   "line": 77
  },
  "geth:node/defaults.go@MaxPeers:    50,": {
   "line": 74
+ },
+ "geth:node/jwt_handler.go@const jwtExpiryTimeout = 60 * time.Second": {
+  "line": 27
  },
  "geth:p2p/discover/table.go@bucketSize      = 16 // Kademlia bucket size": {
   "line": 46
@@ -1490,6 +1601,9 @@
  "nethermind:src/Nethermind/Nethermind.Consensus/Validators/BlockValidator.cs@public bool ValidateSuggestedBlock(Block block, BlockHeader parent, out string? errorMessage, bool validateHashes = true) =>": {
   "line": 83
  },
+ "nethermind:src/Nethermind/Nethermind.Core/Authentication/JwtAuthentication.cs@private const int JwtTokenTtl = 60;": {
+  "line": 24
+ },
  "nethermind:src/Nethermind/Nethermind.Crypto/KzgPolynomialCommitments.cs@Ckzg.LoadTrustedSetup": {
   "line": 91
  },
@@ -1562,8 +1676,35 @@
  "nethermind:src/Nethermind/Nethermind.Init/Modules/DiscoveryModule.cs@networkConfig.DiscoveryDns = $\"enrtree://{EthDiscoTreeSigner}@all.{chainName}.ethdisco.net\";": {
   "line": 80
  },
+ "nethermind:src/Nethermind/Nethermind.JsonRpc/IJsonRpcConfig.cs@int? EnginePort { get; set; }": {
+  "line": 199
+ },
  "nethermind:src/Nethermind/Nethermind.JsonRpc/Modules/Eth/EthRpcModule.cs@public Task<ResultWrapper<UInt256?>> eth_getBalance(": {
   "line": 188
+ },
+ "nethermind:src/Nethermind/Nethermind.Merge.Plugin/BlockProduction/PayloadPreparationService.cs@// We use a cubic curve (progress^3) so that improvement builds": {
+  "line": 291
+ },
+ "nethermind:src/Nethermind/Nethermind.Merge.Plugin/BlockProduction/PayloadPreparationService.cs@Block? emptyBlock = ProduceEmptyBlock(payloadId, parentHeader, payloadAttributes);": {
+  "line": 102
+ },
+ "nethermind:src/Nethermind/Nethermind.Merge.Plugin/BlockProduction/PayloadPreparationService.cs@TimeSpan timeout = timePerSlot;": {
+  "line": 85
+ },
+ "nethermind:src/Nethermind/Nethermind.Merge.Plugin/EngineRpcModule.Paris.cs@if (await _locker.WaitAsync(LockTimeout))": {
+  "line": 60
+ },
+ "nethermind:src/Nethermind/Nethermind.Merge.Plugin/EngineRpcModule.Paris.cs@internal static readonly TimeSpan LockTimeout = TimeSpan.FromSeconds(8);": {
+  "line": 32
+ },
+ "nethermind:src/Nethermind/Nethermind.Merge.Plugin/EngineRpcModule.Paris.cs@private readonly SemaphoreSlim _locker = new(1, 1);": {
+  "line": 30
+ },
+ "nethermind:src/Nethermind/Nethermind.Merge.Plugin/EngineRpcModule.Paris.cs@protected async Task<ResultWrapper<ForkchoiceUpdatedV1Result>> ForkchoiceUpdated(": {
+  "line": 56
+ },
+ "nethermind:src/Nethermind/Nethermind.Merge.Plugin/Handlers/EngineRpcCapabilitiesProvider.cs@Configure(nameof(IEngineRpcModule.engine_newPayloadV6), SszRestPaths.PostPayloads, GateWithWarn(spec.IsEip7805Enabled));": {
+  "line": 134
  },
  "nethermind:src/Nethermind/Nethermind.Merge.Plugin/Handlers/ForkchoiceUpdatedHandler.cs@StartNewBeaconHeaderSync(forkchoiceState, headBlockHeader, simpleRequestStr);": {
   "line": 162
@@ -1583,6 +1724,12 @@
  "nethermind:src/Nethermind/Nethermind.Merge.Plugin/Handlers/ForkchoiceUpdatedHandler.cs@is unavailable (pruned), head not moved.": {
   "line": 301
  },
+ "nethermind:src/Nethermind/Nethermind.Merge.Plugin/Handlers/GetBlobsHandlerV4.cs@public class GetBlobsHandlerV4(ITxPool txPool, IEthSyncingInfo? ethSyncingInfo)": {
+  "line": 19
+ },
+ "nethermind:src/Nethermind/Nethermind.Merge.Plugin/Handlers/NewPayloadHandler.cs@// we timed out while processing the block, result will be null and we will return SYNCING below, no need to do anything": {
+  "line": 839
+ },
  "nethermind:src/Nethermind/Nethermind.Merge.Plugin/Handlers/NewPayloadHandler.cs@BlockTreeInsertHeaderOptions.MoveToBeaconMainChain; // we're extending": {
   "line": 308
  },
@@ -1601,11 +1748,26 @@
  "nethermind:src/Nethermind/Nethermind.Merge.Plugin/Handlers/NewPayloadHandler.cs@timed out when processing. Assume Syncing.": {
   "line": 840
  },
+ "nethermind:src/Nethermind/Nethermind.Merge.Plugin/IEngineRpcModule.Bogota.cs@Task<ResultWrapper<InclusionListBytes>> engine_getInclusionListV1(Hash256? parentBlockHash = null);": {
+  "line": 21
+ },
+ "nethermind:src/Nethermind/Nethermind.Merge.Plugin/IEngineRpcModule.Bogota.cs@Task<ResultWrapper<PayloadStatusV2>> engine_newPayloadV6(": {
+  "line": 27
+ },
+ "nethermind:src/Nethermind/Nethermind.Merge.Plugin/IMergeConfig.cs@[ConfigItem(Description = \"The timeout, in milliseconds, for the `engine_newPayload` method.\", DefaultValue = \"7000\", HiddenFromDocs = true)]": {
+  "line": 67
+ },
+ "nethermind:src/Nethermind/Nethermind.Merge.Plugin/IMergeConfig.cs@[ConfigItem(Description = \"Whether to reduce block latency by disabling garbage collection during Engine API calls.\", DefaultValue = \"true\")]": {
+  "line": 44
+ },
  "nethermind:src/Nethermind/Nethermind.Merge.Plugin/MergeConfig.cs@public const int DefaultNewPayloadBlockProcessingTimeout = 7000;": {
   "line": 34
  },
  "nethermind:src/Nethermind/Nethermind.Merge.Plugin/MergeP2PCapabilityResolver.cs@capabilities.Add(new Capability(Protocol.Eth, 72));": {
   "line": 80
+ },
+ "nethermind:src/Nethermind/Nethermind.Merge.Plugin/SszRest/SszMiddleware.cs@/// ASP.NET Core middleware that routes binary SSZ-REST engine API calls to": {
+  "line": 26
  },
  "nethermind:src/Nethermind/Nethermind.Network.Discovery/CompositeDiscoveryApp.cs@if ((discoveryConfig.DiscoveryVersion & DiscoveryVersion.V4) != 0)": {
   "line": 72
@@ -1672,6 +1834,9 @@
  },
  "nethermind:src/Nethermind/Nethermind.Network/SnapP2PCapabilityResolver.cs@/// only added once BALs are active on the chain and trie nodes are no longer needed to finish syncing.": {
   "line": 18
+ },
+ "nethermind:src/Nethermind/Nethermind.Runner/configs/mainnet.json@\"AdditionalRpcUrls\": [": {
+  "line": 34
  },
  "nethermind:src/Nethermind/Nethermind.Runner/configs/mainnet.json@\"AncientBodiesBarrier\": 24600000": {
   "line": 18
@@ -1928,6 +2093,9 @@
  "reth:crates/engine/primitives/src/config.rs@pub const DEFAULT_STATE_ROOT_TASK_TIMEOUT: Duration = Duration::from_secs(1);": {
   "line": 56
  },
+ "reth:crates/engine/primitives/src/message.rs@/// A cloneable sender type that can be used to send engine API messages.": {
+  "line": 335
+ },
  "reth:crates/engine/tree/src/persistence.rs@/// This should be spawned in its own thread with [`std::thread::spawn`], since this performs": {
   "line": 41
  },
@@ -1949,6 +2117,9 @@
  "reth:crates/engine/tree/src/tree/mod.rs@// We have a reorg. Walk back both chains to find the fork point.": {
   "line": 941
  },
+ "reth:crates/engine/tree/src/tree/mod.rs@/// - `Syncing`: Parent missing, payload buffered for later": {
+  "line": 219
+ },
  "reth:crates/engine/tree/src/tree/mod.rs@/// This checks if we need to remove blocks (disk reorg) or save new blocks to disk.": {
   "line": 1450
  },
@@ -1964,8 +2135,14 @@
  "reth:crates/engine/tree/src/tree/mod.rs@fn on_canonical_chain_update(&mut self, chain_update: NewCanonicalChain<N>) {": {
   "line": 2904
  },
+ "reth:crates/engine/tree/src/tree/mod.rs@fn on_forkchoice_updated(": {
+  "line": 1154
+ },
  "reth:crates/engine/tree/src/tree/mod.rs@fn on_new_head(&self, new_head: B256) -> ProviderResult<Option<NewCanonicalChain<N>>> {": {
   "line": 899
+ },
+ "reth:crates/engine/tree/src/tree/mod.rs@fn on_new_payload(": {
+  "line": 739
  },
  "reth:crates/engine/tree/src/tree/mod.rs@if let Some(invalid) = self.find_invalid_ancestor(&payload) {": {
   "line": 783
@@ -1978,6 +2155,9 @@
  },
  "reth:crates/engine/tree/src/tree/mod.rs@self.try_connect_buffered_blocks(num_hash)?;": {
   "line": 829
+ },
+ "reth:crates/engine/tree/src/tree/mod.rs@spawn_os_thread(\"engine\", ": {
+  "line": 472
  },
  "reth:crates/engine/tree/src/tree/payload_processor/bal/mod.rs@//! BAL-driven parallel block execution.": {
   "line": 1
@@ -2171,14 +2351,41 @@
  "reth:crates/node/core/src/args/network.rs@disable_dns_discovery: false,": {
   "line": 909
  },
+ "reth:crates/node/core/src/args/payload_builder.rs@deadline: \"12\".to_string(),": {
+  "line": 73
+ },
+ "reth:crates/node/core/src/args/payload_builder.rs@interval: \"1\".to_string(),": {
+  "line": 72
+ },
  "reth:crates/node/core/src/args/pruning.rs@account_history: Some(PruneMode::Distance(MINIMUM_UNWIND_SAFE_DISTANCE)),": {
   "line": 74
  },
  "reth:crates/prune/types/src/target.rs@pub const MINIMUM_UNWIND_SAFE_DISTANCE: u64 = 32 * 2 + 10_000;": {
   "line": 12
  },
+ "reth:crates/rpc/rpc-api/src/engine.rs@/// Post Bogota payload handler stub.": {
+  "line": 90
+ },
+ "reth:crates/rpc/rpc-engine-api/src/capabilities.rs@\"engine_getInclusionListV1\",": {
+  "line": 38
+ },
+ "reth:crates/rpc/rpc-engine-api/src/capabilities.rs@/// Engine API methods for upcoming hardforks that should not warn while they are still unstable.": {
+  "line": 13
+ },
+ "reth:crates/rpc/rpc-engine-api/src/capabilities.rs@pub const CAPABILITIES: &[&str] = &[": {
+  "line": 25
+ },
+ "reth:crates/rpc/rpc-engine-api/src/engine_api.rs@Ok(self.inner.beacon_consensus.new_payload(payload).await?)": {
+  "line": 162
+ },
+ "reth:crates/rpc/rpc-engine-api/src/engine_api.rs@async fn get_blobs_v4(": {
+  "line": 1759
+ },
  "reth:crates/rpc/rpc-eth-api/src/helpers/state.rs@self.spawn_blocking_io_with_state(block_id.unwrap_or_default(), ": {
   "line": 84
+ },
+ "reth:crates/rpc/rpc-server-types/src/constants.rs@pub const DEFAULT_AUTH_PORT: u16 = 8551;": {
+  "line": 10
  },
  "reth:crates/stages/stages/src/stages/headers.rs@/// NOTE: This stage downloads headers in reverse and pushes them to the ETL [`Collector`]. It then": {
   "line": 41

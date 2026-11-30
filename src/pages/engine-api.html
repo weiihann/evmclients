@@ -1,0 +1,252 @@
+<!-- {"title":"The Engine API: how five Ethereum execution clients talk to the consensus client","description":"engine_newPayload, engine_forkchoiceUpdated, payload building, getBlobs, JWT auth and the 8551 port in Geth, Nethermind, Besu, Erigon and Reth. Pinned source links.","nav":"Engine API","order":9} -->
+<div class="hero">
+  <div class="kicker">Deep dive 08 · Engine API</div>
+  <h1>Taking orders from the consensus client</h1>
+  <p class="lede">Since the Merge an execution client does not decide which chain is canonical. A consensus client (CL) tells it, over the Engine API: here is a new block, check it (<code>newPayload</code>); this is now the head, and please start building on it (<code>forkchoiceUpdated</code>); give me what you built (<code>getPayload</code>). The method set is fixed by the spec. What differs is how each client queues the calls, what it answers when it cannot validate yet, and how it builds blocks while the CL waits.</p>
+  <ul class="toc">
+    <li><a href="#iface">01 · The interface</a></li>
+    <li><a href="#glance">02 · At a glance</a></li>
+    <li><a href="#newpayload">03 · newPayload</a></li>
+    <li><a href="#fcu">04 · forkchoiceUpdated and payload building</a></li>
+    <li><a href="#methods">05 · Method versions and newer methods</a></li>
+    <li><a href="#differ">06 · What actually differs</a></li>
+  </ul>
+</div>
+<section id="iface">
+  <div class="eyebrow">01 · The interface</div>
+  <h2>Three calls per slot</h2>
+  <div class="prose"><p>The CL connects over HTTP (or WebSocket) to a separate, authenticated port, 8551 by default in every client. Each request carries a JWT signed with a shared secret file, and the token's issued-at time must be recent. In a normal slot the CL sends <code>newPayload</code> for the block it received, then <code>forkchoiceUpdated</code> to make it the head. When its validator is due to propose, that <code>forkchoiceUpdated</code> carries payload attributes, the EL starts building, and a few seconds later <code>getPayload</code> collects the result.</p></div>
+  <div class="legend"><span class="lg-mem">in memory</span><span class="lg-disk">network</span></div>
+  <figure><div class="fig">
+    <svg class="arch" viewBox="0 0 960 400" role="img" aria-label="Engine API calls between consensus and execution clients">
+      <defs><marker id="ah19" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
+      <rect class="bx ext" x="20" y="20" width="200" height="360" rx="10"/><text x="120" y="48" text-anchor="middle">consensus client</text><text class="s" x="120" y="68" text-anchor="middle">beacon node</text>
+      <rect class="bx disk" x="250" y="20" width="140" height="360" rx="10"/><text x="320" y="48" text-anchor="middle">:8551</text><text class="s" x="320" y="68" text-anchor="middle">HTTP + JWT</text><text class="s" x="320" y="86" text-anchor="middle">HS256, shared</text><text class="s" x="320" y="104" text-anchor="middle">secret file</text>
+      <rect class="bx hl" x="420" y="20" width="520" height="360" rx="10"/><text x="680" y="48" text-anchor="middle">execution client</text>
+      <rect class="bx mem" x="440" y="80" width="230" height="60" rx="8"/><text x="555" y="104" text-anchor="middle">validate + execute block</text><text class="s" x="555" y="124" text-anchor="middle">VALID · INVALID · SYNCING</text>
+      <rect class="bx mem" x="440" y="170" width="230" height="60" rx="8"/><text x="555" y="194" text-anchor="middle">set head, safe, finalized</text><text class="s" x="555" y="214" text-anchor="middle">reorg if needed</text>
+      <rect class="bx mem" x="700" y="170" width="220" height="60" rx="8"/><text x="810" y="194" text-anchor="middle">payload builder</text><text class="s" x="810" y="214" text-anchor="middle">empty block first, then improve</text>
+      <rect class="bx mem" x="440" y="260" width="230" height="44" rx="8"/><text x="555" y="287" text-anchor="middle">blob pool</text>
+      <rect class="bx mem" x="700" y="80" width="220" height="60" rx="8"/><text x="810" y="104" text-anchor="middle">sync</text><text class="s" x="810" y="124" text-anchor="middle">when the parent is unknown</text>
+      <path class="ar" d="M220 110H438" marker-end="url(#ah19)"/><text class="s" x="120" y="102" text-anchor="middle">newPayload</text>
+      <path class="ar" d="M220 200H438" marker-end="url(#ah19)"/><text class="s" x="120" y="192" text-anchor="middle">forkchoiceUpdated (+attrs)</text>
+      <path class="ar" d="M670 200H698" marker-end="url(#ah19)"/>
+      <path class="ar d" d="M670 110H698" marker-end="url(#ah19)"/>
+      <path class="ar" d="M220 282H438" marker-end="url(#ah19)"/><text class="s" x="120" y="274" text-anchor="middle">getBlobs</text>
+      <path class="ar" d="M810 230V350H222" marker-end="url(#ah19)"/><text class="s" x="120" y="342" text-anchor="middle">getPayload ← built block,</text><text class="s" x="120" y="368" text-anchor="middle">blobs bundle, requests</text>
+    </svg>
+  </div><figcaption>Arrows point the way data flows. The dashed arrow is only taken when the EL lacks the parent block.</figcaption></figure>
+</section>
+<section id="glance">
+  <div class="eyebrow">02 · At a glance</div>
+  <h2>Ports, auth and plumbing</h2>
+  <div class="chips">
+    <button class="chip" data-focus-client="all" aria-pressed="true">all</button>
+    <button class="chip c-geth" data-focus-client="geth">geth</button>
+    <button class="chip c-nethermind" data-focus-client="nethermind">nethermind</button>
+    <button class="chip c-besu" data-focus-client="besu">besu</button>
+    <button class="chip c-erigon" data-focus-client="erigon">erigon</button>
+    <button class="chip c-reth" data-focus-client="reth">reth</button>
+  </div>
+  <figure><div class="fig">
+  <table class="tbl">
+    <thead><tr><th></th>
+      <th class="c-geth" data-client="geth"><span class="dot"></span>Geth</th>
+      <th class="c-nethermind" data-client="nethermind"><span class="dot"></span>Nethermind</th>
+      <th class="c-besu" data-client="besu"><span class="dot"></span>Besu</th>
+      <th class="c-erigon" data-client="erigon"><span class="dot"></span>Erigon</th>
+      <th class="c-reth" data-client="reth"><span class="dot"></span>Reth</th></tr></thead>
+    <tbody>
+    <tr><th>Default port</th>
+      <td data-client="geth">8551 [[geth:node/defaults.go@DefaultAuthPort = 8551|defaults.go]]</td>
+      <td data-client="nethermind">unset in code; mainnet config adds <code>localhost:8551</code> with the engine module [[nethermind:src/Nethermind/Nethermind.JsonRpc/IJsonRpcConfig.cs@int? EnginePort { get; set; }|IJsonRpcConfig.cs]] [[nethermind:src/Nethermind/Nethermind.Runner/configs/mainnet.json@"AdditionalRpcUrls": [|mainnet.json]]</td>
+      <td data-client="besu">8551 [[besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/jsonrpc/JsonRpcConfiguration.java@public static final int DEFAULT_ENGINE_JSON_RPC_PORT = 8551;|JsonRpcConfiguration.java]]</td>
+      <td data-client="erigon">8551 [[erigon:node/nodecfg/defaults.go@DefaultAuthRpcPort = 8551|defaults.go]]</td>
+      <td data-client="reth">8551 [[reth:crates/rpc/rpc-server-types/src/constants.rs@pub const DEFAULT_AUTH_PORT: u16 = 8551;|constants.rs]]</td></tr>
+    <tr><th>JWT iat window</th>
+      <td data-client="geth">60 s [[geth:node/jwt_handler.go@const jwtExpiryTimeout = 60 * time.Second|jwt_handler.go]]</td>
+      <td data-client="nethermind">±60 s around now [[nethermind:src/Nethermind/Nethermind.Core/Authentication/JwtAuthentication.cs@private const int JwtTokenTtl = 60;|JwtAuthentication.cs]]</td>
+      <td data-client="besu">60 s [[besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/jsonrpc/authentication/EngineAuthService.java@private static final int JWT_EXPIRATION_TIME_IN_SECONDS = 60;|EngineAuthService.java]]</td>
+      <td data-client="erigon">60 s [[erigon:rpc/http.go@jwtTokenExpiry          = 60 * time.Second|http.go]]</td>
+      <td data-client="reth">checked in the alloy JWT type; <span class="unsure">not traced</span></td></tr>
+    <tr><th>Default CL</th>
+      <td data-client="geth">external</td>
+      <td data-client="nethermind">external</td>
+      <td data-client="besu">external</td>
+      <td data-client="erigon"><b>embedded Caplin</b>; <code>--externalcl</code> for an outside one [[erigon:cmd/utils/flags.go@Name:  "externalcl",|flags.go]] [[erigon:node/eth/backend.go@// If we choose not to run a consensus layer, run our embedded.|backend.go]]</td>
+      <td data-client="reth">external</td></tr>
+    <tr><th>Call ordering</th>
+      <td data-client="geth">one mutex per method: newPayload and forkchoiceUpdated each run one at a time [[geth:eth/catalyst/api.go@newPayloadLock sync.Mutex // Lock for the NewPayload method|api.go]]</td>
+      <td data-client="nethermind">one semaphore shared by newPayload and forkchoiceUpdated, 8 s wait [[nethermind:src/Nethermind/Nethermind.Merge.Plugin/EngineRpcModule.Paris.cs@private readonly SemaphoreSlim _locker = new(1, 1);|EngineRpcModule.Paris.cs]] [[nethermind:src/Nethermind/Nethermind.Merge.Plugin/EngineRpcModule.Paris.cs@internal static readonly TimeSpan LockTimeout = TimeSpan.FromSeconds(8);|timeout]]</td>
+      <td data-client="besu">newPayload and forkchoiceUpdated run in FIFO order; other methods run concurrently [[besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/jsonrpc/internal/methods/engine/README.md@- Engine methods execute concurrently by default. Engine methods that require ordering (FIFO)|README.md]]</td>
+      <td data-client="erigon"><span class="unsure">not traced</span></td>
+      <td data-client="reth">calls become messages to a single engine thread [[reth:crates/engine/primitives/src/message.rs@/// A cloneable sender type that can be used to send engine API messages.|message.rs]] [[reth:crates/engine/tree/src/tree/mod.rs@spawn_os_thread("engine", |tree/mod.rs]]</td></tr>
+    <tr><th>SSZ over REST</th>
+      <td data-client="geth">no</td>
+      <td data-client="nethermind">implemented as middleware; default enablement <span class="unsure">not traced</span> [[nethermind:src/Nethermind/Nethermind.Merge.Plugin/SszRest/SszMiddleware.cs@/// ASP.NET Core middleware that routes binary SSZ-REST engine API calls to|SszMiddleware.cs]]</td>
+      <td data-client="besu">no</td>
+      <td data-client="erigon">yes, on the authenticated engine server [[erigon:execution/engineapi/engine_server.go@cli.AuthenticatedEngineRESTHandler = e.SSZRESTHandler()|engine_server.go]]</td>
+      <td data-client="reth">no</td></tr>
+    </tbody>
+  </table>
+  </div><figcaption>SSZ-REST is an optional binary transport for the same methods; "no" means no implementation was found at the pinned release.</figcaption></figure>
+</section>
+<section id="newpayload">
+  <div class="eyebrow">03 · newPayload</div>
+  <h2>VALID, INVALID, SYNCING or ACCEPTED</h2>
+  <div class="prose"><p>The spec allows four answers. <b>VALID</b> and <b>INVALID</b> need full execution. <b>SYNCING</b> means "I cannot tell yet", usually because the parent is missing. <b>ACCEPTED</b> means the block looks well-formed and its parent is known, but it is on a side chain the client chose not to execute now. The clients differ on when they give up and answer SYNCING, and on whether ACCEPTED is used at all. The block import page covers what happens inside execution.</p></div>
+  <div class="cols">
+    <div class="col c-geth" data-client="geth"><h4>Geth</h4><div class="sub">synchronous import</div>
+      <ol class="steps">
+        <li class="t-mem"><span class="k">lock</span> One newPayload at a time [[geth:eth/catalyst/api.go@api.newPayloadLock.Lock()|api.go]]</li>
+        <li class="t-mem"><span class="k">no state</span> Parent block present but no state: store the header, answer ACCEPTED [[geth:eth/catalyst/api.go@log.Warn("State not available, ignoring new payload")|api.go]]</li>
+        <li class="t-mem"><span class="k">unknown parent</span> Try to extend a running beacon sync, answer SYNCING [[geth:eth/catalyst/api.go@func (api *ConsensusAPI) delayPayloadImport(block *types.Block) engine.PayloadStatusV1 {|api.go]]</li>
+        <li class="t-disk"><span class="k">import</span> Insert and execute without moving the head [[geth:eth/catalyst/api.go@proofs, err := api.eth.BlockChain().InsertBlockWithoutSetHead(ctx, block, witness)|api.go]]</li>
+      </ol>
+      <p class="note">Waits for execution to finish, however long it takes.</p>
+    </div>
+    <div class="col c-nethermind" data-client="nethermind"><h4>Nethermind</h4><div class="sub">timeout → SYNCING</div>
+      <ol class="steps">
+        <li class="t-mem"><span class="k">lock</span> Shares one lock with forkchoiceUpdated [[nethermind:src/Nethermind/Nethermind.Merge.Plugin/EngineRpcModule.Paris.cs@if (await _locker.WaitAsync(LockTimeout))|EngineRpcModule.Paris.cs]]</li>
+        <li class="t-mem"><span class="k">budget</span> 7 s processing budget by default [[nethermind:src/Nethermind/Nethermind.Merge.Plugin/IMergeConfig.cs@[ConfigItem(Description = "The timeout, in milliseconds, for the `engine_newPayload` method.", DefaultValue = "7000", HiddenFromDocs = true)]|IMergeConfig.cs]]</li>
+        <li class="t-mem"><span class="k">timeout</span> On timeout it answers SYNCING; processing continues in the background [[nethermind:src/Nethermind/Nethermind.Merge.Plugin/Handlers/NewPayloadHandler.cs@// we timed out while processing the block, result will be null and we will return SYNCING below, no need to do anything|NewPayloadHandler.cs]]</li>
+        <li class="t-mem"><span class="k">GC</span> Garbage collection is suppressed during engine calls by default [[nethermind:src/Nethermind/Nethermind.Merge.Plugin/IMergeConfig.cs@[ConfigItem(Description = "Whether to reduce block latency by disabling garbage collection during Engine API calls.", DefaultValue = "true")]|IMergeConfig.cs]]</li>
+      </ol>
+    </div>
+    <div class="col c-besu" data-client="besu"><h4>Besu</h4><div class="sub">validate, reply, then write</div>
+      <ol class="steps">
+        <li class="t-mem"><span class="k">queue</span> Runs on the ordered engine queue [[besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/jsonrpc/internal/methods/engine/README.md@- Engine methods execute concurrently by default. Engine methods that require ordering (FIFO)|README.md]]</li>
+        <li class="t-mem"><span class="k">no ACCEPTED</span> Never answers ACCEPTED: a known parent always means full validation [[besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/jsonrpc/internal/methods/engine/EngineNewPayloadV1.java@// never responds with ACCEPTED — a payload whose parent is known is always fully validated,|EngineNewPayloadV1.java]]</li>
+        <li class="t-mem"><span class="k">unknown parent</span> Hands the block to backward sync and answers SYNCING [[besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/jsonrpc/internal/methods/engine/EngineNewPayloadV1.java@mergeCoordinator.appendNewPayloadToSync(block, Optional.empty());|EngineNewPayloadV1.java]]</li>
+        <li class="t-disk"><span class="k">write</span> The valid block is stored <i>after</i> the reply is sent [[besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/jsonrpc/internal/methods/engine/EngineNewPayloadV1.java@* Stores a valid block once the reply is sent. The calls that need the block are only sent after|EngineNewPayloadV1.java]]</li>
+      </ol>
+    </div>
+    <div class="col c-erigon" data-client="erigon"><h4>Erigon</h4><div class="sub">engine server → execution module</div>
+      <ol class="steps">
+        <li class="t-mem"><span class="k">server</span> <code>HandleNewPayload</code> forwards to the execution module [[erigon:execution/engineapi/engine_server.go@func (e *EngineServer) HandleNewPayload(|engine_server.go]]</li>
+        <li class="t-mem"><span class="k">unknown parent</span> Starts downloading the missing ancestors and waits up to a slot for them before answering SYNCING [[erigon:execution/engineapi/engine_server.go@if !e.blockDownloader.StartDownloading(header.ParentHash, block, engine_block_downloader.NewPayloadTrigger) {|engine_server.go]] [[erigon:execution/engineapi/engine_server.go@// wait for the slot duration for full download|wait]]</li>
+        <li class="t-mem"><span class="k">busy</span> SYNCING also when the execution module is busy or too far behind [[erigon:execution/engineapi/engine_server.go@if status == execmodule.ExecutionStatusBusy|engine_server.go]]</li>
+        <li class="t-mem"><span class="k">FCU timeout</span> forkchoiceUpdated switches to async after 1 s by default [[erigon:cmd/utils/flags.go@Usage: "FCU timeout before it switches to being process async (use 0 to disable)",|flags.go]] [[erigon:node/ethconfig/config.go@FcuTimeout:         1 * time.Second,|config.go]]</li>
+      </ol>
+      <p class="note">With embedded Caplin the same server is called in-process, without JSON or JWT.</p>
+    </div>
+    <div class="col c-reth" data-client="reth"><h4>Reth</h4><div class="sub">message to the engine tree</div>
+      <ol class="steps">
+        <li class="t-mem"><span class="k">handle</span> The RPC handler awaits the engine thread’s reply [[reth:crates/rpc/rpc-engine-api/src/engine_api.rs@Ok(self.inner.beacon_consensus.new_payload(payload).await?)|engine_api.rs]]</li>
+        <li class="t-mem"><span class="k">tree</span> The tree validates against in-memory blocks; with the parent missing, the payload is buffered and the answer is SYNCING [[reth:crates/engine/tree/src/tree/mod.rs@fn on_new_payload(|tree/mod.rs]] [[reth:crates/engine/tree/src/tree/mod.rs@/// - `Syncing`: Parent missing, payload buffered for later|SYNCING]]</li>
+        <li class="t-disk"><span class="k">persist</span> Valid blocks stay in memory and are persisted later in the background (see block import)</li>
+      </ol>
+    </div>
+  </div>
+</section>
+<section id="fcu">
+  <div class="eyebrow">04 · forkchoiceUpdated and payload building</div>
+  <h2>Moving the head, and building while the CL waits</h2>
+  <div class="prose"><p><code>forkchoiceUpdated</code> names three blocks: head, safe and finalized. The EL makes the head canonical (reorganising if needed), records safe and finalized, and, if payload attributes are present, starts a build job and returns its <code>payloadId</code>. Geth, Nethermind and Besu build an <b>empty block first</b>, so <code>getPayload</code> always has something to return, then keep replacing it with fuller blocks until it is collected or the slot ends.</p></div>
+  <div class="chips">
+    <button class="chip" data-focus-client="all" aria-pressed="true">all</button>
+    <button class="chip c-geth" data-focus-client="geth">geth</button>
+    <button class="chip c-nethermind" data-focus-client="nethermind">nethermind</button>
+    <button class="chip c-besu" data-focus-client="besu">besu</button>
+    <button class="chip c-erigon" data-focus-client="erigon">erigon</button>
+    <button class="chip c-reth" data-focus-client="reth">reth</button>
+  </div>
+  <figure><div class="fig">
+  <table class="tbl">
+    <thead><tr><th></th>
+      <th class="c-geth" data-client="geth"><span class="dot"></span>Geth</th>
+      <th class="c-nethermind" data-client="nethermind"><span class="dot"></span>Nethermind</th>
+      <th class="c-besu" data-client="besu"><span class="dot"></span>Besu</th>
+      <th class="c-erigon" data-client="erigon"><span class="dot"></span>Erigon</th>
+      <th class="c-reth" data-client="reth"><span class="dot"></span>Reth</th></tr></thead>
+    <tbody>
+    <tr><th>Set head</th>
+      <td data-client="geth">[[geth:eth/catalyst/api.go@if latestValid, err := api.eth.BlockChain().SetCanonical(block); err != nil {|SetCanonical]]</td>
+      <td data-client="nethermind">[[nethermind:src/Nethermind/Nethermind.Merge.Plugin/EngineRpcModule.Paris.cs@protected async Task<ResultWrapper<ForkchoiceUpdatedV1Result>> ForkchoiceUpdated(|ForkchoiceUpdated]]</td>
+      <td data-client="besu">[[besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/jsonrpc/internal/methods/engine/EngineForkchoiceUpdatedV1.java@mergeCoordinator.updateForkChoice(|updateForkChoice]]</td>
+      <td data-client="erigon">via the execution module [[erigon:execution/engineapi/engine_server.go@func (e *EngineServer) HandleForkChoice(|HandleForkChoice]]</td>
+      <td data-client="reth">engine tree [[reth:crates/engine/tree/src/tree/mod.rs@fn on_forkchoice_updated(|on_forkchoice_updated]]</td></tr>
+    <tr><th>First payload</th>
+      <td data-client="geth">empty block [[geth:miner/payload_building.go@// Build the initial version with no transaction included. It should be fast|payload_building.go]]</td>
+      <td data-client="nethermind">empty block [[nethermind:src/Nethermind/Nethermind.Merge.Plugin/BlockProduction/PayloadPreparationService.cs@Block? emptyBlock = ProduceEmptyBlock(payloadId, parentHeader, payloadAttributes);|PayloadPreparationService.cs]]</td>
+      <td data-client="besu">empty block [[besu:consensus/merge/src/main/java/org/hyperledger/besu/consensus/merge/blockcreation/MergeCoordinator.java@// put the empty block in first|MergeCoordinator.java]]</td>
+      <td data-client="erigon"><span class="unsure">not traced</span></td>
+      <td data-client="reth"><span class="unsure">not traced</span></td></tr>
+    <tr><th>Rebuild cadence</th>
+      <td data-client="geth">every 2 s (<code>Recommit</code>) [[geth:miner/miner.go@Recommit: 2 * time.Second,|miner.go]]</td>
+      <td data-client="nethermind">dynamic: sparse early in the slot, more frequent near the end (cubic curve) [[nethermind:src/Nethermind/Nethermind.Merge.Plugin/BlockProduction/PayloadPreparationService.cs@// We use a cubic curve (progress^3) so that improvement builds|PayloadPreparationService.cs]]</td>
+      <td data-client="besu">repeat with at least 500 ms between attempts [[besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/core/MiningConfiguration.java@long DEFAULT_POS_BLOCK_CREATION_REPETITION_MIN_DURATION = Duration.ofMillis(500).toMillis();|MiningConfiguration.java]]</td>
+      <td data-client="erigon"><span class="unsure">not traced</span></td>
+      <td data-client="reth">every 1 s [[reth:crates/node/core/src/args/payload_builder.rs@interval: "1".to_string(),|args/payload_builder.rs]]</td></tr>
+    <tr><th>Build deadline</th>
+      <td data-client="geth">12 s after the slot timestamp [[geth:miner/payload_building.go@// Setup the timer for terminating the process if SECONDS_PER_SLOT (12s in|payload_building.go]]</td>
+      <td data-client="nethermind">one slot [[nethermind:src/Nethermind/Nethermind.Merge.Plugin/BlockProduction/PayloadPreparationService.cs@TimeSpan timeout = timePerSlot;|PayloadPreparationService.cs]]</td>
+      <td data-client="besu">12 s [[besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/core/MiningConfiguration.java@long DEFAULT_POS_BLOCK_CREATION_MAX_TIME = Duration.ofSeconds(12).toMillis();|MiningConfiguration.java]]</td>
+      <td data-client="erigon"><span class="unsure">not traced</span></td>
+      <td data-client="reth">12 s [[reth:crates/node/core/src/args/payload_builder.rs@deadline: "12".to_string(),|args/payload_builder.rs]]</td></tr>
+    </tbody>
+  </table>
+  </div><figcaption>Empty-first in Erigon and Reth: not traced at these releases.</figcaption></figure>
+</section>
+<section id="methods">
+  <div class="eyebrow">05 · Method versions and newer methods</div>
+  <h2>Who offers what</h2>
+  <div class="prose"><p>Each fork adds a version of the core methods. At these releases all five offer <code>newPayloadV1</code>–<code>V5</code>, <code>forkchoiceUpdatedV1</code>–<code>V4</code>, <code>getPayloadV1</code>–<code>V6</code> and <code>getBlobsV1</code>–<code>V4</code> (cell-level blob retrieval for PeerDAS). The divergence is in methods for proposed forks: FOCIL inclusion lists (EIP-7805), scheduled for a fork named Bogota in these codebases.</p></div>
+  <div class="chips">
+    <button class="chip" data-focus-client="all" aria-pressed="true">all</button>
+    <button class="chip c-geth" data-focus-client="geth">geth</button>
+    <button class="chip c-nethermind" data-focus-client="nethermind">nethermind</button>
+    <button class="chip c-besu" data-focus-client="besu">besu</button>
+    <button class="chip c-erigon" data-focus-client="erigon">erigon</button>
+    <button class="chip c-reth" data-focus-client="reth">reth</button>
+  </div>
+  <figure><div class="fig">
+  <table class="tbl">
+    <thead><tr><th></th>
+      <th class="c-geth" data-client="geth"><span class="dot"></span>Geth</th>
+      <th class="c-nethermind" data-client="nethermind"><span class="dot"></span>Nethermind</th>
+      <th class="c-besu" data-client="besu"><span class="dot"></span>Besu</th>
+      <th class="c-erigon" data-client="erigon"><span class="dot"></span>Erigon</th>
+      <th class="c-reth" data-client="reth"><span class="dot"></span>Reth</th></tr></thead>
+    <tbody>
+    <tr><th>Capability list</th>
+      <td data-client="geth">built by reflection over the API type [[geth:eth/catalyst/api.go@func (api *ConsensusAPI) ExchangeCapabilities(caps []string) []string {|api.go]]</td>
+      <td data-client="nethermind">per-fork, with SSZ-REST paths [[nethermind:src/Nethermind/Nethermind.Merge.Plugin/Handlers/EngineRpcCapabilitiesProvider.cs@Configure(nameof(IEngineRpcModule.engine_newPayloadV6), SszRestPaths.PostPayloads, GateWithWarn(spec.IsEip7805Enabled));|EngineRpcCapabilitiesProvider.cs]]</td>
+      <td data-client="besu">per-fork version scheduler [[besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/jsonrpc/internal/methods/engine/README.md@`org.hyperledger.besu.ethereum.api.jsonrpc.methods.ExecutionEngineJsonRpcMethods` declares, per|README.md]]</td>
+      <td data-client="erigon">static list [[erigon:execution/engineapi/engine_api_methods.go@var ourCapabilities = []string{|engine_api_methods.go]]</td>
+      <td data-client="reth">static list [[reth:crates/rpc/rpc-engine-api/src/capabilities.rs@pub const CAPABILITIES: &[&str] = &[|capabilities.rs]]</td></tr>
+    <tr><th>getBlobsV4</th>
+      <td data-client="geth">[[geth:eth/catalyst/api.go@func (api *ConsensusAPI) GetBlobsV4(hashes []common.Hash, indicesBitarray types.CustodyBitmap) ([]*engine.BlobCellsAndProofsV1, error) {|GetBlobsV4]]</td>
+      <td data-client="nethermind">[[nethermind:src/Nethermind/Nethermind.Merge.Plugin/Handlers/GetBlobsHandlerV4.cs@public class GetBlobsHandlerV4(ITxPool txPool, IEthSyncingInfo? ethSyncingInfo)|GetBlobsHandlerV4.cs]]</td>
+      <td data-client="besu">[[besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/jsonrpc/internal/methods/engine/EngineGetBlobsV4.java@public class EngineGetBlobsV4 extends ExecutionEngineJsonRpcMethod {|EngineGetBlobsV4.java]]</td>
+      <td data-client="erigon">[[erigon:execution/engineapi/engine_api_methods.go@func (e *EngineServer) GetBlobsV4(|GetBlobsV4]]</td>
+      <td data-client="reth">[[reth:crates/rpc/rpc-engine-api/src/engine_api.rs@async fn get_blobs_v4(|get_blobs_v4]]</td></tr>
+    <tr><th>getInclusionListV1 (FOCIL)</th>
+      <td data-client="geth">no</td>
+      <td data-client="nethermind">yes [[nethermind:src/Nethermind/Nethermind.Merge.Plugin/IEngineRpcModule.Bogota.cs@Task<ResultWrapper<InclusionListBytes>> engine_getInclusionListV1(Hash256? parentBlockHash = null);|IEngineRpcModule.Bogota.cs]]</td>
+      <td data-client="besu">no</td>
+      <td data-client="erigon">yes [[erigon:execution/engineapi/engine_api_methods.go@"engine_getInclusionListV1",|engine_api_methods.go]]</td>
+      <td data-client="reth">yes [[reth:crates/rpc/rpc-engine-api/src/capabilities.rs@"engine_getInclusionListV1",|capabilities.rs]]</td></tr>
+    <tr><th>newPayloadV6 / forkchoiceUpdatedV5</th>
+      <td data-client="geth">no</td>
+      <td data-client="nethermind">yes [[nethermind:src/Nethermind/Nethermind.Merge.Plugin/IEngineRpcModule.Bogota.cs@Task<ResultWrapper<PayloadStatusV2>> engine_newPayloadV6(|IEngineRpcModule.Bogota.cs]]</td>
+      <td data-client="besu">no</td>
+      <td data-client="erigon">no</td>
+      <td data-client="reth">advertised but flagged unstable; the RPC trait calls them stubs [[reth:crates/rpc/rpc-engine-api/src/capabilities.rs@/// Engine API methods for upcoming hardforks that should not warn while they are still unstable.|capabilities.rs]] [[reth:crates/rpc/rpc-api/src/engine.rs@/// Post Bogota payload handler stub.|rpc-api/engine.rs]]</td></tr>
+    </tbody>
+  </table>
+  </div><figcaption>"no" means no implementation was found in the pinned source.</figcaption></figure>
+</section>
+<section id="differ">
+  <div class="eyebrow">06 · What actually differs</div>
+  <h2>Summary</h2>
+  <div class="prose"><ul>
+    <li><b>When to give up.</b> Geth and Besu wait for execution to finish. Nethermind answers SYNCING after 7 s and keeps going. Erigon turns forkchoiceUpdated async after 1 s.</li>
+    <li><b>ACCEPTED.</b> Geth uses it when the parent's state is missing. Besu never does.</li>
+    <li><b>Ordering.</b> Nethermind and Besu serialise newPayload and forkchoiceUpdated together; Geth locks each method separately; Reth funnels everything to one engine thread.</li>
+    <li><b>Building.</b> Geth rebuilds every 2 s and Reth every 1 s; Besu waits at least 500 ms between attempts; Nethermind spaces rebuilds out early in the slot and speeds up near the end.</li>
+    <li><b>Shape of the deployment.</b> Erigon ships its own consensus client and uses it by default. Nethermind and Erigon also speak SSZ over REST.</li>
+    <li><b>Next forks.</b> Nethermind implements the FOCIL methods; Erigon and Reth have part of them; Geth and Besu none.</li>
+  </ul></div>
+  <div class="callout"><b>Not traced yet</b>Reth's JWT iat window (lives in an external alloy crate); Erigon's call ordering; empty-first building and rebuild cadence in Erigon; whether Reth builds an empty payload first; Besu's newPayload timeout behaviour, if any; how each client handles <code>safe</code> and <code>finalized</code> beyond storing them.</div>
+</section>
