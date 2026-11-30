@@ -14,7 +14,7 @@
 <header class="top">
   <div class="wrap top-in">
     <a class="brand" href="./">evm<span>clients</span></a>
-    <nav class="nav"><a href="./" data-page="index.html" aria-current="page">Overview</a><a href="storage.html" data-page="storage.html">Storage</a></nav>
+    <nav class="nav"><a href="./" data-page="index.html" aria-current="page">Overview</a><a href="storage.html" data-page="storage.html">Storage</a><a href="state-root.html" data-page="state-root.html">State root</a></nav>
   </div>
 </header>
 <main class="wrap">
@@ -120,7 +120,7 @@
         <td data-client="nethermind">Snap sync (mainnet config) <a class="src src-nethermind" href="https://github.com/NethermindEth/nethermind/blob/be201120899ea9cdaab1444b89878c56d1a5a4ad/src/Nethermind/Nethermind.Runner/configs/mainnet.json#L12" title="Nethermind 2.2.2 · src/Nethermind/Nethermind.Runner/configs/mainnet.json line 12">mainnet.json</a></td>
         <td data-client="besu">Snap when a <code>--network</code> is given <a class="src src-besu" href="https://github.com/hyperledger/besu/blob/88978bb4849f97fc0413636d243bbbe0b90c47f1/app/src/main/java/org/hyperledger/besu/cli/BesuCommand.java#L464" title="Besu 26.11.3 · app/src/main/java/org/hyperledger/besu/cli/BesuCommand.java line 464">BesuCommand.java</a></td>
         <td data-client="erigon">Download snapshot files (BitTorrent), then execute <a class="src src-erigon" href="https://github.com/erigontech/erigon/blob/8a3f3b2c7a34429f101e9a9d05b861120c8e4d77/db/agents.md#L67" title="Erigon v3.8.2 · db/agents.md line 67">db/agents.md</a></td>
-        <td data-client="reth">Staged pipeline, then the live engine tree <a class="src src-reth" href="https://github.com/paradigmxyz/reth/tree/b9abbcc1b982755baa9021e6874e2e58936ca65f/crates/stages" title="Reth v2.11.0 · crates/stages/">crates/stages</a> <span class="d">a snap/2 crate exists; node wiring not traced yet <span class="unsure">unverified</span></span></td></tr>
+        <td data-client="reth">Staged pipeline, then the live engine tree <a class="src src-reth" href="https://github.com/paradigmxyz/reth/tree/b9abbcc1b982755baa9021e6874e2e58936ca65f/crates/stages" title="Reth v2.11.0 · crates/stages/">crates/stages</a> <span class="d">experimental snap/2 bootstrap behind <code>--snap.v2</code>, off by default</span> <a class="src src-reth" href="https://github.com/paradigmxyz/reth/blob/b9abbcc1b982755baa9021e6874e2e58936ca65f/crates/node/core/src/args/network.rs#L246" title="Reth v2.11.0 · crates/node/core/src/args/network.rs line 246">network.rs</a></td></tr>
       <tr><th>Consensus client</th>
         <td data-client="geth">External</td><td data-client="nethermind">External</td><td data-client="besu">External</td>
         <td data-client="erigon">Embedded Caplin by default <a class="src src-erigon" href="https://github.com/erigontech/erigon/tree/8a3f3b2c7a34429f101e9a9d05b861120c8e4d77/cl" title="Erigon v3.8.2 · cl/">cl/</a></td><td data-client="reth">External</td></tr>
@@ -227,8 +227,8 @@
   <h2>One component at a time</h2>
   <div class="cards">
     <a class="card" href="storage.html"><div class="k">01 · ready</div><h3>Storage: read and write paths</h3><p>From <code>eth_getBalance</code> down to disk, and from block execution to a flushed write, in all five clients.</p></a>
-    <div class="card soon"><div class="k">02 · next</div><h3>State root computation</h3><p>Trie hashing, prefetching, sparse tries and HexPatriciaHashed.</p></div>
-    <div class="card soon"><div class="k">03 · planned</div><h3>Block import pipeline</h3><p>newPayload to canonical head, and staged sync.</p></div>
+    <a class="card" href="state-root.html"><div class="k">02 · ready</div><h3>State root computation</h3><p>When hashing runs, how the trie is split across cores, and how the trie relates to flat state.</p></a>
+    <div class="card soon"><div class="k">03 · next</div><h3>Block import pipeline</h3><p>newPayload to canonical head, and staged sync.</p></div>
     <div class="card soon"><div class="k">04 · planned</div><h3>Sync</h3><p>Snap sync, healing, torrent snapshots and snap/2.</p></div>
     <div class="card soon"><div class="k">05 · planned</div><h3>Transaction pool</h3><p>Legacy, blob and layered pools.</p></div>
     <div class="card soon"><div class="k">06 · planned</div><h3>Networking</h3><p>devp2p, discovery and the eth and snap protocols.</p></div>

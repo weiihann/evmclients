@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>State root: how five Ethereum execution clients compute the state root</title>
+<meta name="description" content="How Geth, Nethermind, Besu, Erigon and Reth turn a block's state changes into the state root: trie shape, where trie nodes come from, hashing, parallelism, incremental vs full rebuilds, and how the trie relates to flat state. Pinned source links.">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0b0f" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="./">evm<span>clients</span></a>
+    <nav class="nav"><a href="./" data-page="index.html">Overview</a><a href="storage.html" data-page="storage.html">Storage</a><a href="state-root.html" data-page="state-root.html" aria-current="page">State root</a></nav>
+  </div>
+</header>
+<main class="wrap">
+
+<div class="hero">
+  <div class="kicker">Deep dive 02 · State root</div>
+  <h1>One 32-byte hash per block, five ways to compute it</h1>
+  <p class="lede">After every block, a client has to prove it reached the same state as everyone else by computing the state root. This page follows that step in each client: which trie structure it updates, where it loads trie nodes from, when hashing starts relative to execution, how the work is split across cores, and how the trie relates to the flat state from <a href="storage.html">the storage page</a>.</p>
+  <ul class="toc">
+    <li><a href="#job">01 · The job</a></li>
+    <li><a href="#glance">02 · At a glance</a></li>
+    <li><a href="#when">03 · When hashing happens</a></li>
+    <li><a href="#pipeline">04 · Step by step</a></li>
+    <li><a href="#parallel">05 · Splitting the work</a></li>
+    <li><a href="#flat">06 · Trie and flat state</a></li>
+    <li><a href="#full">07 · Incremental vs full</a></li>
+    <li><a href="#differ">08 · What actually differs</a></li>
+  </ul>
+</div>
+
+<section id="job">
+  <div class="eyebrow">01 · The job</div>
+  <h2>Only the paths a block touched need new hashes</h2>
+  <div class="prose">
+    <p>Ethereum state is a two-level Merkle Patricia Trie. The account trie maps <code>keccak(address)</code> to an account, and each account holds the root of its own storage trie, which maps <code>keccak(slot)</code> to a value. Every node's hash covers its children, so changing one slot changes every hash on the path from that slot up to the state root.</p>
+    <p>A block touches a tiny fraction of all keys, so no client rebuilds the trie from scratch at the chain head. Each one loads the touched paths, applies the changes, re-hashes only the dirty nodes, and keeps the hashes of everything else. Storage roots have to be finished before the account trie, because each account leaf contains its storage root.</p>
+  </div>
+  <figure><div class="fig">
+    <svg class="arch" viewBox="0 0 960 330" role="img" aria-label="Dirty paths in the account and storage tries">
+      <defs><marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
+      <text x="20" y="22" font-weight="600">Account trie</text>
+      <rect class="bx mem" x="250" y="34" width="150" height="40" rx="9"/><text x="325" y="52" text-anchor="middle">state root</text><text class="s" x="325" y="67" text-anchor="middle">re-hashed</text>
+      <rect class="bx" x="40" y="110" width="120" height="36" rx="8"/><text x="100" y="133" text-anchor="middle">branch 0…</text>
+      <rect class="bx mem" x="200" y="110" width="120" height="36" rx="8"/><text x="260" y="133" text-anchor="middle">branch 7</text>
+      <rect class="bx" x="360" y="110" width="120" height="36" rx="8"/><text x="420" y="133" text-anchor="middle">branch c</text>
+      <rect class="bx mem" x="520" y="110" width="120" height="36" rx="8"/><text x="580" y="133" text-anchor="middle">branch f</text>
+      <path class="ar" style="marker-end:url(#ah3)" d="M300 74L110 108"/><path class="ar" style="marker-end:url(#ah3)" d="M315 74L265 108"/><path class="ar" style="marker-end:url(#ah3)" d="M335 74L415 108"/><path class="ar" style="marker-end:url(#ah3)" d="M360 74L570 108"/>
+      <rect class="bx" x="40" y="190" width="120" height="40" rx="8"/><text x="100" y="208" text-anchor="middle">account A</text><text class="s" x="100" y="223" text-anchor="middle">hash kept</text>
+      <rect class="bx mem" x="200" y="190" width="120" height="40" rx="8"/><text x="260" y="208" text-anchor="middle">account B</text><text class="s" x="260" y="223" text-anchor="middle">balance changed</text>
+      <rect class="bx mem" x="520" y="190" width="120" height="40" rx="8"/><text x="580" y="208" text-anchor="middle">contract C</text><text class="s" x="580" y="223" text-anchor="middle">new storage root</text>
+      <path class="ar" style="marker-end:url(#ah3)" d="M100 146V188"/><path class="ar" style="marker-end:url(#ah3)" d="M260 146V188"/><path class="ar" style="marker-end:url(#ah3)" d="M580 146V188"/>
+      <text x="700" y="22" font-weight="600">Storage trie of C</text>
+      <rect class="bx mem" x="720" y="60" width="200" height="40" rx="9"/><text x="820" y="78" text-anchor="middle">storage root</text><text class="s" x="820" y="93" text-anchor="middle">must finish first</text>
+      <rect class="bx" x="700" y="150" width="100" height="36" rx="8"/><text x="750" y="173" text-anchor="middle">slot x</text>
+      <rect class="bx mem" x="840" y="150" width="100" height="36" rx="8"/><text x="890" y="173" text-anchor="middle">slot y</text>
+      <path class="ar" style="marker-end:url(#ah3)" d="M800 100L760 148"/><path class="ar" style="marker-end:url(#ah3)" d="M840 100L885 148"/>
+      <path class="ar d" style="marker-end:url(#ah3)" d="M720 80H660V210H642"/>
+      <text class="s" x="664" y="250">storage root goes into C's account leaf</text>
+      <text class="s" x="20" y="290">Green = nodes that must be re-hashed this block. Grey = untouched; their stored hashes are reused.</text>
+      <text class="s" x="20" y="310">A real mainnet path is about 7–9 levels deep; this sketch shows two.</text>
+    </svg>
+  </div><figcaption>Illustrative. The two-level trie and "storage root inside the account leaf" are protocol facts; depth is approximate.</figcaption></figure>
+</section>
+<section id="glance">
+  <div class="eyebrow">02 · At a glance</div>
+  <h2>Five answers to the same question</h2>
+  <div class="prose"><p>Defaults at the pinned releases, for a block validated at the chain head. Blocks carrying a block access list (EIP-7928, Glamsterdam) take different paths in some clients; those are covered at the end of section 04.</p></div>
+  <div class="chips">
+    <button class="chip" data-focus-client="all" aria-pressed="true">all</button>
+    <button class="chip c-geth" data-focus-client="geth">geth</button>
+    <button class="chip c-nethermind" data-focus-client="nethermind">nethermind</button>
+    <button class="chip c-besu" data-focus-client="besu">besu</button>
+    <button class="chip c-erigon" data-focus-client="erigon">erigon</button>
+    <button class="chip c-reth" data-focus-client="reth">reth</button>
+  </div>
+  <figure><div class="fig">
+  <table class="tbl">
+    <thead><tr><th></th>
+      <th class="c-geth" data-client="geth"><span class="dot"></span>Geth</th>
+      <th class="c-nethermind" data-client="nethermind"><span class="dot"></span>Nethermind</th>
+      <th class="c-besu" data-client="besu"><span class="dot"></span>Besu</th>
+      <th class="c-erigon" data-client="erigon"><span class="dot"></span>Erigon</th>
+      <th class="c-reth" data-client="reth"><span class="dot"></span>Reth</th></tr></thead>
+    <tbody>
+    <tr><th>Trie code</th>
+      <td data-client="geth">hex MPT in <code>trie/</code>, nodes from <code>triedb/pathdb</code> <a class="src src-geth" href="https://github.com/ethereum/go-ethereum/blob/1df30b18d9ed35ee9d28ffd4648442c2204554ad/trie/trie.go#L863" title="Geth v1.17.10 · trie/trie.go line 863">trie.go</a></td>
+      <td data-client="nethermind"><code>PatriciaTree</code>; nodes read through the flat snapshot bundle <a class="src src-nethermind" href="https://github.com/NethermindEth/nethermind/blob/be201120899ea9cdaab1444b89878c56d1a5a4ad/src/Nethermind/Nethermind.State.Flat/ScopeProvider/FlatWorldStateScope.cs#L210" title="Nethermind 2.2.2 · src/Nethermind/Nethermind.State.Flat/ScopeProvider/FlatWorldStateScope.cs line 210">FlatWorldStateScope.cs</a></td>
+      <td data-client="besu"><code>ParallelStoredMerklePatriciaTrie</code> over Bonsai storage <a class="src src-besu" href="https://github.com/hyperledger/besu/blob/88978bb4849f97fc0413636d243bbbe0b90c47f1/ethereum/core/src/main/java/org/hyperledger/besu/ethereum/trie/pathbased/bonsai/worldview/BonsaiWorldState.java#L305" title="Besu 26.11.3 · ethereum/core/src/main/java/org/hyperledger/besu/ethereum/trie/pathbased/bonsai/worldview/BonsaiWorldState.java line 305">BonsaiWorldState.java</a></td>
+      <td data-client="erigon"><code>HexPatriciaHashed</code>: a 128×16 grid walk, not a node tree <a class="src src-erigon" href="https://github.com/erigontech/erigon/blob/8a3f3b2c7a34429f101e9a9d05b861120c8e4d77/execution/commitment/hex_patricia_hashed.go#L129" title="Erigon v3.8.2 · execution/commitment/hex_patricia_hashed.go line 129">hex_patricia_hashed.go</a></td>
+      <td data-client="reth">in-memory sparse trie, revealed from proofs <a class="src src-reth" href="https://github.com/paradigmxyz/reth/blob/b9abbcc1b982755baa9021e6874e2e58936ca65f/crates/trie/sparse/src/arena/mod.rs#L609" title="Reth v2.11.0 · crates/trie/sparse/src/arena/mod.rs line 609">arena/mod.rs</a></td></tr>
+    <tr><th>When hashing runs</th>
+      <td data-client="geth">after execution; a prefetcher loads trie paths during it</td>
+      <td data-client="nethermind">after execution, at block end</td>
+      <td data-client="besu">at persist after execution; with a BAL, in the background during it</td>
+      <td data-client="erigon">after each block near the head; batched during catch-up</td>
+      <td data-client="reth"><b>during</b> execution, fed per transaction</td></tr>
+    <tr><th>Main parallelism</th>
+      <td data-client="geth">one goroutine per changed storage trie; root's 16 children when ≥100 nodes are dirty</td>
+      <td data-client="nethermind">storage trees in parallel, biggest first; account trie split at the root; level-batched Keccak</td>
+      <td data-client="besu">recursive fork/join at any branch with several busy children</td>
+      <td data-client="erigon">workers mounted on the root's 16 nibbles (default on)</td>
+      <td data-client="reth">up to 256 subtries below a 2-nibble upper trie</td></tr>
+    <tr><th>Trie nodes stored</th>
+      <td data-client="geth">all nodes, keyed by path</td>
+      <td data-client="nethermind">all nodes, keyed by path</td>
+      <td data-client="besu">all nodes, keyed by location</td>
+      <td data-client="erigon">branch data only, in the commitment domain</td>
+      <td data-client="reth">branch nodes only, in <code>AccountsTrie</code> / <code>StoragesTrie</code></td></tr>
+    <tr><th>Leaf values read from</th>
+      <td data-client="geth">trie leaf nodes</td>
+      <td data-client="nethermind">trie leaf nodes</td>
+      <td data-client="besu">trie leaf nodes</td>
+      <td data-client="erigon">accounts and storage domains, by plain key</td>
+      <td data-client="reth">hashed flat tables or proofs</td></tr>
+    </tbody>
+  </table>
+  </div><figcaption>Summary only. Every cell is sourced in the sections below.</figcaption></figure>
+</section>
+<section id="when">
+  <div class="eyebrow">03 · When hashing happens</div>
+  <h2>Hash after execution, or while it runs</h2>
+  <div class="prose"><p>The biggest design split is timing. Four clients compute the root after the block's transactions have run, and use the execution time to warm caches and load trie paths. Reth streams each transaction's state changes into a background trie task as execution goes, so much of the trie work is already done when the last transaction finishes. Besu does the same when a block carries an access list.</p></div>
+  <figure><div class="fig">
+    <div class="tl">
+      <div class="tlaxis"><span></span><span><span style="left:0">block arrives</span><span style="left:60%">execution ends</span><span style="left:86%">root ready (typical order)</span></span></div>
+      <div class="tlrow c-geth" data-client="geth"><span><span class="dot"></span>Geth</span><div class="tltrack"><b class="s-exec" style="left:0%;width:60%">execute</b><b class="s-warm lo" style="left:3%;width:57%">prefetch trie paths</b><b class="s-root" style="left:60%;width:32%">storage roots ∥ → account root</b></div></div>
+      <div class="tlrow c-nethermind" data-client="nethermind"><span><span class="dot"></span>Nethermind</span><div class="tltrack"><b class="s-exec" style="left:0%;width:60%">execute</b><b class="s-warm lo" style="left:3%;width:57%">pre-warmer</b><b class="s-root" style="left:60%;width:32%">storage trees ∥ → account root</b></div></div>
+      <div class="tlrow c-besu" data-client="besu"><span><span class="dot"></span>Besu</span><div class="tltrack"><b class="s-exec" style="left:0%;width:60%">execute</b><b class="s-warm lo" style="left:3%;width:57%">preload trie nodes</b><b class="s-root" style="left:60%;width:32%">persist: storage futures → account trie</b></div></div>
+      <div class="tlrow c-erigon" data-client="erigon"><span><span class="dot"></span>Erigon</span><div class="tltrack"><b class="s-exec" style="left:0%;width:60%">execute</b><b class="s-warm lo" style="left:3%;width:57%">trie warmup</b><b class="s-root" style="left:60%;width:32%">sorted walk, 16 mounts ∥</b></div></div>
+      <div class="tlrow c-reth" data-client="reth"><span><span class="dot"></span>Reth</span><div class="tltrack"><b class="s-exec" style="left:0%;width:60%">execute</b><b class="s-root lo" style="left:4%;width:56%">sparse trie task: reveal + update per tx</b><b class="s-root" style="left:61%;width:10%">finish</b></div></div>
+    </div>
+  </div><figcaption>Not to scale and not a speed comparison: this shows ordering and overlap only. Blue = warming caches or trie paths. Green = trie updates and hashing.</figcaption></figure>
+  <div class="callout"><b>Why it matters</b>Root computation sits on the critical path of <code>engine_newPayload</code>: the consensus client waits for it. Overlapping it with execution hides latency, but it needs spare cores and a way to recover if the background task fails. Reth requires at least 5 threads for its task and races a serial fallback after 1 second. <a class="src src-reth" href="https://github.com/paradigmxyz/reth/blob/b9abbcc1b982755baa9021e6874e2e58936ca65f/crates/engine/primitives/src/config.rs#L644" title="Reth v2.11.0 · crates/engine/primitives/src/config.rs line 644">config.rs</a> <a class="src src-reth" href="https://github.com/paradigmxyz/reth/blob/b9abbcc1b982755baa9021e6874e2e58936ca65f/crates/engine/primitives/src/config.rs#L56" title="Reth v2.11.0 · crates/engine/primitives/src/config.rs line 56">1 s timeout</a></div>
+</section>
+<section id="pipeline">
+  <div class="eyebrow">04 · Step by step</div>
+  <h2>From dirty state to a root hash</h2>
+  <div class="prose"><p>Each column follows one block at the chain head, from the end of execution, or its start for Reth, to a verified root and the trie writes that follow. Colours match the timeline: blue warms, green computes, amber hands nodes to the storage layer.</p></div>
+  <figure><div class="fig">
+  <div class="cols">
+    <div class="col c-geth" data-client="geth"><h4>Geth</h4><div class="sub">StateDB → trie → pathdb</div>
+      <ol class="steps">
+        <li class="t-cache"><span class="k">Prefetch.</span> While the block executes, a trie prefetcher loads the trie paths of touched accounts and slots in the background. <a class="src src-geth" href="https://github.com/ethereum/go-ethereum/blob/1df30b18d9ed35ee9d28ffd4648442c2204554ad/core/blockchain.go#L2363" title="Geth v1.17.10 · core/blockchain.go line 2363">blockchain.go</a> <a class="src src-geth" href="https://github.com/ethereum/go-ethereum/blob/1df30b18d9ed35ee9d28ffd4648442c2204554ad/core/state/trie_prefetcher.go#L67" title="Geth v1.17.10 · core/state/trie_prefetcher.go line 67">trie_prefetcher.go</a></li>
+        <li class="t-mem"><span class="k">Storage roots in parallel.</span> <code>IntermediateRoot</code> starts one goroutine per changed account to update its storage trie and compute its root. <a class="src src-geth" href="https://github.com/ethereum/go-ethereum/blob/1df30b18d9ed35ee9d28ffd4648442c2204554ad/core/state/statedb.go#L929" title="Geth v1.17.10 · core/state/statedb.go line 929">IntermediateRoot</a> <a class="src src-geth" href="https://github.com/ethereum/go-ethereum/blob/1df30b18d9ed35ee9d28ffd4648442c2204554ad/core/state/statedb.go#L1015" title="Geth v1.17.10 · core/state/statedb.go line 1015">updateRoot</a></li>
+        <li class="t-mem"><span class="k">Account trie.</span> Updates are applied before deletions, so a deletion does not collapse a branch that a creation would have kept. <a class="src src-geth" href="https://github.com/ethereum/go-ethereum/blob/1df30b18d9ed35ee9d28ffd4648442c2204554ad/core/state/statedb.go#L1077" title="Geth v1.17.10 · core/state/statedb.go line 1077">statedb.go</a></li>
+        <li class="t-mem"><span class="k">Hash.</span> <code>Trie.Hash</code> hashes the 16 children of a full node in parallel once at least 100 nodes are unhashed. <a class="src src-geth" href="https://github.com/ethereum/go-ethereum/blob/1df30b18d9ed35ee9d28ffd4648442c2204554ad/trie/trie.go#L863" title="Geth v1.17.10 · trie/trie.go line 863">trie.go</a> <a class="src src-geth" href="https://github.com/ethereum/go-ethereum/blob/1df30b18d9ed35ee9d28ffd4648442c2204554ad/trie/hasher.go#L141" title="Geth v1.17.10 · trie/hasher.go line 141">hasher.go</a></li>
+        <li class="t-mem"><span class="k">Check.</span> The block validator compares the result with the header. <a class="src src-geth" href="https://github.com/ethereum/go-ethereum/blob/1df30b18d9ed35ee9d28ffd4648442c2204554ad/core/block_validator.go#L200" title="Geth v1.17.10 · core/block_validator.go line 200">block_validator.go</a></li>
+        <li class="t-file"><span class="k">Commit nodes.</span> The account trie and each storage trie commit their dirty nodes concurrently into one node set. <a class="src src-geth" href="https://github.com/ethereum/go-ethereum/blob/1df30b18d9ed35ee9d28ffd4648442c2204554ad/core/state/statedb.go#L1353" title="Geth v1.17.10 · core/state/statedb.go line 1353">statedb.go</a></li>
+        <li class="t-file"><span class="k">Hand to pathdb.</span> Nodes and flat states go to <code>triedb.Update</code> together, becoming one diff layer. <a class="src src-geth" href="https://github.com/ethereum/go-ethereum/blob/1df30b18d9ed35ee9d28ffd4648442c2204554ad/core/state/database_mpt.go#L174" title="Geth v1.17.10 · core/state/database_mpt.go line 174">database_mpt.go</a></li>
+      </ol></div>
+
+    <div class="col c-nethermind" data-client="nethermind"><h4>Nethermind</h4><div class="sub">WorldState → write batch → snapshot</div>
+      <ol class="steps">
+        <li class="t-cache"><span class="k">Pre-warm.</span> A block cache pre-warmer runs ahead of the main execution to fill caches. <a class="src src-nethermind" href="https://github.com/NethermindEth/nethermind/blob/be201120899ea9cdaab1444b89878c56d1a5a4ad/src/Nethermind/Nethermind.Consensus/Processing/BlockCachePreWarmer.cs#L38" title="Nethermind 2.2.2 · src/Nethermind/Nethermind.Consensus/Processing/BlockCachePreWarmer.cs line 38">BlockCachePreWarmer.cs</a></li>
+        <li class="t-mem"><span class="k">Commit with roots.</span> At block end, state is committed with <code>commitRoots: true</code>, which opens a write batch. <a class="src src-nethermind" href="https://github.com/NethermindEth/nethermind/blob/be201120899ea9cdaab1444b89878c56d1a5a4ad/src/Nethermind/Nethermind.Consensus/Processing/BlockProcessor.cs#L332" title="Nethermind 2.2.2 · src/Nethermind/Nethermind.Consensus/Processing/BlockProcessor.cs line 332">BlockProcessor.cs</a> <a class="src src-nethermind" href="https://github.com/NethermindEth/nethermind/blob/be201120899ea9cdaab1444b89878c56d1a5a4ad/src/Nethermind/Nethermind.State/WorldState.cs#L448" title="Nethermind 2.2.2 · src/Nethermind/Nethermind.State/WorldState.cs line 448">WorldState.cs</a></li>
+        <li class="t-mem"><span class="k">Storage trees in parallel.</span> Changed storage trees are sorted biggest first and updated in parallel. <a class="src src-nethermind" href="https://github.com/NethermindEth/nethermind/blob/be201120899ea9cdaab1444b89878c56d1a5a4ad/src/Nethermind/Nethermind.State/PersistentStorageProvider.std.cs#L51" title="Nethermind 2.2.2 · src/Nethermind/Nethermind.State/PersistentStorageProvider.std.cs line 51">PersistentStorageProvider.std.cs</a></li>
+        <li class="t-mem"><span class="k">Account trie bulk set.</span> New storage roots go into the accounts, then all dirty accounts are bulk-set into the state tree. With 128 or more entries the bulk set splits at the root's children. <a class="src src-nethermind" href="https://github.com/NethermindEth/nethermind/blob/be201120899ea9cdaab1444b89878c56d1a5a4ad/src/Nethermind/Nethermind.State.Flat/ScopeProvider/FlatWorldStateScope.cs#L672" title="Nethermind 2.2.2 · src/Nethermind/Nethermind.State.Flat/ScopeProvider/FlatWorldStateScope.cs line 672">FlatWorldStateScope.cs</a> <a class="src src-nethermind" href="https://github.com/NethermindEth/nethermind/blob/be201120899ea9cdaab1444b89878c56d1a5a4ad/src/Nethermind/Nethermind.Trie/PatriciaTree.BulkSet.cs#L16" title="Nethermind 2.2.2 · src/Nethermind/Nethermind.Trie/PatriciaTree.BulkSet.cs line 16">BulkSet.cs</a></li>
+        <li class="t-mem"><span class="k">Hash.</span> <code>RecalculateStateRoot</code> hashes dirty nodes one depth level at a time, deepest first, so same-level nodes share a batched Keccak. The root's dirty subtrees run in parallel. <a class="src src-nethermind" href="https://github.com/NethermindEth/nethermind/blob/be201120899ea9cdaab1444b89878c56d1a5a4ad/src/Nethermind/Nethermind.Consensus/Processing/BlockProcessor.cs#L339" title="Nethermind 2.2.2 · src/Nethermind/Nethermind.Consensus/Processing/BlockProcessor.cs line 339">BlockProcessor.cs</a> <a class="src src-nethermind" href="https://github.com/NethermindEth/nethermind/blob/be201120899ea9cdaab1444b89878c56d1a5a4ad/src/Nethermind/Nethermind.Trie/DirtyNodeHasher.cs#L22" title="Nethermind 2.2.2 · src/Nethermind/Nethermind.Trie/DirtyNodeHasher.cs line 22">DirtyNodeHasher.cs</a></li>
+        <li class="t-file"><span class="k">Commit into the snapshot.</span> Storage trees commit in parallel, then the state tree. The new nodes join the block's snapshot. <a class="src src-nethermind" href="https://github.com/NethermindEth/nethermind/blob/be201120899ea9cdaab1444b89878c56d1a5a4ad/src/Nethermind/Nethermind.State.Flat/ScopeProvider/FlatWorldStateScope.cs#L605" title="Nethermind 2.2.2 · src/Nethermind/Nethermind.State.Flat/ScopeProvider/FlatWorldStateScope.cs line 605">FlatWorldStateScope.cs</a> <a class="src src-nethermind" href="https://github.com/NethermindEth/nethermind/blob/be201120899ea9cdaab1444b89878c56d1a5a4ad/src/Nethermind/Nethermind.State.Flat/ScopeProvider/FlatWorldStateScope.cs#L550" title="Nethermind 2.2.2 · src/Nethermind/Nethermind.State.Flat/ScopeProvider/FlatWorldStateScope.cs line 550">CollectAndApplySnapshot</a></li>
+      </ol></div>
+
+    <div class="col c-besu" data-client="besu"><h4>Besu</h4><div class="sub">accumulator → committer → Bonsai</div>
+      <ol class="steps">
+        <li class="t-cache"><span class="k">Preload trie nodes.</span> When execution touches an account or slot, Besu loads its trie path asynchronously into a cache. <a class="src src-besu" href="https://github.com/hyperledger/besu/blob/88978bb4849f97fc0413636d243bbbe0b90c47f1/ethereum/core/src/main/java/org/hyperledger/besu/ethereum/trie/pathbased/bonsai/worldview/accumulator/preload/BonsaiCachedMerkleTrieLoader.java#L73" title="Besu 26.11.3 · ethereum/core/src/main/java/org/hyperledger/besu/ethereum/trie/pathbased/bonsai/worldview/accumulator/preload/BonsaiCachedMerkleTrieLoader.java line 73">BonsaiCachedMerkleTrieLoader.java</a></li>
+        <li class="t-mem"><span class="k">Default committer.</span> Without a BAL, the root is computed from the block's accumulated updates when the world state is persisted. <a class="src src-besu" href="https://github.com/hyperledger/besu/blob/88978bb4849f97fc0413636d243bbbe0b90c47f1/ethereum/core/src/main/java/org/hyperledger/besu/ethereum/mainnet/staterootcommitter/DefaultStateRootCommitter.java#L54" title="Besu 26.11.3 · ethereum/core/src/main/java/org/hyperledger/besu/ethereum/mainnet/staterootcommitter/DefaultStateRootCommitter.java line 54">DefaultStateRootCommitter.java</a></li>
+        <li class="t-mem"><span class="k">Storage first, eagerly.</span> Storage-trie updates start as futures, so their I/O overlaps the account-trie loop. <a class="src src-besu" href="https://github.com/hyperledger/besu/blob/88978bb4849f97fc0413636d243bbbe0b90c47f1/ethereum/core/src/main/java/org/hyperledger/besu/ethereum/mainnet/staterootcommitter/DefaultStateRootCommitter.java#L97" title="Besu 26.11.3 · ethereum/core/src/main/java/org/hyperledger/besu/ethereum/mainnet/staterootcommitter/DefaultStateRootCommitter.java line 97">DefaultStateRootCommitter.java</a></li>
+        <li class="t-mem"><span class="k">Parallel trie.</span> Updates are batched, split by nibble at each branch, and processed on a fork/join pool. This is on by default. <a class="src src-besu" href="https://github.com/hyperledger/besu/blob/88978bb4849f97fc0413636d243bbbe0b90c47f1/docs/trie/parallel-merkle-trie.md#L9" title="Besu 26.11.3 · docs/trie/parallel-merkle-trie.md line 9">parallel-merkle-trie.md</a> <a class="src src-besu" href="https://github.com/hyperledger/besu/blob/88978bb4849f97fc0413636d243bbbe0b90c47f1/ethereum/core/src/main/java/org/hyperledger/besu/ethereum/worldstate/ExtraStorageConfiguration.java#L38" title="Besu 26.11.3 · ethereum/core/src/main/java/org/hyperledger/besu/ethereum/worldstate/ExtraStorageConfiguration.java line 38">default true</a></li>
+        <li class="t-file"><span class="k">Persist.</span> New nodes are collected in a commit cache and written in one flush, keyed by location, with the block's trie log. <a class="src src-besu" href="https://github.com/hyperledger/besu/blob/88978bb4849f97fc0413636d243bbbe0b90c47f1/docs/trie/parallel-merkle-trie.md#L157" title="Besu 26.11.3 · docs/trie/parallel-merkle-trie.md line 157">parallel-merkle-trie.md</a> <a class="src src-besu" href="https://github.com/hyperledger/besu/blob/88978bb4849f97fc0413636d243bbbe0b90c47f1/ethereum/core/src/main/java/org/hyperledger/besu/ethereum/mainnet/AbstractBlockProcessor.java#L505" title="Besu 26.11.3 · ethereum/core/src/main/java/org/hyperledger/besu/ethereum/mainnet/AbstractBlockProcessor.java line 505">persist</a></li>
+      </ol></div>
+
+    <div class="col c-erigon" data-client="erigon"><h4>Erigon</h4><div class="sub">updates → sorted walk → commitment domain</div>
+      <ol class="steps">
+        <li class="t-cache"><span class="k">Collect touched keys.</span> Executed writes are collected as commitment updates, with a trie warmup enabled at executor start. <a class="src src-erigon" href="https://github.com/erigontech/erigon/blob/8a3f3b2c7a34429f101e9a9d05b861120c8e4d77/execution/stagedsync/exec3_serial.go#L196" title="Erigon v3.8.2 · execution/stagedsync/exec3_serial.go line 196">exec3_serial.go</a></li>
+        <li class="t-mem"><span class="k">Sort by hashed key.</span> Updates are sorted by <code>keccak</code> key, so the walk visits the trie left to right exactly once. <a class="src src-erigon" href="https://github.com/erigontech/erigon/blob/8a3f3b2c7a34429f101e9a9d05b861120c8e4d77/execution/commitment/commitment.go#L1665" title="Erigon v3.8.2 · execution/commitment/commitment.go line 1665">commitment.go</a></li>
+        <li class="t-mem"><span class="k">Unfold, update, fold.</span> A grid of 128 rows × 16 cells holds the current path: 64 rows for the account trie and 64 for a storage trie. Rows unfold from stored branch data, take the update, and fold back into hashes. <a class="src src-erigon" href="https://github.com/erigontech/erigon/blob/8a3f3b2c7a34429f101e9a9d05b861120c8e4d77/execution/commitment/hex_patricia_hashed.go#L129" title="Erigon v3.8.2 · execution/commitment/hex_patricia_hashed.go line 129">grid</a> <a class="src src-erigon" href="https://github.com/erigontech/erigon/blob/8a3f3b2c7a34429f101e9a9d05b861120c8e4d77/execution/commitment/hex_patricia_hashed.go#L2090" title="Erigon v3.8.2 · execution/commitment/hex_patricia_hashed.go line 2090">fold</a></li>
+        <li class="t-mem"><span class="k">Parallel by default.</span> <code>ParallelPatriciaHashed</code> mounts workers on the root's 16 nibbles. <code>--experimental.parallel-commitment=false</code> selects the sequential trie. <a class="src src-erigon" href="https://github.com/erigontech/erigon/blob/8a3f3b2c7a34429f101e9a9d05b861120c8e4d77/db/state/statecfg/state_schema.go#L199" title="Erigon v3.8.2 · db/state/statecfg/state_schema.go line 199">state_schema.go</a> <a class="src src-erigon" href="https://github.com/erigontech/erigon/blob/8a3f3b2c7a34429f101e9a9d05b861120c8e4d77/execution/commitment/hex_patricia_hashed.go#L160" title="Erigon v3.8.2 · execution/commitment/hex_patricia_hashed.go line 160">mountedNib</a></li>
+        <li class="t-mem"><span class="k">Check per block.</span> Near the head the root is computed and compared after every block. <a class="src src-erigon" href="https://github.com/erigontech/erigon/blob/8a3f3b2c7a34429f101e9a9d05b861120c8e4d77/execution/stagedsync/exec3_serial.go#L211" title="Erigon v3.8.2 · execution/stagedsync/exec3_serial.go line 211">exec3_serial.go</a></li>
+        <li class="t-file"><span class="k">Write branches.</span> Changed branch records go into the commitment domain, keyed by nibble prefix. <a class="src src-erigon" href="https://github.com/erigontech/erigon/blob/8a3f3b2c7a34429f101e9a9d05b861120c8e4d77/execution/commitment/commitmentdb/commitment_context.go#L1130" title="Erigon v3.8.2 · execution/commitment/commitmentdb/commitment_context.go line 1130">commitment_context.go</a></li>
+      </ol></div>
+
+    <div class="col c-reth" data-client="reth"><h4>Reth</h4><div class="sub">state root task → sparse trie → trie tables</div>
+      <ol class="steps">
+        <li class="t-mem"><span class="k">Prepare before execution.</span> A state-root job is prepared before the block runs and receives per-transaction state updates through a hook. <a class="src src-reth" href="https://github.com/paradigmxyz/reth/blob/b9abbcc1b982755baa9021e6874e2e58936ca65f/crates/engine/tree/src/tree/state_root_strategy/mod.rs#L13" title="Reth v2.11.0 · crates/engine/tree/src/tree/state_root_strategy/mod.rs line 13">state_root_strategy</a> <a class="src src-reth" href="https://github.com/paradigmxyz/reth/blob/b9abbcc1b982755baa9021e6874e2e58936ca65f/crates/engine/tree/src/tree/state_root_strategy/mod.rs#L31" title="Reth v2.11.0 · crates/engine/tree/src/tree/state_root_strategy/mod.rs line 31">hook</a></li>
+        <li class="t-cache"><span class="k">Reveal with proofs.</span> Proof workers fetch multiproofs from the database for touched keys, and the sparse trie reveals only those nodes. Unrevealed children stay as hashes. <a class="src src-reth" href="https://github.com/paradigmxyz/reth/blob/b9abbcc1b982755baa9021e6874e2e58936ca65f/crates/engine/tree/src/tree/state_root_strategy/mod.rs#L76" title="Reth v2.11.0 · crates/engine/tree/src/tree/state_root_strategy/mod.rs line 76">proof_task</a> <a class="src src-reth" href="https://github.com/paradigmxyz/reth/blob/b9abbcc1b982755baa9021e6874e2e58936ca65f/crates/trie/sparse/src/arena/mod.rs#L573" title="Reth v2.11.0 · crates/trie/sparse/src/arena/mod.rs line 573">reveal_nodes</a></li>
+        <li class="t-mem"><span class="k">Update subtries in parallel.</span> Leaf updates are routed through a 2-nibble upper trie into subtries, which are updated and hashed in parallel. <a class="src src-reth" href="https://github.com/paradigmxyz/reth/blob/b9abbcc1b982755baa9021e6874e2e58936ca65f/crates/trie/sparse/src/arena/mod.rs#L31" title="Reth v2.11.0 · crates/trie/sparse/src/arena/mod.rs line 31">UPPER_TRIE_MAX_DEPTH</a> <a class="src src-reth" href="https://github.com/paradigmxyz/reth/blob/b9abbcc1b982755baa9021e6874e2e58936ca65f/crates/trie/sparse/src/arena/mod.rs#L592" title="Reth v2.11.0 · crates/trie/sparse/src/arena/mod.rs line 592">update_subtrie_hashes</a></li>
+        <li class="t-mem"><span class="k">Finish or fall back.</span> After execution the job returns the root. If it fails, is wrong, or takes over 1 s, a serial computation from the flat hashed state is raced against it. <a class="src src-reth" href="https://github.com/paradigmxyz/reth/blob/b9abbcc1b982755baa9021e6874e2e58936ca65f/crates/engine/tree/src/tree/state_root_strategy/mod.rs#L1203" title="Reth v2.11.0 · crates/engine/tree/src/tree/state_root_strategy/mod.rs line 1203">timeout</a> <a class="src src-reth" href="https://github.com/paradigmxyz/reth/blob/b9abbcc1b982755baa9021e6874e2e58936ca65f/crates/engine/tree/src/tree/state_root_strategy/mod.rs#L1106" title="Reth v2.11.0 · crates/engine/tree/src/tree/state_root_strategy/mod.rs line 1106">serial</a></li>
+        <li class="t-mem"><span class="k">Keep the trie.</span> The sparse trie is preserved for the next payload, and old nodes are pruned by epoch. <a class="src src-reth" href="https://github.com/paradigmxyz/reth/blob/b9abbcc1b982755baa9021e6874e2e58936ca65f/crates/chain-state/src/preserved_sparse_trie.rs#L8" title="Reth v2.11.0 · crates/chain-state/src/preserved_sparse_trie.rs line 8">preserved_sparse_trie.rs</a> <a class="src src-reth" href="https://github.com/paradigmxyz/reth/blob/b9abbcc1b982755baa9021e6874e2e58936ca65f/crates/engine/tree/src/tree/state_root_strategy/mod.rs#L54" title="Reth v2.11.0 · crates/engine/tree/src/tree/state_root_strategy/mod.rs line 54">epochs</a></li>
+        <li class="t-file"><span class="k">Trie updates later.</span> The branch-node updates travel with the block in memory as deferred trie data, and are written by the persistence thread with the hashed state. <a class="src src-reth" href="https://github.com/paradigmxyz/reth/blob/b9abbcc1b982755baa9021e6874e2e58936ca65f/crates/chain-state/src/in_memory.rs#L747" title="Reth v2.11.0 · crates/chain-state/src/in_memory.rs line 747">in_memory.rs</a> <a class="src src-reth" href="https://github.com/paradigmxyz/reth/blob/b9abbcc1b982755baa9021e6874e2e58936ca65f/crates/storage/provider/src/providers/database/provider.rs#L732" title="Reth v2.11.0 · crates/storage/provider/src/providers/database/provider.rs line 732">provider.rs</a></li>
+      </ol></div>
+  </div>
+  </div></figure>
+  <div class="callout"><b>Block access lists change the picture</b>With EIP-7928, a block lists every account and slot it touches. Besu then starts the root computation in the background before execution finishes; this is on by default when a BAL is present. <a class="src src-besu" href="https://github.com/hyperledger/besu/blob/88978bb4849f97fc0413636d243bbbe0b90c47f1/ethereum/core/src/main/java/org/hyperledger/besu/ethereum/mainnet/staterootcommitter/StateRootCommitterFactory.java#L33" title="Besu 26.11.3 · ethereum/core/src/main/java/org/hyperledger/besu/ethereum/mainnet/staterootcommitter/StateRootCommitterFactory.java line 33">StateRootCommitterFactory.java</a> <a class="src src-besu" href="https://github.com/hyperledger/besu/blob/88978bb4849f97fc0413636d243bbbe0b90c47f1/ethereum/core/src/main/java/org/hyperledger/besu/ethereum/mainnet/BalConfiguration.java#L34" title="Besu 26.11.3 · ethereum/core/src/main/java/org/hyperledger/besu/ethereum/mainnet/BalConfiguration.java line 34">BalConfiguration.java</a> Reth feeds pre-hashed updates from the BAL into the same task. <a class="src src-reth" href="https://github.com/paradigmxyz/reth/blob/b9abbcc1b982755baa9021e6874e2e58936ca65f/crates/engine/tree/src/tree/state_root_strategy/mod.rs#L28" title="Reth v2.11.0 · crates/engine/tree/src/tree/state_root_strategy/mod.rs line 28">state_root_strategy</a> Geth feeds its trie prefetcher from the BAL. <a class="src src-geth" href="https://github.com/ethereum/go-ethereum/blob/1df30b18d9ed35ee9d28ffd4648442c2204554ad/core/blockchain.go#L2365" title="Geth v1.17.10 · core/blockchain.go line 2365">blockchain.go</a> Nethermind warms trie paths from it. <a class="src src-nethermind" href="https://github.com/NethermindEth/nethermind/blob/be201120899ea9cdaab1444b89878c56d1a5a4ad/src/Nethermind/Nethermind.State.Flat/ScopeProvider/FlatWorldStateScope.cs#L250" title="Nethermind 2.2.2 · src/Nethermind/Nethermind.State.Flat/ScopeProvider/FlatWorldStateScope.cs line 250">HintBal</a> Erigon has a BAL commitment warmup. <a class="src src-erigon" href="https://github.com/erigontech/erigon/blob/8a3f3b2c7a34429f101e9a9d05b861120c8e4d77/execution/exec/bal_commitment_warmup.go#L33" title="Erigon v3.8.2 · execution/exec/bal_commitment_warmup.go line 33">bal_commitment_warmup.go</a> BALs only reach mainnet with Glamsterdam.</div>
+</section>
+<section id="parallel">
+  <div class="eyebrow">05 · Splitting the work</div>
+  <h2>Everyone splits at the root's 16 children, then differs below</h2>
+  <div class="prose"><p>A branch node has 16 children with disjoint key ranges, so updates under different children never touch the same nodes. Every client exploits this, but at different depths and with different units of work. Storage tries are a second, natural unit: each account's storage trie is independent.</p></div>
+  <figure><div class="fig">
+  <div class="cols">
+    <div class="col c-geth" data-client="geth"><h4>Geth</h4><div class="sub">two levels of goroutines</div>
+      <div class="fanlbl">storage tries: one goroutine each</div><div class="nibs"><i class="on"></i><i></i><i></i><i class="on"></i><i></i><i class="on"></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i></div>
+      <div class="fanlbl">account trie hash: root's 16 children</div><div class="nibs"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
+      <p class="note">Hashing goes parallel only above 100 unhashed nodes; otherwise one goroutine does it. <a class="src src-geth" href="https://github.com/ethereum/go-ethereum/blob/1df30b18d9ed35ee9d28ffd4648442c2204554ad/trie/trie.go#L863" title="Geth v1.17.10 · trie/trie.go line 863">trie.go</a> The commit phase also runs the account trie and storage tries concurrently. <a class="src src-geth" href="https://github.com/ethereum/go-ethereum/blob/1df30b18d9ed35ee9d28ffd4648442c2204554ad/core/state/statedb.go#L1342" title="Geth v1.17.10 · core/state/statedb.go line 1342">statedb.go</a></p></div>
+    <div class="col c-nethermind" data-client="nethermind"><h4>Nethermind</h4><div class="sub">storage trees, then levels</div>
+      <div class="fanlbl">storage trees: biggest first</div><div class="nibs"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="fanlbl">account bulk set: root's 16 children</div><div class="nibs"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
+      <p class="note">Bulk set splits at the top level once 128 entries are pending. <a class="src src-nethermind" href="https://github.com/NethermindEth/nethermind/blob/be201120899ea9cdaab1444b89878c56d1a5a4ad/src/Nethermind/Nethermind.Trie/PatriciaTree.BulkSet.cs#L16" title="Nethermind 2.2.2 · src/Nethermind/Nethermind.Trie/PatriciaTree.BulkSet.cs line 16">BulkSet.cs</a> The hasher then batches Keccak across nodes of the same depth, 4 or 8 at a time. <a class="src src-nethermind" href="https://github.com/NethermindEth/nethermind/blob/be201120899ea9cdaab1444b89878c56d1a5a4ad/src/Nethermind/Nethermind.Trie/DirtyNodeHasher.cs#L39" title="Nethermind 2.2.2 · src/Nethermind/Nethermind.Trie/DirtyNodeHasher.cs line 39">DirtyNodeHasher.cs</a></p></div>
+    <div class="col c-besu" data-client="besu"><h4>Besu</h4><div class="sub">recursive fork/join</div>
+      <div class="fanlbl">root: children with ≥2 updates fork</div><div class="nibs"><i></i><i class="on"></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="fanlbl">…and again one level down</div><div class="nibs"><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <p class="note">A group forks only if it has more than one update and the branch has more than one active group. Extensions and leaves are expanded into branches when several updates land under them. <a class="src src-besu" href="https://github.com/hyperledger/besu/blob/88978bb4849f97fc0413636d243bbbe0b90c47f1/docs/trie/parallel-merkle-trie.md#L175" title="Besu 26.11.3 · docs/trie/parallel-merkle-trie.md line 175">parallel-merkle-trie.md</a> Account and storage tries use separate fork/join pools. <a class="src src-besu" href="https://github.com/hyperledger/besu/blob/88978bb4849f97fc0413636d243bbbe0b90c47f1/ethereum/core/src/main/java/org/hyperledger/besu/ethereum/trie/pathbased/bonsai/worldview/BonsaiWorldState.java#L286" title="Besu 26.11.3 · ethereum/core/src/main/java/org/hyperledger/besu/ethereum/trie/pathbased/bonsai/worldview/BonsaiWorldState.java line 286">BonsaiWorldState.java</a></p></div>
+    <div class="col c-erigon" data-client="erigon"><h4>Erigon</h4><div class="sub">16 mounted sub-walks</div>
+      <div class="fanlbl">one mount per root nibble</div><div class="nibs"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
+      <div class="fanlbl">a storage subtrie can get its own mount</div><div class="nibs"><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <p class="note">Each mount walks its own slice of the key space. A mount on a storage subtrie (nib −1) never folds above depth 63, the top of storage. <a class="src src-erigon" href="https://github.com/erigontech/erigon/blob/8a3f3b2c7a34429f101e9a9d05b861120c8e4d77/execution/commitment/hex_patricia_hashed.go#L160" title="Erigon v3.8.2 · execution/commitment/hex_patricia_hashed.go line 160">hex_patricia_hashed.go</a> Worker count defaults to GOMAXPROCS. <a class="src src-erigon" href="https://github.com/erigontech/erigon/blob/8a3f3b2c7a34429f101e9a9d05b861120c8e4d77/execution/commitment/parallel_patricia_hashed.go#L34" title="Erigon v3.8.2 · execution/commitment/parallel_patricia_hashed.go line 34">parallel_patricia_hashed.go</a></p></div>
+    <div class="col c-reth" data-client="reth"><h4>Reth</h4><div class="sub">upper trie + 256 subtries</div>
+      <div class="fanlbl">upper trie: depth 0–1</div><div class="nibs"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
+      <div class="fanlbl">subtries at depth 2: up to 16 × 16</div><div class="nibs fine"><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <p class="note">Each subtrie has its own arena, so they update and hash without locks; the upper trie is hashed last. <a class="src src-reth" href="https://github.com/paradigmxyz/reth/blob/b9abbcc1b982755baa9021e6874e2e58936ca65f/crates/trie/sparse/src/arena/mod.rs#L564" title="Reth v2.11.0 · crates/trie/sparse/src/arena/mod.rs line 564">arena/mod.rs</a></p></div>
+  </div>
+  </div><figcaption>Dark cells are units of work that can run at the same time. Which cells are dark is illustrative; the split points and thresholds are sourced.</figcaption></figure>
+</section>
+<section id="flat">
+  <div class="eyebrow">06 · Trie and flat state</div>
+  <h2>Where the hasher gets its inputs</h2>
+  <div class="prose"><p>The storage page showed that every client keeps a flat copy of state for reads. The root computation needs two things: the new leaf values and the hashes of untouched siblings. Three clients get both from a full trie stored next to the flat state. Erigon and Reth store only branch data, and read leaf values from flat state.</p></div>
+  <figure><div class="fig">
+    <svg class="arch" viewBox="0 0 960 300" role="img" aria-label="Full trie next to flat state versus branch-only trie over flat state">
+      <defs><marker id="ah4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
+      <text x="20" y="24" font-weight="600">Geth · Nethermind · Besu: two full copies</text>
+      <rect class="bx mem" x="20" y="44" width="180" height="40" rx="9"/><text x="110" y="69" text-anchor="middle">hasher</text>
+      <rect class="bx" x="20" y="130" width="200" height="54" rx="9"/><text x="120" y="152" text-anchor="middle">trie nodes</text><text class="s" x="120" y="171" text-anchor="middle">branches + extensions + leaves</text>
+      <rect class="bx disk" x="250" y="130" width="190" height="54" rx="9"/><text x="345" y="152" text-anchor="middle">flat state</text><text class="s" x="345" y="171" text-anchor="middle">reads only</text>
+      <path class="ar" style="marker-end:url(#ah4)" d="M110 128V86"/>
+      <text class="s" x="20" y="220">Both are written for every block. The hasher</text>
+      <text class="s" x="20" y="236">never reads the flat copy.</text>
+      <line x1="480" y1="20" x2="480" y2="280" stroke="var(--line)"/>
+      <text x="510" y="24" font-weight="600">Erigon · Reth: branches over flat state</text>
+      <rect class="bx mem" x="510" y="44" width="180" height="40" rx="9"/><text x="600" y="69" text-anchor="middle">hasher</text>
+      <rect class="bx" x="510" y="130" width="200" height="54" rx="9"/><text x="610" y="152" text-anchor="middle">branch data</text><text class="s" x="610" y="171" text-anchor="middle">child hashes, no leaves</text>
+      <rect class="bx disk" x="740" y="130" width="200" height="54" rx="9"/><text x="840" y="152" text-anchor="middle">flat state</text><text class="s" x="840" y="171" text-anchor="middle">is the leaf layer</text>
+      <path class="ar" style="marker-end:url(#ah4)" d="M600 128V86"/><path class="ar" style="marker-end:url(#ah4)" d="M840 128V100H692"/>
+      <text class="s" x="510" y="220">Leaf values come from flat state: plain-keyed domains</text>
+      <text class="s" x="510" y="236">in Erigon, hashed tables in Reth. Fewer bytes stored,</text>
+      <text class="s" x="510" y="252">but flat state must be exact for the root to be right.</text>
+    </svg>
+  </div></figure>
+  <figure><div class="fig">
+  <table class="tbl">
+    <thead><tr><th></th>
+      <th class="c-geth" data-client="geth"><span class="dot"></span>Geth</th>
+      <th class="c-nethermind" data-client="nethermind"><span class="dot"></span>Nethermind</th>
+      <th class="c-besu" data-client="besu"><span class="dot"></span>Besu</th>
+      <th class="c-erigon" data-client="erigon"><span class="dot"></span>Erigon</th>
+      <th class="c-reth" data-client="reth"><span class="dot"></span>Reth</th></tr></thead>
+    <tbody>
+    <tr><th>Leaf values</th>
+      <td data-client="geth">stored trie leaves; the flat snapshot is not read during hashing <a class="src src-geth" href="https://github.com/ethereum/go-ethereum/blob/1df30b18d9ed35ee9d28ffd4648442c2204554ad/core/state/stateupdate.go#L104" title="Geth v1.17.10 · core/state/stateupdate.go line 104">stateupdate.go</a></td>
+      <td data-client="nethermind">stored trie leaves, in the same snapshot bundle as flat state; <code>VerifyWithTrie</code> can cross-check the two <a class="src src-nethermind" href="https://github.com/NethermindEth/nethermind/blob/be201120899ea9cdaab1444b89878c56d1a5a4ad/src/Nethermind/Nethermind.State.Flat/ScopeProvider/FlatWorldStateScope.cs#L233" title="Nethermind 2.2.2 · src/Nethermind/Nethermind.State.Flat/ScopeProvider/FlatWorldStateScope.cs line 233">VerifyWithTrie</a></td>
+      <td data-client="besu">stored trie leaves, loaded through the cached trie loader <a class="src src-besu" href="https://github.com/hyperledger/besu/blob/88978bb4849f97fc0413636d243bbbe0b90c47f1/ethereum/core/src/main/java/org/hyperledger/besu/ethereum/trie/pathbased/bonsai/worldview/BonsaiWorldState.java#L116" title="Besu 26.11.3 · ethereum/core/src/main/java/org/hyperledger/besu/ethereum/trie/pathbased/bonsai/worldview/BonsaiWorldState.java line 116">BonsaiWorldState.java</a></td>
+      <td data-client="erigon">cells carry the plain key; the value is read from the accounts or storage domain <a class="src src-erigon" href="https://github.com/erigontech/erigon/blob/8a3f3b2c7a34429f101e9a9d05b861120c8e4d77/execution/commitment/hex_patricia_hashed.go#L320" title="Erigon v3.8.2 · execution/commitment/hex_patricia_hashed.go line 320">cell</a> <a class="src src-erigon" href="https://github.com/erigontech/erigon/blob/8a3f3b2c7a34429f101e9a9d05b861120c8e4d77/execution/commitment/commitmentdb/commitment_context.go#L1142" title="Erigon v3.8.2 · execution/commitment/commitmentdb/commitment_context.go line 1142">readDomain</a></td>
+      <td data-client="reth">hashed cursors over <code>HashedAccounts</code> / <code>HashedStorages</code>, which exist for merklization <a class="src src-reth" href="https://github.com/paradigmxyz/reth/blob/b9abbcc1b982755baa9021e6874e2e58936ca65f/crates/trie/trie/src/trie.rs#L36" title="Reth v2.11.0 · crates/trie/trie/src/trie.rs line 36">trie.rs</a> <a class="src src-reth" href="https://github.com/paradigmxyz/reth/blob/b9abbcc1b982755baa9021e6874e2e58936ca65f/crates/storage/db-api/src/tables/mod.rs#L475" title="Reth v2.11.0 · crates/storage/db-api/src/tables/mod.rs line 475">tables</a></td></tr>
+    <tr><th>Untouched siblings</th>
+      <td data-client="geth">hash inside the parent node</td>
+      <td data-client="nethermind">hash inside the parent node</td>
+      <td data-client="besu">hash inside the parent node</td>
+      <td data-client="erigon">hashes inside branch records in the commitment domain</td>
+      <td data-client="reth">hashes inside <code>BranchNodeCompact</code> records <a class="src src-reth" href="https://github.com/paradigmxyz/reth/blob/b9abbcc1b982755baa9021e6874e2e58936ca65f/crates/storage/db-api/src/tables/mod.rs#L493" title="Reth v2.11.0 · crates/storage/db-api/src/tables/mod.rs line 493">AccountsTrie</a></td></tr>
+    <tr><th>Same write as flat state?</th>
+      <td data-client="geth">yes: nodes and flat states go to pathdb in one update</td>
+      <td data-client="nethermind">yes: same per-block snapshot</td>
+      <td data-client="besu">yes: same persist</td>
+      <td data-client="erigon">yes: same domains, same transaction</td>
+      <td data-client="reth">yes: trie updates and hashed state are written in one batch</td></tr>
+    </tbody>
+  </table>
+  </div></figure>
+</section>
+<section id="full">
+  <div class="eyebrow">07 · Incremental vs full</div>
+  <h2>At the head everything is incremental; catch-up is where they differ</h2>
+  <div class="prose"><p>Computing a root for every block is wasteful when a node is thousands of blocks behind, because most intermediate roots are thrown away. Two clients state this trade-off explicitly in code.</p></div>
+  <figure><div class="fig">
+    <div class="lag">
+      <div class="lagrow c-erigon" data-client="erigon"><span><span class="dot"></span>Erigon</span><div class="lagbar"><em>batched roots during catch-up</em><i style="width:22%"><em>per block in the reorg window</em></i></div></div>
+      <div class="lagrow c-reth" data-client="reth"><span><span class="dot"></span>Reth</span><div class="lagbar"><em>&gt;100k blocks: rebuild · else 7k-block increments</em><i style="width:22%"><em>engine tree: per block</em></i></div></div>
+    </div>
+  </div><figcaption>The right end is the chain head. Not to scale.</figcaption></figure>
+  <div class="prose">
+    <ul>
+      <li><b>Erigon.</b> Batch mode is the default: roots are computed only at batch boundaries during initial sync, and per block near the head, where each block needs its own changeset to support unwinds. <a class="src src-erigon" href="https://github.com/erigontech/erigon/blob/8a3f3b2c7a34429f101e9a9d05b861120c8e4d77/execution/stagedsync/committer.go#L64" title="Erigon v3.8.2 · execution/stagedsync/committer.go line 64">committer.go</a> <a class="src src-erigon" href="https://github.com/erigontech/erigon/blob/8a3f3b2c7a34429f101e9a9d05b861120c8e4d77/execution/stagedsync/committer.go#L68" title="Erigon v3.8.2 · execution/stagedsync/committer.go line 68">per-block</a></li>
+      <li><b>Reth.</b> The pipeline's Merkle stage rebuilds the tries from the hashed tables when more than 100,000 blocks are pending, and otherwise advances in increments of 7,000 blocks. <a class="src src-reth" href="https://github.com/paradigmxyz/reth/blob/b9abbcc1b982755baa9021e6874e2e58936ca65f/crates/stages/stages/src/stages/merkle.rs#L49" title="Reth v2.11.0 · crates/stages/stages/src/stages/merkle.rs line 49">rebuild</a> <a class="src src-reth" href="https://github.com/paradigmxyz/reth/blob/b9abbcc1b982755baa9021e6874e2e58936ca65f/crates/stages/stages/src/stages/merkle.rs#L55" title="Reth v2.11.0 · crates/stages/stages/src/stages/merkle.rs line 55">incremental</a> The incremental walk skips unchanged subtrees using prefix sets of changed keys. <a class="src src-reth" href="https://github.com/paradigmxyz/reth/blob/b9abbcc1b982755baa9021e6874e2e58936ca65f/crates/trie/trie/src/trie.rs#L37" title="Reth v2.11.0 · crates/trie/trie/src/trie.rs line 37">prefix sets</a></li>
+      <li><b>Geth, Nethermind, Besu.</b> In the import paths traced here, every block gets its own root check: Geth's block validator, Nethermind's block processor, and Besu's per-block persist. <a class="src src-geth" href="https://github.com/ethereum/go-ethereum/blob/1df30b18d9ed35ee9d28ffd4648442c2204554ad/core/block_validator.go#L200" title="Geth v1.17.10 · core/block_validator.go line 200">block_validator.go</a> <a class="src src-nethermind" href="https://github.com/NethermindEth/nethermind/blob/be201120899ea9cdaab1444b89878c56d1a5a4ad/src/Nethermind/Nethermind.Consensus/Processing/BlockProcessor.cs#L339" title="Nethermind 2.2.2 · src/Nethermind/Nethermind.Consensus/Processing/BlockProcessor.cs line 339">BlockProcessor.cs</a> <a class="src src-besu" href="https://github.com/hyperledger/besu/blob/88978bb4849f97fc0413636d243bbbe0b90c47f1/ethereum/core/src/main/java/org/hyperledger/besu/ethereum/mainnet/AbstractBlockProcessor.java#L505" title="Besu 26.11.3 · ethereum/core/src/main/java/org/hyperledger/besu/ethereum/mainnet/AbstractBlockProcessor.java line 505">AbstractBlockProcessor.java</a> Bulk trie construction during snap sync belongs to the sync deep dive.</li>
+    </ul>
+  </div>
+</section>
+<section id="differ">
+  <div class="eyebrow">08 · What actually differs</div>
+  <h2>Five bets, summarized</h2>
+  <div class="prose">
+    <ol>
+      <li><b>Timing.</b> Reth overlaps hashing with execution by default. Besu does so only for blocks with a BAL. Geth, Nethermind and Erigon hash after execution and use the execution window to warm caches and trie paths.</li>
+      <li><b>Trie representation.</b> Geth, Nethermind and Besu walk node objects. Erigon walks a fixed 128×16 grid over sorted keys. Reth keeps a sparse trie in memory across blocks and reveals nodes from proofs.</li>
+      <li><b>Unit of parallel work.</b> Storage tries (Geth, Nethermind, Besu), root nibbles (all five), recursive branches (Besu), or 256 depth-2 subtries (Reth).</li>
+      <li><b>Hashing itself.</b> Nethermind is the only one that batches Keccak across nodes of the same depth.</li>
+      <li><b>What is stored.</b> Full tries next to flat state (Geth, Nethermind, Besu), or branch data only, with flat state as the leaf layer (Erigon, Reth).</li>
+    </ol>
+    <h3>Not traced in this run</h3>
+    <ul>
+      <li>Measured timings. This page shows ordering, not milliseconds.</li>
+      <li>Geth's experimental unified binary trie mode, which replaces per-account storage tries with one trie. <a class="src src-geth" href="https://github.com/ethereum/go-ethereum/blob/1df30b18d9ed35ee9d28ffd4648442c2204554ad/core/state/statedb.go#L964" title="Geth v1.17.10 · core/state/statedb.go line 964">statedb.go</a></li>
+      <li>How each client builds or heals the trie during snap sync.</li>
+      <li>Erigon's parallel block executor; this page follows its serial path.</li>
+    </ul>
+  </div>
+</section>
+
+</main>
+<footer class="wrap foot">
+  <p>Every claim links to source at a pinned release: <a href="https://github.com/ethereum/go-ethereum/tree/1df30b18d9ed35ee9d28ffd4648442c2204554ad">Geth v1.17.10</a> · <a href="https://github.com/NethermindEth/nethermind/tree/be201120899ea9cdaab1444b89878c56d1a5a4ad">Nethermind 2.2.2</a> · <a href="https://github.com/hyperledger/besu/tree/88978bb4849f97fc0413636d243bbbe0b90c47f1">Besu 26.11.3</a> · <a href="https://github.com/erigontech/erigon/tree/8a3f3b2c7a34429f101e9a9d05b861120c8e4d77">Erigon v3.8.2</a> · <a href="https://github.com/paradigmxyz/reth/tree/b9abbcc1b982755baa9021e6874e2e58936ca65f">Reth v2.11.0</a>.</p>
+  <p>Something wrong or out of date? <a href="https://github.com/weiihann/evmclients/issues">Open an issue</a>.</p>
+</footer>
+<script src="assets/site.js" defer></script>
+</body>
+</html>

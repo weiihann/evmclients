@@ -170,3 +170,25 @@ svg.arch marker path { fill: var(--muted); }
   .keyrow { grid-template-columns: 1fr; }
   .hero { padding-top: 2.5rem; }
 }
+
+/* timeline: when the root is computed relative to execution */
+.tl { display: grid; gap: .6rem; min-width: 44rem; }
+.tlrow { display: grid; grid-template-columns: 7rem 1fr; gap: .75rem; align-items: center; font-size: .8rem; }
+.tltrack { position: relative; height: 2.9rem; border-radius: 6px; background: var(--bg); border: 1px dashed var(--line); }
+.tltrack > b { position: absolute; top: .25rem; height: 1.15rem; border-radius: 5px; border: 1px solid; font: 500 .64rem/1.05rem var(--mono); padding: 0 .35rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tltrack > b.lo { top: auto; bottom: .25rem; }
+.s-exec { background: var(--disk); border-color: var(--disk-b) !important; }
+.s-warm { background: var(--cache); border-color: var(--cache-b) !important; }
+.s-root { background: var(--mem); border-color: var(--mem-b) !important; }
+.s-write { background: var(--file); border-color: var(--file-b) !important; }
+.tlaxis { display: grid; grid-template-columns: 7rem 1fr; gap: .75rem; font: .66rem var(--mono); color: var(--muted); }
+.tlaxis > span:last-child { position: relative; height: 1rem; }
+.tlaxis > span:last-child > span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.tlaxis > span:last-child > span:first-child { transform: none; }
+/* nibble fan: how the 16 children of the root are split across workers */
+.nibs { display: grid; grid-template-columns: repeat(16, 1fr); gap: 2px; margin: .4rem 0; }
+.nibs > i { aspect-ratio: 1; border-radius: 2px; background: color-mix(in srgb, var(--c) 18%, var(--bg)); border: 1px solid color-mix(in srgb, var(--c) 45%, var(--bg)); }
+.nibs > i.on { background: color-mix(in srgb, var(--c) 70%, var(--bg)); }
+.nibs.fine { gap: 1px; }
+.nibs.fine > i { border-width: 0; }
+.fanlbl { font: .66rem var(--mono); color: var(--muted); }
