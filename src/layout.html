@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0b0f" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="./">evm<span>clients</span></a>
+    <nav class="nav">{{nav}}</nav>
+  </div>
+</header>
+<main class="wrap">
+{{body}}
+</main>
+<footer class="wrap foot">
+  <p>Every claim links to source at a pinned release: {{pins}}.</p>
+  <p>Something wrong or out of date? <a href="https://github.com/weiihann/evmclients/issues">Open an issue</a>.</p>
+</footer>
+<script src="assets/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,324 @@
+<!-- {"title":"Storage: read and write paths in five Ethereum execution clients","description":"How Geth, Nethermind, Besu, Erigon and Reth read state from RPC down to disk, and write it from block execution to a flush, with diagrams and pinned source links.","nav":"Storage","order":2} -->
+<div class="hero">
+  <div class="kicker">Deep dive 01 · Storage</div>
+  <h1>How a balance gets from disk to your wallet, five ways</h1>
+  <p class="lede">This page follows one account read, <code>eth_getBalance</code>, from the RPC handler down to the bytes on disk in each client. Then it follows a block's state changes the other way, from execution to a durable write. The two paths show where each client keeps recent state, how it lays out keys, and how far its disk lags the chain head.</p>
+  <ul class="toc">
+    <li><a href="#shapes">01 · Two shapes of state</a></li>
+    <li><a href="#glance">02 · At a glance</a></li>
+    <li><a href="#read">03 · The read path</a></li>
+    <li><a href="#write">04 · The write path</a></li>
+    <li><a href="#lag">05 · Memory before disk</a></li>
+    <li><a href="#keys">06 · Keys on disk</a></li>
+    <li><a href="#history">07 · Old state</a></li>
+    <li><a href="#differ">08 · What actually differs</a></li>
+  </ul>
+</div>
+
+<section id="shapes">
+  <div class="eyebrow">01 · The problem</div>
+  <h2>State has to be stored twice: as a trie and as a lookup table</h2>
+  <div class="prose">
+    <p>Ethereum commits to state with a Merkle Patricia Trie. Every block header carries the trie's root hash, so a client must be able to recompute that root after every block. Walking the trie is a poor way to read state: one account lookup visits about seven to nine nodes on mainnet, and each node can be a separate disk read.</p>
+    <p>All five clients solve this the same way in principle. They keep a <b>flat</b> copy of state, one key per account or storage slot, for reads. They also keep enough <b>trie</b> data to recompute the root. The differences are in which copy is authoritative, how keys are built, and how much lives in memory before it reaches disk.</p>
+  </div>
+  <figure><div class="fig">
+    <svg class="arch" viewBox="0 0 900 260" role="img" aria-label="The same account stored as trie nodes and as a flat key">
+      <defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
+      <text x="20" y="22" font-weight="600">Trie: walk from the root, one node per nibble group</text>
+      <rect class="bx" x="20" y="40" width="90" height="36" rx="8"/><text x="65" y="63" text-anchor="middle">root</text>
+      <rect class="bx" x="140" y="40" width="90" height="36" rx="8"/><text x="185" y="63" text-anchor="middle">branch 3</text>
+      <rect class="bx" x="260" y="40" width="90" height="36" rx="8"/><text x="305" y="63" text-anchor="middle">branch 3a</text>
+      <rect class="bx" x="380" y="40" width="40" height="36" rx="8"/><text x="400" y="63" text-anchor="middle">…</text>
+      <rect class="bx mem" x="450" y="40" width="150" height="36" rx="8"/><text x="525" y="63" text-anchor="middle">leaf: account</text>
+      <path class="ar" style="marker-end:url(#ah2)" d="M110 58H138"/><path class="ar" style="marker-end:url(#ah2)" d="M230 58H258"/><path class="ar" style="marker-end:url(#ah2)" d="M350 58H378"/><path class="ar" style="marker-end:url(#ah2)" d="M420 58H448"/>
+      <text class="s" x="20" y="100">~7–9 node reads per account, each possibly a disk read; needed to recompute the root</text>
+      <text x="20" y="150" font-weight="600">Flat: one key, one read</text>
+      <rect class="bx" x="20" y="168" width="330" height="36" rx="8"/><text x="185" y="191" text-anchor="middle">key: address or keccak(address)</text>
+      <rect class="bx mem" x="450" y="168" width="150" height="36" rx="8"/><text x="525" y="191" text-anchor="middle">account</text>
+      <path class="ar" style="marker-end:url(#ah2)" d="M350 186H448"/>
+      <text class="s" x="20" y="228">one lookup in the key-value store; cannot prove anything or produce a root by itself</text>
+      <text class="s" x="640" y="63">Commitment</text><text class="s" x="640" y="191">Reads</text>
+    </svg>
+  </div><figcaption>Trie depth is approximate and illustrative; it depends on how many accounts exist. The rest of this page is sourced.</figcaption></figure>
+</section>
+
+<section id="glance">
+  <div class="eyebrow">02 · At a glance</div>
+  <h2>Five storage designs on one table</h2>
+  <div class="chips">
+    <button class="chip" data-focus-client="all" aria-pressed="true">all</button>
+    <button class="chip c-geth" data-focus-client="geth">geth</button>
+    <button class="chip c-nethermind" data-focus-client="nethermind">nethermind</button>
+    <button class="chip c-besu" data-focus-client="besu">besu</button>
+    <button class="chip c-erigon" data-focus-client="erigon">erigon</button>
+    <button class="chip c-reth" data-focus-client="reth">reth</button>
+  </div>
+  <figure><div class="fig">
+  <table class="tbl">
+    <thead><tr><th></th>
+      <th class="c-geth" data-client="geth"><span class="dot"></span>Geth</th>
+      <th class="c-nethermind" data-client="nethermind"><span class="dot"></span>Nethermind</th>
+      <th class="c-besu" data-client="besu"><span class="dot"></span>Besu</th>
+      <th class="c-erigon" data-client="erigon"><span class="dot"></span>Erigon</th>
+      <th class="c-reth" data-client="reth"><span class="dot"></span>Reth</th></tr></thead>
+    <tbody>
+      <tr><th>Engine</th>
+        <td data-client="geth">Pebble, plus an append-only <i>freezer</i> for old blocks and state history</td>
+        <td data-client="nethermind">RocksDB, separate DBs for flat state, blocks, receipts, code…</td>
+        <td data-client="besu">RocksDB with one column family per data kind</td>
+        <td data-client="erigon">MDBX for recent data, immutable compressed files for the rest</td>
+        <td data-client="reth">MDBX for state, RocksDB for history indexes, static files for blocks and changesets</td></tr>
+      <tr><th>Flat account key</th>
+        <td data-client="geth"><code>"a"</code> + keccak(address)</td>
+        <td data-client="nethermind">first 20 bytes of keccak(address)</td>
+        <td data-client="besu">keccak(address)</td>
+        <td data-client="erigon">the plain 20-byte address</td>
+        <td data-client="reth">keccak(address) <span class="d">plain address on v1 datadirs</span></td></tr>
+      <tr><th>Trie nodes keyed by</th>
+        <td data-client="geth">path in the trie</td>
+        <td data-client="nethermind">path in the trie, packed into 3, 8 or 28 bytes</td>
+        <td data-client="besu">path ("location") in the trie</td>
+        <td data-client="erigon">no trie nodes; a commitment domain stores branch data</td>
+        <td data-client="reth">nibble path; branch nodes only</td></tr>
+      <tr><th>Recent state in memory</th>
+        <td data-client="geth">128 diff layers + a write buffer (64 MiB default)</td>
+        <td data-client="nethermind">per-block snapshots, at least 128 blocks</td>
+        <td data-client="besu">none for the head; each block is persisted</td>
+        <td data-client="erigon">an in-memory batch until flush</td>
+        <td data-client="reth">executed blocks not yet persisted (5–50)</td></tr>
+      <tr><th>Old state comes from</th>
+        <td data-client="geth">diff layers; state history index in archive mode</td>
+        <td data-client="nethermind">snapshots in the reorg window; flat history if enabled</td>
+        <td data-client="besu">trie logs, rolled back up to 512 blocks</td>
+        <td data-client="erigon">history files + inverted indexes, by transaction number</td>
+        <td data-client="reth">history index → changesets → current state</td></tr>
+      <tr><th>Default retention</th>
+        <td data-client="geth">full node; state history for 90,000 blocks</td>
+        <td data-client="nethermind">full node; flat history off</td>
+        <td data-client="besu">full node; 512 blocks of trie logs</td>
+        <td data-client="erigon"><code>--prune.mode=full</code></td>
+        <td data-client="reth">archive unless <code>--full</code> or <code>--minimal</code></td></tr>
+    </tbody>
+  </table>
+  </div><figcaption>Summary only. Every cell is sourced in the sections below.</figcaption></figure>
+</section>
+
+<section id="read">
+  <div class="eyebrow">03 · The read path</div>
+  <h2>A read falls through layers until one of them has the key</h2>
+  <div class="prose">
+    <p>Each column follows <code>eth_getBalance(address, "latest")</code>. The read starts at the RPC handler, shown dashed. It then checks each layer from fastest to slowest and stops at the first one that has the account. Green layers are memory, blue are caches, grey is the key-value store, and amber is immutable files.</p>
+  </div>
+  <div class="legend"><span class="lg-mem">memory (unflushed state)</span><span class="lg-cache">cache</span><span class="lg-disk">key-value store</span><span class="lg-file">immutable files</span><span class="lg-hist">history (old blocks only)</span></div>
+  <figure><div class="fig">
+  <div class="cols">
+    <div class="col c-geth" data-client="geth"><h4>Geth</h4><div class="sub">core/state → triedb/pathdb → Pebble</div>
+      <div class="ladder">
+        <div class="tier entry"><span class="k">RPC: state at the block's root</span><span class="d">Opens a <code>StateDB</code> at the header's root. If that fails, it tries the historical state reader.</span>[[geth:internal/ethapi/api.go@func (api *BlockChainAPI) GetBalance(|GetBalance]] [[geth:eth/api_backend.go@stateDb, err = b.eth.BlockChain().HistoricState(|api_backend.go]]</div>
+        <div class="tier t-mem"><span class="k">Live state objects</span><span class="d">Accounts this <code>StateDB</code> already loaded.</span>[[geth:core/state/statedb.go@if obj := s.stateObjects[addr]; obj != nil {|statedb.go]]</div>
+        <div class="tier t-mem"><span class="k">Diff layers (up to 128)</span><span class="d">One in-memory layer per recent block. A lookup index jumps straight to the newest layer that changed this account.</span>[[geth:triedb/pathdb/layertree.go@func (tree *layerTree) lookupAccount(|lookupAccount]] [[geth:triedb/pathdb/config.go@maxDiffLayers = 128|config.go]]</div>
+        <div class="tier t-mem"><span class="k">Disk-layer write buffer</span><span class="d">State merged from old diff layers but not yet flushed: the live buffer, then the frozen one being written.</span>[[geth:triedb/pathdb/disklayer.go@func (dl *diskLayer) account(|disklayer.go]]</div>
+        <div class="tier t-cache"><span class="k">Clean state cache</span><span class="d">A fastcache of flat account and slot values read from disk.</span>[[geth:triedb/pathdb/disklayer.go@if blob, found := dl.states.HasGet(nil, hash[:]); found {|disklayer.go]]</div>
+        <div class="tier t-disk"><span class="k">Pebble: flat account</span><span class="d">Key <code>"a"</code> + keccak(address).</span>[[geth:triedb/pathdb/disklayer.go@blob := rawdb.ReadAccountSnapshot(dl.db.diskdb, hash)|ReadAccountSnapshot]] [[geth:core/rawdb/schema.go@SnapshotAccountPrefix = []byte("a")|schema.go]]</div>
+        <div class="tier t-disk"><span class="k">Fallback: trie walk</span><span class="d">The trie reader comes last in the reader list. It is used when the flat data cannot answer, for example while the flat snapshot is still being generated.</span>[[geth:core/state/database_mpt.go@// Configure the trie reader, which is expected to be available as the|database_mpt.go]] [[geth:triedb/pathdb/disklayer.go@return nil, errNotCoveredYet|errNotCoveredYet]]</div>
+      </div></div>
+
+    <div class="col c-nethermind" data-client="nethermind"><h4>Nethermind</h4><div class="sub">State.Flat → snapshots → RocksDB</div>
+      <div class="ladder">
+        <div class="tier entry"><span class="k">RPC: snapshot bundle for the block</span><span class="d">The handler checks that state exists for the block. The flat state reader then gathers a read-only bundle of snapshots for that block's state ID.</span>[[nethermind:src/Nethermind/Nethermind.JsonRpc/Modules/Eth/EthRpcModule.cs@public Task<ResultWrapper<UInt256?>> eth_getBalance(|eth_getBalance]] [[nethermind:src/Nethermind/Nethermind.State.Flat/FlatStateReader.cs@using ReadOnlySnapshotBundle reader = GatherForRead(baseBlock);|FlatStateReader.cs]]</div>
+        <div class="tier t-mem"><span class="k">In-memory snapshots, newest first</span><span class="d">Each snapshot holds the keys written between two states. Some cover one block; compacted ones cover many.</span>[[nethermind:src/Nethermind/Nethermind.State.Flat/ReadOnlySnapshotBundle.cs@for (int i = snapshots.Count - 1; i >= 0; i--)|ReadOnlySnapshotBundle.cs]] [[nethermind:src/Nethermind/Nethermind.State.Flat/Snapshot.cs@Snapshot are written keys between state From to state To.|Snapshot.cs]]</div>
+        <div class="tier t-file"><span class="k">Persisted-snapshot tier</span><span class="d">Snapshots moved out of memory into sorted on-disk tables. They are still above the RocksDB base and serve deep reorgs.</span>[[nethermind:src/Nethermind/Nethermind.State.Flat/ReadOnlySnapshotBundle.cs@persistedSnapshots.TryGetAccount(address, out Account? persistedAccount)|ReadOnlySnapshotBundle.cs]] [[nethermind:src/Nethermind/Nethermind.State.Flat/PersistedSnapshots/PersistedSnapshot.cs@A persisted snapshot backed by a single-level|PersistedSnapshot.cs]]</div>
+        <div class="tier t-disk"><span class="k">RocksDB flat <code>Account</code> column</span><span class="d">Key: the first 20 bytes of keccak(address).</span>[[nethermind:src/Nethermind/Nethermind.State.Flat/ReadOnlySnapshotBundle.cs@Account? account = persistenceReader.GetAccount(address);|persistenceReader]] [[nethermind:src/Nethermind/Nethermind.State.Flat/Persistence/BaseFlatPersistence.cs@State: Account data keyed by truncated address hash (20 bytes)|BaseFlatPersistence.cs]]</div>
+      </div>
+      <p class="note">Nodes that already have a trie-based state DB keep using it. Only fresh syncs use the flat DB by default. [[nethermind:src/Nethermind/Nethermind.Db/IFlatDbConfig.cs@A node that already has a patricia-trie state DB keeps using it regardless of this setting|IFlatDbConfig.cs]]</p></div>
+
+    <div class="col c-besu" data-client="besu"><h4>Besu</h4><div class="sub">Bonsai world state → RocksDB</div>
+      <div class="ladder">
+        <div class="tier entry"><span class="k">RPC: world state for the block</span><span class="d">Asks the world-state archive for that block's state without moving the node's head.</span>[[besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/query/BlockchainQueries.java@.getWorldState(withBlockHeaderAndNoUpdateNodeHead(blockHeader))|BlockchainQueries.java]]</div>
+        <div class="tier t-mem"><span class="k">Cached world state, rolled to the block</span><span class="d">Takes the cached state for that block, or the nearest cached one, or the head, and rolls it to the target block with trie logs. It refuses blocks 512 or more behind the head.</span>[[besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/trie/pathbased/bonsai/provider/PathBasedWorldStateProvider.java@.or(() -> worldStateCacheManager.getNearestWorldState(blockHeader))|PathBasedWorldStateProvider.java]] [[besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/worldstate/ExtraStorageConfiguration.java@long DEFAULT_MAX_LAYERS_TO_LOAD = 512;|512]]</div>
+        <div class="tier t-mem"><span class="k">Layered storage</span><span class="d">An in-memory layer over a snapshot of the database, holding the rolled changes.</span>[[besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/trie/pathbased/bonsai/storage/BonsaiWorldStateLayerStorage.java@public Optional<Bytes> getAccount(final Hash accountHash) {|BonsaiWorldStateLayerStorage.java]]</div>
+        <div class="tier t-cache"><span class="k">Cross-block cache (off by default)</span><span class="d">A versioned account and slot cache that survives across blocks.</span>[[besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/worldstate/ExtraStorageConfiguration.java@boolean DEFAULT_BONSAI_CROSS_BLOCK_CACHE_ENABLED = false;|ExtraStorageConfiguration.java]]</div>
+        <div class="tier t-disk"><span class="k">RocksDB <code>ACCOUNT_INFO_STATE</code></span><span class="d">Key: keccak(address). In full flat mode, the default, this is a direct read.</span>[[besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/trie/pathbased/bonsai/storage/flat/BonsaiFullFlatDbStrategy.java@storage.get(ACCOUNT_INFO_STATE, accountHash.getBytes().toArrayUnsafe()).map(Bytes::wrap);|BonsaiFullFlatDbStrategy.java]] [[besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/worldstate/ExtraStorageConfiguration.java@boolean DEFAULT_FULL_FLAT_DB_ENABLED = true;|full flat default]]</div>
+        <div class="tier t-disk"><span class="k">Partial mode: trie fallback</span><span class="d">In partial flat mode, a missing flat entry is resolved through trie nodes stored by location.</span>[[besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/trie/pathbased/bonsai/storage/flat/BonsaiPartialFlatDbStrategy.java@after a snapsync/fastsync we only have the trie branches.|BonsaiPartialFlatDbStrategy.java]]</div>
+      </div></div>
+
+    <div class="col c-erigon" data-client="erigon"><h4>Erigon</h4><div class="sub">temporal DB → MDBX → snapshot files</div>
+      <div class="ladder">
+        <div class="tier entry"><span class="k">RPC: latest or historical reader</span><span class="d">For the latest block it uses a reader backed by a state cache. Older blocks get a history reader pinned to a transaction number.</span>[[erigon:rpc/jsonrpc/eth_accounts.go@func (api *APIImpl) GetBalance(|GetBalance]] [[erigon:rpc/rpchelper/helper.go@return CreateLatestCachedStateReader(cacheView, tx), nil|helper.go]]</div>
+        <div class="tier t-cache"><span class="k">RPC state cache view</span><span class="d">A cache view bound to the read transaction.</span>[[erigon:rpc/rpchelper/helper.go@cacheView, err := stateCache.View(ctx, tx)|helper.go]]</div>
+        <div class="tier t-disk"><span class="k">MDBX: accounts domain</span><span class="d">Key: the plain 20-byte address. The domain is checked in the database first.</span>[[erigon:execution/state/rw_v3.go@func (r *ReaderV3) ReadAccountByPlainAddr(|rw_v3.go]] [[erigon:db/state/domain.go@v, foundStep, found, err = dt.getLatestFromDb(key, roTx, maxStep)|domain.go]]</div>
+        <div class="tier t-file"><span class="k">Frozen <code>.kv</code> files, newest to oldest</span><span class="d">On a database miss, each file's existence filter (<code>.kvei</code>) is checked before its index and data are read.</span>[[erigon:db/state/domain.go@// Walk newest→oldest; skip files starting strictly after maxTxNum so a key's|getLatestFromFiles]] [[erigon:db/state/domain.go@//  - .kvei - key -> existence (bloom filter)|file schema]]</div>
+      </div>
+      <p class="note">During block execution, reads check the in-memory write batch before the database. [[erigon:db/state/execctx/domain_shared.go@v, step, ok = sd.mem.GetLatest(domain, key)|domain_shared.go]]</p></div>
+
+    <div class="col c-reth" data-client="reth"><h4>Reth</h4><div class="sub">provider → overlay → MDBX</div>
+      <div class="ladder">
+        <div class="tier entry"><span class="k">RPC: state provider for the block</span><span class="d">Runs on a blocking I/O task. If the block is still in memory, its state comes from the in-memory canonical chain. Otherwise it comes from the database.</span>[[reth:crates/rpc/rpc-eth-api/src/helpers/state.rs@self.spawn_blocking_io_with_state(block_id.unwrap_or_default(), |state.rs]] [[reth:crates/storage/provider/src/providers/blockchain_provider.rs@if let Some(state) = self.canonical_in_memory_state.state_by_hash(hash) {|blockchain_provider.rs]]</div>
+        <div class="tier t-mem"><span class="k">Execution overlay</span><span class="d">Accounts changed by executed blocks that sit above the database tip.</span>[[reth:crates/storage/storage-overlay/src/provider.rs@if let Some(account) = overlay.accounts().get(address) {|provider.rs]]</div>
+        <div class="tier t-hist"><span class="k">History lookup (older blocks only)</span><span class="d">The history index says whether the value is in a changeset or in current state.</span>[[reth:crates/storage/storage-overlay/src/provider.rs@HistoryInfo::InChangeset(changeset_block_number) => self|provider.rs]]</div>
+        <div class="tier t-disk"><span class="k">MDBX <code>HashedAccounts</code></span><span class="d">Key: keccak(address). Datadirs on the older v1 layout read <code>PlainAccountState</code> by address instead.</span>[[reth:crates/storage/storage-overlay/src/provider.rs@.get_by_encoded_key::<tables::HashedAccounts>(&hashed_address)|provider.rs]]</div>
+      </div>
+      <p class="note">Block execution reads through a cross-block execution cache first. [[reth:crates/engine/execution-cache/src/lib.rs@Cross-block execution cache for payload processing.|execution-cache]]</p></div>
+  </div>
+  </div><figcaption>Storage slot reads follow the same layers with a different key. Code is read by code hash from a separate store in all five clients.</figcaption></figure>
+
+  <div class="callout"><b>The pattern</b>Geth, Nethermind and Reth all put a stack of per-block, in-memory deltas in front of the database. A read at the head checks those deltas first. Besu keeps nothing unflushed at the head, so a head read goes almost straight to RocksDB. Erigon is the only client whose final fallback is immutable files rather than a mutable store.</div>
+</section>
+
+<section id="write">
+  <div class="eyebrow">04 · The write path</div>
+  <h2>From executed block to durable bytes</h2>
+  <div class="prose"><p>Each column follows the state changes of one imported block. The steps run in order. The colour of a step shows where its data lives at that point: memory, the key-value store, or immutable files.</p></div>
+  <figure><div class="fig">
+  <div class="cols">
+    <div class="col c-geth" data-client="geth"><h4>Geth</h4><div class="sub">diff layer → buffer → batch</div>
+      <ol class="steps">
+        <li class="t-mem"><span class="k">Commit the StateDB.</span> Hash the dirty tries and collect the changed trie nodes and flat values. [[geth:core/state/statedb.go@root := s.IntermediateRoot(rules)|statedb.go]]</li>
+        <li class="t-disk"><span class="k">Block data in parallel.</span> The block, receipts and preimages go to the database in their own batch on a goroutine. [[geth:core/blockchain.go@rawdb.WriteBlock(batch, block)|blockchain.go]]</li>
+        <li class="t-mem"><span class="k">New diff layer.</span> Trie nodes and state go to the path database as a layer on top of its parent. [[geth:core/state/database_mpt.go@return db.triedb.Update(update.Root, update.OriginRoot, update.BlockNumber, update.Nodes, &triedb.StateSet{|database_mpt.go]]</li>
+        <li class="t-mem"><span class="k">Cap at 128.</span> Layers beyond 128 are folded into the disk layer. [[geth:triedb/pathdb/database.go@return db.tree.cap(root, maxDiffLayers)|database.go]]</li>
+        <li class="t-hist"><span class="k">History first.</span> State history for the folded layer is written before any state, so a crash can always roll back. [[geth:triedb/pathdb/disklayer.go@// Construct and store the histories first. If crash happens after storing|disklayer.go]]</li>
+        <li class="t-mem"><span class="k">Merge into the buffer.</span> The layer is merged into the disk layer's write buffer. [[geth:triedb/pathdb/disklayer.go@combined := dl.buffer.commit(bottom.nodes.nodeSet, bottom.states.stateSet)|disklayer.go]]</li>
+        <li class="t-disk"><span class="k">Flush when full.</span> A full buffer (64 MiB default) is frozen and written in the background as one Pebble batch. [[geth:triedb/pathdb/buffer.go@// Flush all mutations in a single batch|buffer.go]] [[geth:triedb/pathdb/config.go@defaultBufferSize = 64 * 1024 * 1024|config.go]]</li>
+      </ol></div>
+
+    <div class="col c-nethermind" data-client="nethermind"><h4>Nethermind</h4><div class="sub">snapshot → compact → persist</div>
+      <ol class="steps">
+        <li class="t-mem"><span class="k">Write buffer.</span> Execution writes into a mutable snapshot bundle. [[nethermind:src/Nethermind/Nethermind.State.Flat/SnapshotBundle.cs@A mutable bundle wrapping a|SnapshotBundle.cs]]</li>
+        <li class="t-mem"><span class="k">Commit to a snapshot.</span> The block's changes become a new snapshot from the parent state ID to the new one. [[nethermind:src/Nethermind/Nethermind.State.Flat/ScopeProvider/FlatWorldStateScope.cs@(Snapshot? newSnapshot, TransientResource? cachedResource) = _snapshotBundle.CollectAndApplySnapshot(_currentStateId, newStateId, shouldAddSnapshot);|FlatWorldStateScope.cs]]</li>
+        <li class="t-mem"><span class="k">Register.</span> The snapshot is added to the in-memory tier. [[nethermind:src/Nethermind/Nethermind.State.Flat/FlatDbManager.cs@if (!_snapshotRepository.TryAdd(snapshot, SnapshotTier.InMemoryBase))|FlatDbManager.cs]]</li>
+        <li class="t-mem"><span class="k">Compact.</span> Snapshots are merged into larger ones every 32 blocks by default. [[nethermind:src/Nethermind/Nethermind.Db/FlatDbConfig.cs@public ulong CompactSize { get; set; } = 32;|CompactSize]]</li>
+        <li class="t-disk"><span class="k">Persist on finality.</span> Once the chain finalizes past a boundary, the snapshot up to it is written to RocksDB. At least 128 blocks stay above it in memory. [[nethermind:src/Nethermind/Nethermind.State.Flat/PersistenceManager.cs@// ---- Phase 1: persistence to RocksDB ----|PersistenceManager.cs]] [[nethermind:src/Nethermind/Nethermind.Db/FlatDbConfig.cs@public ulong MinReorgDepth { get; set; } = 128;|MinReorgDepth]]</li>
+        <li class="t-disk"><span class="k">One batch, many columns.</span> Accounts, storage and the trie-node columns go out in one RocksDB write batch. [[nethermind:src/Nethermind/Nethermind.State.Flat/Persistence/RocksDbPersistence.cs@IColumnsWriteBatch<FlatDbColumns> batch = db.StartWriteBatch();|RocksDbPersistence.cs]]</li>
+        <li class="t-file"><span class="k">Long non-finality.</span> If finality stalls, older snapshots move to the on-disk persisted tier instead of growing memory. That tier covers up to 90,000 blocks. [[nethermind:src/Nethermind/Nethermind.State.Flat/PersistenceManager.cs@// ---- Phase 2: conversion to the persisted-snapshot tier ----|PersistenceManager.cs]] [[nethermind:src/Nethermind/Nethermind.Db/FlatDbConfig.cs@public ulong LongFinalityMaxReorgDepth { get; set; } = 90000;|90000]]</li>
+      </ol></div>
+
+    <div class="col c-besu" data-client="besu"><h4>Besu</h4><div class="sub">accumulator → trie log → commit</div>
+      <ol class="steps">
+        <li class="t-mem"><span class="k">Accumulate.</span> Transactions update an in-memory accumulator of account, storage and code changes. [[besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/trie/pathbased/bonsai/worldview/accumulator/BonsaiWorldStateUpdateAccumulator.java|BonsaiWorldStateUpdateAccumulator.java]]</li>
+        <li class="t-mem"><span class="k">Persist each block.</span> After validation, the block processor persists the world state for that block. [[besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/mainnet/AbstractBlockProcessor.java@worldState.persist(blockHeader, stateRootCommitter);|AbstractBlockProcessor.java]]</li>
+        <li class="t-mem"><span class="k">Compute the root.</span> The state root is computed from the accumulator, in parallel by default. [[besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/trie/pathbased/bonsai/worldview/PathBasedWorldState.java@final StateRootComputation computation = committer.compute(this, blockHeader, accumulator);|PathBasedWorldState.java]] [[besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/worldstate/ExtraStorageConfiguration.java@boolean DEFAULT_PARALLEL_STATE_ROOT_COMPUTATION = true;|parallel default]]</li>
+        <li class="t-hist"><span class="k">Trie log first.</span> The block's trie log, the before and after values of everything it changed, is saved before the state. [[besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/trie/pathbased/bonsai/worldview/PathBasedWorldState.java@// Trie log first, ahead of composed state, in case of an abnormal shutdown.|PathBasedWorldState.java]]</li>
+        <li class="t-disk"><span class="k">Commit.</span> Flat values and trie nodes keyed by location are committed to RocksDB together. [[besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/trie/pathbased/bonsai/worldview/PathBasedWorldState.java@stateUpdater.commitComposedOnly();|PathBasedWorldState.java]] [[besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/trie/pathbased/bonsai/storage/trienode/TrieNodeKey.java@A trie node is keyed by its location (nibble path) in the world state trie|TrieNodeKey.java]]</li>
+        <li class="t-disk"><span class="k">Prune trie logs.</span> Old trie logs are pruned. At least 512 are kept, and pruning runs in windows of 5,000. [[besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/worldstate/ExtraStorageConfiguration.java@long MINIMUM_TRIE_LOG_RETENTION_LIMIT = DEFAULT_MAX_LAYERS_TO_LOAD;|retention]] [[besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/trie/pathbased/bonsai/trielog/TrieLogPruner.java|TrieLogPruner.java]]</li>
+      </ol></div>
+
+    <div class="col c-erigon" data-client="erigon"><h4>Erigon</h4><div class="sub">mem batch → MDBX → files</div>
+      <ol class="steps">
+        <li class="t-mem"><span class="k">Buffer in memory.</span> Execution writes go to the shared domains' in-memory batch. [[erigon:db/state/execctx/domain_shared.go@mem               kv.TemporalMemBatch|domain_shared.go]]</li>
+        <li class="t-mem"><span class="k">Commitment per block.</span> The serial executor computes the state root at the end of each block. [[erigon:execution/stagedsync/exec3_serial.go@rh, err := se.doms.ComputeCommitment(|exec3_serial.go]]</li>
+        <li class="t-disk"><span class="k">Flush to MDBX.</span> The batch is written into MDBX tables inside a read-write transaction. [[erigon:db/state/execctx/domain_shared.go@return sd.mem.Flush(ctx, tx, opts...)|domain_shared.go]] <span class="unsure">flush cadence at the tip not traced</span></li>
+        <li class="t-file"><span class="k">Build files.</span> Once MDBX holds more than one step past the newest files, the step is collated into immutable files in the background. A step is 390,625 transactions. [[erigon:db/state/aggregator.go@if (txNum + 1) <= visMin+a.stepSize.Load() {|aggregator.go]] [[erigon:db/config3/config3.go@const DefaultStepSize = LegacyStepSize / 4 // 390_625|config3.go]]</li>
+        <li class="t-file"><span class="k">Merge.</span> Small files are merged into larger ones, up to 256 steps per file. [[erigon:db/state/aggregator.go@func (a *Aggregator) MergeLoop(|MergeLoop]] [[erigon:db/config3/config3.go@const DefaultStepsInFrozenFile = LegacyStepsInFrozenFile * 4 // 256|256 steps]]</li>
+        <li class="t-disk"><span class="k">Prune MDBX.</span> Data already frozen into files is pruned from MDBX in small batches. [[erigon:db/state/aggregator.go@func (at *AggregatorRoTx) PruneSmallBatches(|PruneSmallBatches]]</li>
+      </ol></div>
+
+    <div class="col c-reth" data-client="reth"><h4>Reth</h4><div class="sub">engine tree → persistence thread</div>
+      <ol class="steps">
+        <li class="t-mem"><span class="k">Execute and keep in memory.</span> Validated blocks join the in-memory canonical chain: blocks not yet persisted to disk. [[reth:crates/chain-state/src/in_memory.rs@/// This tracks blocks and their state that haven't been persisted to disk yet but are part of the|in_memory.rs]]</li>
+        <li class="t-mem"><span class="k">Threshold.</span> When more than 50 canonical blocks are in memory, persistence starts. It persists up to 5 blocks behind the head. [[reth:crates/engine/primitives/src/config.rs@pub const DEFAULT_PERSISTENCE_THRESHOLD: u64 = 50;|threshold 50]] [[reth:crates/engine/primitives/src/config.rs@pub const DEFAULT_MEMORY_BLOCK_BUFFER_TARGET: u64 = 5;|buffer target 5]]</li>
+        <li class="t-mem"><span class="k">Hand off.</span> A persistence service on its own OS thread saves the batch. [[reth:crates/engine/tree/src/persistence.rs@/// This should be spawned in its own thread with [`std::thread::spawn`], since this performs|persistence.rs]] [[reth:crates/engine/tree/src/persistence.rs@provider_rw.save_blocks(&input)?;|save_blocks]]</li>
+        <li class="t-file"><span class="k">Three backends in parallel.</span> Static files, RocksDB and MDBX are written concurrently. [[reth:crates/storage/provider/src/providers/database/provider.rs@// Write to all backends in parallel.|provider.rs]]</li>
+        <li class="t-disk"><span class="k">State in single batches.</span> Hashed state and trie updates for the whole range are written once, not per block. [[reth:crates/storage/provider/src/providers/database/provider.rs@// Write all hashed state and trie updates in single batches.|provider.rs]]</li>
+      </ol>
+      <p class="note">With storage v2, receipts, senders and changesets go to static files, and history indexes go to RocksDB. [[reth:crates/storage/db-api/src/models/metadata.rs@/// - Account and storage changesets in static files|metadata.rs]]</p></div>
+  </div>
+  </div></figure>
+</section>
+
+<section id="lag">
+  <div class="eyebrow">05 · Memory before disk</div>
+  <h2>How far behind the head is the database?</h2>
+  <div class="prose"><p>Each bar is the chain up to its head, at the right. The green part is recent state that exists only in memory, so a crash would have to re-execute it or recover it from a journal. The scale runs from 0 to 160 blocks.</p></div>
+  <figure><div class="fig">
+    <div class="lag">
+      <div class="lagrow c-geth" data-client="geth"><span><span class="dot"></span>Geth</span><div class="lagbar"><em>disk layer</em><i style="width:80%"><em>128 diff layers + up to 64 MiB buffer</em></i></div></div>
+      <div class="lagrow c-nethermind" data-client="nethermind"><span><span class="dot"></span>Nethermind</span><div class="lagbar"><em>RocksDB</em><i style="width:86%"><em>≥128 blocks; persisted in 32-block chunks after finality</em></i></div></div>
+      <div class="lagrow c-besu" data-client="besu"><span><span class="dot"></span>Besu</span><div class="lagbar"><em>RocksDB is at the head</em><i style="width:0.6%"></i></div></div>
+      <div class="lagrow c-erigon" data-client="erigon"><span><span class="dot"></span>Erigon</span><div class="lagbar"><em>MDBX · in-memory batch until flush (cadence not traced)</em></div></div>
+      <div class="lagrow c-reth" data-client="reth"><span><span class="dot"></span>Reth</span><div class="lagbar"><em>MDBX</em><i style="width:31%"><em>5–50 blocks</em></i></div></div>
+    </div>
+  </div><figcaption>Bar lengths are drawn from the defaults cited in the write-path section. Geth also journals its diff layers on shutdown. Nethermind's exact depth depends on when finality arrives. Erigon is left unfilled because this run did not trace its flush cadence.</figcaption></figure>
+  <div class="callout warn"><b>Why it matters</b>The longer the window, the cheaper a reorg and the fewer writes per block, because a key that changes in many blocks hits disk once. The cost is memory and recovery work after a crash. Besu takes the opposite trade: every block is durable, and it uses trie logs to move state backward and forward instead.</div>
+</section>
+
+<section id="keys">
+  <div class="eyebrow">06 · Keys on disk</div>
+  <h2>The same account, five different keys</h2>
+  <div class="prose"><p>Key layout decides what is sorted next to what. Hashed keys spread accounts evenly, which keeps tries balanced, but a range scan by address becomes impossible. Plain keys keep an account's storage slots together, but the trie has to hash them later. Widths are drawn in proportion to bytes.</p></div>
+  <figure><div class="fig">
+    <div class="keys">
+      <div class="keyrow c-geth" data-client="geth"><div class="who"><span class="dot"></span>Geth<small>flat account · 33 B</small></div><div>
+        <div class="bytes"><span class="px" style="--n:1"><b>a</b><i>1</i></span><span class="ah" style="--n:32"><b>keccak(address)</b><i>32 bytes</i></span></div>
+        <div class="kv">storage: <code>o</code> + keccak(address) + keccak(slot), 65 B · trie node: <code>A</code> + path, or <code>O</code> + keccak(address) + path [[geth:core/rawdb/schema.go@SnapshotStoragePrefix = []byte("o")|schema.go]] [[geth:core/rawdb/schema.go@TrieNodeStoragePrefix = []byte("O")|schema.go]]</div></div></div>
+      <div class="keyrow c-nethermind" data-client="nethermind"><div class="who"><span class="dot"></span>Nethermind<small>flat storage · 52 B</small></div><div>
+        <div class="bytes"><span class="ah" style="--n:4"><b>addr hash</b><i>0..4</i></span><span class="sh" style="--n:32"><b>keccak(slot)</b><i>32 bytes</i></span><span class="ah" style="--n:16"><b>addr hash</b><i>4..20</i></span></div>
+        <div class="kv">The address hash is split around the slot. This lets RocksDB shorten index keys and skip bytes in comparisons; the 16-byte tail is re-checked on self-destruct. Account key: the first 20 bytes of keccak(address). [[nethermind:src/Nethermind/Nethermind.State.Flat/Persistence/BaseFlatPersistence.cs@// <4-byte-address><32-byte-slot><16-byte-address>|BaseFlatPersistence.cs]]</div></div></div>
+      <div class="keyrow c-nethermind" data-client="nethermind"><div class="who"><span class="dot"></span>Nethermind<small>storage trie node · 28 B</small></div><div>
+        <div class="bytes"><span class="ah" style="--n:4"><b>addr</b><i>0..4</i></span><span class="pa" style="--n:8"><b>path, 8 B</b><i>≤15 nibbles</i></span><span class="ah" style="--n:16"><b>addr</b><i>4..20</i></span></div>
+        <div class="kv">State-trie nodes use 3 bytes for paths of up to 5 nibbles and 8 bytes for up to 15. Longer paths go to a fallback column. [[nethermind:src/Nethermind/Nethermind.State.Flat/Persistence/BaseTriePersistence.cs@exploits the fact that a vast majority of the key's TreePath have a length less than 15|BaseTriePersistence.cs]]</div></div></div>
+      <div class="keyrow c-besu" data-client="besu"><div class="who"><span class="dot"></span>Besu<small>flat storage · 64 B</small></div><div>
+        <div class="bytes"><span class="ah" style="--n:32"><b>keccak(address)</b><i>32 bytes</i></span><span class="sh" style="--n:32"><b>keccak(slot)</b><i>32 bytes</i></span></div>
+        <div class="kv">Account key: keccak(address), 32 B. A trie node's key is its location, prefixed with keccak(address) for storage tries. [[besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/trie/pathbased/bonsai/storage/flat/BonsaiFlatDbStrategy.java@TrieBytes.concat(accountHash.getBytes(), slotHash.getBytes()).toArrayUnsafe(),|BonsaiFlatDbStrategy.java]] [[besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/trie/pathbased/bonsai/storage/trienode/TrieNodeKey.java@hash of the owning account followed by its location|TrieNodeKey.java]]</div></div></div>
+      <div class="keyrow c-erigon" data-client="erigon"><div class="who"><span class="dot"></span>Erigon<small>storage domain · 52 B</small></div><div>
+        <div class="bytes"><span class="px" style="--n:20"><b>address</b><i>20 bytes, plain</i></span><span class="px" style="--n:32"><b>slot</b><i>32 bytes, plain</i></span></div>
+        <div class="kv">Account key: the plain address, 20 B. Nothing is hashed on the way in; hashing happens when the commitment is computed. [[erigon:execution/state/rw_v3.go@composite [length.Addr + length.Hash]byte|rw_v3.go]]</div></div></div>
+      <div class="keyrow c-reth" data-client="reth"><div class="who"><span class="dot"></span>Reth<small>HashedStorages · 32 + 32 B</small></div><div>
+        <div class="bytes"><span class="ah" style="--n:32"><b>keccak(address)</b><i>key</i></span><span class="sh" style="--n:32"><b>keccak(slot)</b><i>dup-sort subkey</i></span></div>
+        <div class="kv">An MDBX dup-sort table: one key per account, with sorted subkeys for its slots. The trie tables store only branch nodes, keyed by nibble path. [[reth:crates/storage/db-api/src/tables/mod.rs@table HashedStorages {|tables/mod.rs]] [[reth:crates/storage/db-api/src/tables/mod.rs@type Value = BranchNodeCompact;|BranchNodeCompact]]</div></div></div>
+    </div>
+  </div><figcaption>Amber means a plain, unhashed key part. Blue means an address hash, green a slot hash, and pink a trie path.</figcaption></figure>
+</section>
+
+<section id="history">
+  <div class="eyebrow">07 · Old state</div>
+  <h2>Reading state at an old block</h2>
+  <div class="prose"><p>A read at block <i>N − k</i> needs the state as it was then. There are three basic strategies: keep reverse diffs and undo them, keep an index of every change by key, or replay forward from a snapshot. Each client combines them differently.</p></div>
+  <figure><div class="fig">
+  <div class="cols">
+    <div class="col c-geth" data-client="geth"><h4>Geth</h4><div class="ladder plain">
+      <div class="tier t-mem"><span class="k">Within 128 blocks</span><span class="d">The diff layer for that block.</span></div>
+      <div class="tier t-hist"><span class="k">State history</span><span class="d">Reverse diffs in the freezer, kept for 90,000 blocks by default. Used to roll back.</span>[[geth:cmd/utils/flags.go@Number of recent blocks to retain state history for, only relevant in state.scheme=path|flags.go]]</div>
+      <div class="tier t-hist"><span class="k">Archive: indexed history</span><span class="d"><code>--gcmode=archive</code> turns on state-history indexing, which historic readers query.</span>[[geth:core/blockchain.go@EnableStateIndexing: cfg.ArchiveMode,|blockchain.go]] [[geth:core/state/database_history.go@func (db *HistoricDB) Reader(|database_history.go]]</div>
+    </div></div>
+    <div class="col c-nethermind" data-client="nethermind"><h4>Nethermind</h4><div class="ladder plain">
+      <div class="tier t-mem"><span class="k">Reorg window</span><span class="d">Snapshots still in memory or in the persisted tier.</span></div>
+      <div class="tier t-hist"><span class="k">Flat history (opt-in)</span><span class="d">Per-block account and storage changesets in separate history columns. Off by default.</span>[[nethermind:src/Nethermind/Nethermind.Db/FlatDbConfig.cs@public bool HistoryEnabled { get; set; } = false;|HistoryEnabled]] [[nethermind:src/Nethermind/Nethermind.State.Flat/FlatDbColumns.cs@public enum FlatHistoryColumns|FlatDbColumns.cs]]</div>
+    </div></div>
+    <div class="col c-besu" data-client="besu"><h4>Besu</h4><div class="ladder plain">
+      <div class="tier t-hist"><span class="k">Roll with trie logs</span><span class="d">Start from a cached world state and apply trie logs backward or forward. Limited to 512 blocks by default.</span>[[besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/trie/pathbased/bonsai/provider/PathBasedWorldStateProvider.java@Exceeded the limit of historical blocks that can be loaded|limit]]</div>
+      <div class="tier t-hist"><span class="k">Archive (experimental)</span><span class="d">A separate <code>X_BONSAI_ARCHIVE</code> format adds archive segments for accounts, storage and trie nodes.</span>[[besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/storage/keyvalue/KeyValueSegmentIdentifier.java@ACCOUNT_INFO_STATE_ARCHIVE(|segments]]</div>
+    </div></div>
+    <div class="col c-erigon" data-client="erigon"><h4>Erigon</h4><div class="ladder plain">
+      <div class="tier t-hist"><span class="k">Inverted index → history</span><span class="d">Each domain has a history. An inverted index maps key → transaction numbers, and <code>GetAsOf(txNum)</code> returns the value at that point.</span>[[erigon:db/agents.md@Enables time-travel queries via `GetAsOf(txNum)`|db/agents.md]] [[erigon:rpc/rpchelper/helper.go@return state.NewHistoryReaderV3(tx, txNum), nil|helper.go]]</div>
+      <div class="tier t-file"><span class="k">Retention by prune mode</span><span class="d"><code>full</code> is the default; <code>archive</code> keeps all history.</span>[[erigon:node/cli/flags.go@archive: Keep the entire state history and all blocks,|flags.go]]</div>
+    </div></div>
+    <div class="col c-reth" data-client="reth"><h4>Reth</h4><div class="ladder plain">
+      <div class="tier t-hist"><span class="k">History shards</span><span class="d">For each key, sharded lists of the blocks that changed it. A seek finds the first change after the target block.</span>[[reth:crates/storage/db-api/src/tables/mod.rs@table AccountsHistory {|AccountsHistory]]</div>
+      <div class="tier t-hist"><span class="k">Changeset</span><span class="d">The value before that change. If there is no later change, current state is the answer.</span>[[reth:crates/storage/db-api/src/tables/mod.rs@table AccountChangeSets {|AccountChangeSets]]</div>
+      <div class="tier t-file"><span class="k">Retention</span><span class="d">Archive by default. <code>--full</code> keeps about 10,064 blocks of history.</span>[[reth:crates/node/core/src/args/pruning.rs@account_history: Some(PruneMode::Distance(MINIMUM_UNWIND_SAFE_DISTANCE)),|pruning.rs]] [[reth:crates/prune/types/src/target.rs@pub const MINIMUM_UNWIND_SAFE_DISTANCE: u64 = 32 * 2 + 10_000;|target.rs]]</div>
+    </div></div>
+  </div>
+  </div></figure>
+</section>
+
+<section id="differ">
+  <div class="eyebrow">08 · What actually differs</div>
+  <h2>Five bets, summarized</h2>
+  <div class="prose">
+    <ol>
+      <li><b>Where recent state lives.</b> Geth, Nethermind and Reth hold a window of recent blocks in memory and write them in bulk. Besu writes every block. Erigon buffers in a batch and later moves data into files.</li>
+      <li><b>What is authoritative.</b> In Geth, Nethermind, Besu and Reth, flat state is a fast copy and trie data is also stored on disk. Erigon stores no trie nodes at all; its commitment domain stores branch data for computing the root. Reth's trie tables likewise hold only branch nodes.</li>
+      <li><b>Hashed or plain keys.</b> Erigon is the only client that keys state by plain address. Reth moved from plain to hashed keys with storage v2, which is now the default.</li>
+      <li><b>How old state is served.</b> Reverse diffs (Geth, Besu), changesets plus indexes (Reth, Erigon, opt-in in Nethermind), and file-based inverted indexes (Erigon).</li>
+      <li><b>How many storage engines.</b> Geth, Nethermind and Besu use one key-value engine. Erigon uses MDBX plus its own file formats. Reth uses three: MDBX, RocksDB and static files.</li>
+    </ol>
+    <h3>Not traced in this run</h3>
+    <ul>
+      <li>When Erigon flushes its in-memory batch to MDBX while following the chain tip.</li>
+      <li>How the state root is computed in each client. This is the next deep dive.</li>
+      <li>Nethermind's legacy trie backend (<code>Pruning.Mode</code>, half-path keys), still used by nodes that synced before the flat DB.</li>
+    </ul>
+  </div>
+</section>

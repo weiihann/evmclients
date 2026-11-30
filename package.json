@@ -1,0 +1,11 @@
+{
+  "name": "evmclients",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "refs": "node scripts/refs.mjs",
+    "test": "node test/check.mjs",
+    "serve": "node build.mjs && python3 -m http.server -d _site 8765"
+  }
+}

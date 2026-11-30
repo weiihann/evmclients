@@ -1,0 +1,7 @@
+{
+  "geth": { "name": "Geth", "lang": "Go", "repo": "ethereum/go-ethereum", "tag": "v1.17.10", "commit": "1df30b18d9ed35ee9d28ffd4648442c2204554ad" },
+  "nethermind": { "name": "Nethermind", "lang": "C#", "repo": "NethermindEth/nethermind", "tag": "2.2.2", "commit": "be201120899ea9cdaab1444b89878c56d1a5a4ad" },
+  "besu": { "name": "Besu", "lang": "Java", "repo": "hyperledger/besu", "tag": "26.11.3", "commit": "88978bb4849f97fc0413636d243bbbe0b90c47f1" },
+  "erigon": { "name": "Erigon", "lang": "Go", "repo": "erigontech/erigon", "tag": "v3.8.2", "commit": "8a3f3b2c7a34429f101e9a9d05b861120c8e4d77" },
+  "reth": { "name": "Reth", "lang": "Rust", "repo": "paradigmxyz/reth", "tag": "v2.11.0", "commit": "b9abbcc1b982755baa9021e6874e2e58936ca65f" }
+}
