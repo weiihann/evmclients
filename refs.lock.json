@@ -8,8 +8,14 @@
  "besu:app/src/main/java/org/hyperledger/besu/cli/BesuCommand.java@default: SNAP if a --network is supplied": {
   "line": 464
  },
+ "besu:app/src/main/java/org/hyperledger/besu/cli/DefaultCommandValues.java@int DEFAULT_MAX_PEERS = 25;": {
+  "line": 96
+ },
  "besu:app/src/main/java/org/hyperledger/besu/cli/options/storage/DataStorageOptions.java@private DataStorageFormat dataStorageFormat = DataStorageFormat.BONSAI;": {
   "line": 44
+ },
+ "besu:config/src/main/resources/mainnet.json@\"dns\": \"enrtree://AKA3AM6LPBYEUDMVNU3BSVQJ5AD45Y7YPOHJLEF6W26QOE4VTUDPE@all.mainnet.ethdisco.net\",": {
+  "line": 49
  },
  "besu:consensus/merge/src/main/java/org/hyperledger/besu/consensus/merge/blockcreation/MergeCoordinator.java@.validateAndProcessBlockDeferringTrieLog(": {
   "line": 833
@@ -176,6 +182,39 @@
  "besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/worldstate/ExtraStorageConfiguration.java@long MINIMUM_TRIE_LOG_RETENTION_LIMIT = DEFAULT_MAX_LAYERS_TO_LOAD;": {
   "line": 35
  },
+ "besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/EthProtocolVersion.java@   * <p>Not advertised yet: the rest of the sparse blobpool is still arriving, and a peer that": {
+  "line": 52
+ },
+ "besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/EthProtocolVersion.java@/** eth/70 uses the same messages as eth/69 */": {
+  "line": 42
+ },
+ "besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/EthProtocolVersion.java@V68(68, Messages.ETH68),": {
+  "line": 35
+ },
+ "besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/EthProtocolVersion.java@V72(72, Messages.ETH72, false);": {
+  "line": 58
+ },
+ "besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/manager/EthPeers.java@this.shouldLimitRemoteConnections = maxRemotelyInitiatedConnections < peerUpperBound;": {
+  "line": 162
+ },
+ "besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/manager/EthProtocolManager.java@ethPeers.dispatchMessage(ethPeer, ethMessage, getSupportedProtocol());": {
+  "line": 302
+ },
+ "besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/manager/EthProtocolManager.java@} else if (!forkIdManager.peerCheck(forkId)) {": {
+  "line": 431
+ },
+ "besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/manager/PeerReputation.java@public static final int TIMEOUT_THRESHOLD = 5;": {
+  "line": 41
+ },
+ "besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/manager/peertask/PeerTaskExecutor.java@public class PeerTaskExecutor {": {
+  "line": 44
+ },
+ "besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/manager/snap/SnapProtocolManager.java@public class SnapProtocolManager implements ProtocolManager {": {
+  "line": 56
+ },
+ "besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/manager/snap/SnapServer.java@class SnapServer implements BesuEvents.InitialSyncCompletionListener {": {
+  "line": 71
+ },
  "besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/sync/SyncMode.java@// Download the chain and the state together, following the head through block access lists": {
   "line": 26
  },
@@ -275,6 +314,9 @@
  "besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/transactions/TransactionReplacementByFeeMarketRule.java@// if effective price is bumped by percent:": {
   "line": 70
  },
+ "besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/transactions/TransactionsMessageProcessor.java@transactionPool.addRemoteTransactions(freshTransactions);": {
+  "line": 106
+ },
  "besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/transactions/layered/LayeredPendingTransactions.java@candidateTxsByScore = prioritizedTransactions.getByScore();": {
   "line": 310
  },
@@ -302,8 +344,35 @@
  "besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/transactions/layered/package-info.java@ * that just drop it. When promoting to the prev layer Ready, only transactions that will not create": {
   "line": 81
  },
+ "besu:ethereum/p2p/src/main/java/org/hyperledger/besu/ethereum/p2p/config/DiscoveryMode.java@/** Run only DiscV5. Requires a secp256k1 node key; falls back to V4 if unsupported. */": {
+  "line": 22
+ },
+ "besu:ethereum/p2p/src/main/java/org/hyperledger/besu/ethereum/p2p/config/DiscoveryMode.java@return BOTH;": {
+  "line": 34
+ },
+ "besu:ethereum/p2p/src/main/java/org/hyperledger/besu/ethereum/p2p/config/RlpxConfiguration.java@public static final float DEFAULT_FRACTION_REMOTE_CONNECTIONS_ALLOWED = 0.6f;": {
+  "line": 29
+ },
+ "besu:ethereum/p2p/src/main/java/org/hyperledger/besu/ethereum/p2p/discovery/CompositePeerDiscoveryAgent.java@ * A {@link PeerDiscoveryAgent} that fans out to a V4 agent and/or a V5 agent, sharing a single UDP": {
+  "line": 35
+ },
+ "besu:ethereum/p2p/src/main/java/org/hyperledger/besu/ethereum/p2p/discovery/CompositePeerDiscoveryAgent.java@ * socket via {@link SharedDiscoveryTransport}. Either agent may be null:": {
+  "line": 36
+ },
+ "besu:ethereum/p2p/src/main/java/org/hyperledger/besu/ethereum/p2p/discovery/dns/DNSDaemon.java@public class DNSDaemon": {
+  "line": 30
+ },
+ "besu:ethereum/p2p/src/main/java/org/hyperledger/besu/ethereum/p2p/rlpx/RlpxAgent.java@import org.hyperledger.besu.ethereum.p2p.rlpx.connections.netty.NettyConnectionInitializer;": {
+  "line": 34
+ },
+ "besu:ethereum/p2p/src/main/java/org/hyperledger/besu/ethereum/p2p/rlpx/RlpxAgent.java@public class RlpxAgent {": {
+  "line": 67
+ },
  "erigon:cmd/txpool/main.go@Short: \"Launch external Transaction Pool instance - same as built-into Erigon, but as independent Process\",": {
   "line": 111
+ },
+ "erigon:cmd/utils/flags.go@Usage:   \"Enables the V4 discovery mechanism\",": {
+  "line": 684
  },
  "erigon:cmd/utils/flags.go@Usage: \"Disables downloader component\",": {
   "line": 824
@@ -470,6 +539,9 @@
  "erigon:execution/execmodule/forkchoice.go@tx, currentContext, err = e.pipelineExecutor.RunLoop(ctx, currentContext, tx, RunLoopConfig{": {
   "line": 647
  },
+ "erigon:execution/p2p/bbd.go@type BackwardBlockDownloader struct {": {
+  "line": 44
+ },
  "erigon:execution/protocol/rules/rules.go@func DefaultBlockPostValidation(header *types.Header,": {
   "line": 206
  },
@@ -521,8 +593,50 @@
  "erigon:node/cli/flags.go@archive: Keep the entire state history and all blocks,": {
   "line": 82
  },
+ "erigon:node/components/sentry/provider.go@// Create one GrpcServer per protocol version. Each instance keeps its own": {
+  "line": 261
+ },
  "erigon:node/ethconfig/config.go@ParallelStateFlushing:    true,": {
   "line": 87
+ },
+ "erigon:node/nodecfg/defaults.go@DiscoveryV4:     false,": {
+  "line": 55
+ },
+ "erigon:node/nodecfg/defaults.go@DiscoveryV5:     true,": {
+  "line": 56
+ },
+ "erigon:node/nodecfg/defaults.go@MaxPeers:        64,": {
+  "line": 52
+ },
+ "erigon:node/nodecfg/defaults.go@MaxPendingPeers: 1000,": {
+  "line": 53
+ },
+ "erigon:node/nodecfg/defaults.go@ProtocolVersion: []uint{direct.ETH69, direct.ETH70, direct.ETH71},": {
+  "line": 51
+ },
+ "erigon:p2p/rlpx/rlpx.go@// Package rlpx implements the RLPx transport protocol.": {
+  "line": 20
+ },
+ "erigon:p2p/sentry/eth_handshake.go@forkFilter := forkid.NewFilterFromForks(status.ForkData.HeightForks, status.ForkData.TimeForks, genesisHash, status.MaxBlockHeight, status.MaxBlockTime)": {
+  "line": 92
+ },
+ "erigon:p2p/sentry/sentry_grpc_server.go@disc, _ = setupDiscovery(ss.p2p.DiscoveryDNS)": {
+  "line": 723
+ },
+ "erigon:p2p/sentry/sentry_multi_client/sentry_multi_client.go@// Block download is handled by the execution layer (engine API), not over devp2p.": {
+  "line": 579
+ },
+ "erigon:p2p/sentry/sentry_multi_client/sentry_multi_client.go@Penalty: sentryproto.PenaltyKind_Kick, // TODO: Extend penalty kinds": {
+  "line": 563
+ },
+ "erigon:p2p/sentry/sentry_multi_client/sentry_multi_client.go@func (cs *MultiClient) handleInboundMessage(ctx context.Context, inreq *sentryproto.InboundMessage, sentry sentryproto.SentryClient) error {": {
+  "line": 573
+ },
+ "erigon:p2p/server.go@// connection, so v5 can read unhandled messages from v4.": {
+  "line": 527
+ },
+ "erigon:p2p/server.go@defaultDialRatio = 3": {
+  "line": 61
  },
  "erigon:rpc/jsonrpc/eth_accounts.go@func (api *APIImpl) GetBalance(": {
   "line": 74
@@ -541,6 +655,9 @@
  },
  "erigon:txnprovider/txpool/blob_store.go@bundles map[common.Hash]blobStoreEntry": {
   "line": 27
+ },
+ "erigon:txnprovider/txpool/fetch.go@// NewFetch creates a new fetch object that will work with given sentry clients. Since the": {
+  "line": 83
  },
  "erigon:txnprovider/txpool/pool.go@// Both tip and feecap need to be larger than previously to replace the transaction": {
   "line": 1853
@@ -806,6 +923,9 @@
  "geth:eth/api_backend.go@stateDb, err = b.eth.BlockChain().HistoricState(": {
   "line": 262
  },
+ "geth:eth/backend.go@dnsclient := dnsdisc.NewClient(dnsdisc.Config{})": {
+  "line": 562
+ },
  "geth:eth/backend.go@protos = append(protos, snap.MakeProtocols((*snapHandler)(s.handler), advertiseV2)...)": {
   "line": 468
  },
@@ -887,14 +1007,59 @@
  "geth:eth/handler.go@// - To a square root of all peers for non-blob transactions": {
   "line": 550
  },
+ "geth:eth/handler.go@// starts handling inbound messages. As `snap` is only a satellite protocol to": {
+  "line": 438
+ },
+ "geth:eth/handler.go@func (h *handler) runEthPeer(peer *eth.Peer, handler eth.Handler) error {": {
+  "line": 315
+ },
  "geth:eth/handler.go@txMaxBroadcastSize = 4096": {
   "line": 65
+ },
+ "geth:eth/handler_eth.go@hashes, err := h.txFetcher.Notify(peer.ID(), peer.Version(), packet.Types, packet.Sizes, packet.Hashes)": {
+  "line": 66
+ },
+ "geth:eth/handler_eth.go@return h.synced.Load()": {
+  "line": 57
+ },
+ "geth:eth/handler_snap.go@return h.downloader.DeliverSnapPacket(peer, packet)": {
+  "line": 49
+ },
+ "geth:eth/protocols/eth/dispatcher.go@// dispatchRequest schedules the request to the dispatcher for tracking and": {
+  "line": 136
+ },
+ "geth:eth/protocols/eth/handler.go@// peer. The remote connection is torn down upon returning any error.": {
+  "line": 263
+ },
+ "geth:eth/protocols/eth/handler.go@var eth72 = map[uint64]msgHandler{": {
+  "line": 244
+ },
+ "geth:eth/protocols/eth/handshake.go@func (p *Peer) Handshake(networkID uint64, chain forkid.Blockchain, rangeMsg BlockRangeUpdatePacket) error {": {
+  "line": 38
+ },
+ "geth:eth/protocols/eth/protocol.go@GetCellsMsg                   = 0x14": {
+  "line": 74
+ },
+ "geth:eth/protocols/eth/protocol.go@const maxMessageSize = 10 * 1024 * 1024": {
+  "line": 52
+ },
+ "geth:eth/protocols/eth/protocol.go@var ProtocolVersions = []uint{ETH72, ETH71, ETH70, ETH69}": {
+  "line": 45
+ },
+ "geth:eth/protocols/snap/handler.go@softResponseLimit = 2 * 1024 * 1024": {
+  "line": 32
  },
  "geth:eth/protocols/snap/protocol.go@// different protocol versions. snap/2 adds GetAccessLists/AccessLists (0x08/0x09).": {
   "line": 44
  },
+ "geth:eth/protocols/snap/protocol.go@GetAccessListsMsg   = 0x08": {
+  "line": 59
+ },
  "geth:eth/protocols/snap/protocol.go@GetAccountRangeMsg  = 0x00": {
   "line": 51
+ },
+ "geth:eth/protocols/snap/protocol.go@var ProtocolVersions = []uint{SNAP2, SNAP1}": {
+  "line": 41
  },
  "geth:eth/protocols/snap/sync.go@// healTask represents the sync task for healing the snap-synced chunk boundaries.": {
   "line": 370
@@ -937,6 +1102,45 @@
  },
  "geth:node/database.go@Defaulting to pebble as the backing database": {
   "line": 100
+ },
+ "geth:node/defaults.go@DiscoveryV5: true,": {
+  "line": 77
+ },
+ "geth:node/defaults.go@MaxPeers:    50,": {
+  "line": 74
+ },
+ "geth:p2p/discover/table.go@bucketSize      = 16 // Kademlia bucket size": {
+  "line": 46
+ },
+ "geth:p2p/discover/v4_udp.go@// UDPv4 implements the v4 wire protocol.": {
+  "line": 67
+ },
+ "geth:p2p/discover/v5_udp.go@// UDPv5 is the implementation of protocol version 5.": {
+  "line": 72
+ },
+ "geth:p2p/rlpx/rlpx.go@// Package rlpx implements the RLPx transport protocol.": {
+  "line": 17
+ },
+ "geth:p2p/server.go@// connection, so v5 can read unhandled messages from v4.": {
+  "line": 437
+ },
+ "geth:p2p/server.go@defaultDialRatio       = 3": {
+  "line": 50
+ },
+ "geth:p2p/server.go@defaultMaxPendingPeers = 50": {
+  "line": 49
+ },
+ "geth:p2p/server.go@inboundThrottleTime = 30 * time.Second": {
+  "line": 53
+ },
+ "geth:p2p/server.go@limit = srv.MaxPeers / defaultDialRatio": {
+  "line": 531
+ },
+ "geth:p2p/server.go@srv.discmix = enode.NewFairMix(0)": {
+  "line": 421
+ },
+ "geth:params/bootnodes.go@const dnsPrefix = \"enrtree://AKA3AM6LPBYEUDMVNU3BSVQJ5AD45Y7YPOHJLEF6W26QOE4VTUDPE@\"": {
+  "line": 98
  },
  "geth:params/network_params.go@FullImmutabilityThreshold = 90000": {
   "line": 27
@@ -984,6 +1188,9 @@
   "line": 317
  },
  "nethermind:src/Nethermind/Nethermind.Blockchain/Synchronization/ISyncConfig.cs@Default is to enable on halfpath layout.": {
+  "line": 169
+ },
+ "nethermind:src/Nethermind/Nethermind.Blockchain/Synchronization/ISyncConfig.cs@[ConfigItem(Description = \"_Technical._ Whether to enable snap serving. WARNING: Very slow on hash db layout. Default is to enable on halfpath layout.\", DefaultValue = \"null\", HiddenFromDocs = true)]": {
   "line": 169
  },
  "nethermind:src/Nethermind/Nethermind.Blockchain/Synchronization/ISyncConfig.cs@[ConfigItem(Description = \"_Technical._ Whether to heal the state left by Snap sync using block access lists instead of trie nodes. Only applies to the flat state layout.\", DefaultValue = \"true\", HiddenFromDocs = true)]": {
@@ -1049,6 +1256,9 @@
  "nethermind:src/Nethermind/Nethermind.Db/IFlatDbConfig.cs@A node that already has a patricia-trie state DB keeps using it regardless of this setting": {
   "line": 19
  },
+ "nethermind:src/Nethermind/Nethermind.Init/Modules/DiscoveryModule.cs@networkConfig.DiscoveryDns = $\"enrtree://{EthDiscoTreeSigner}@all.{chainName}.ethdisco.net\";": {
+  "line": 80
+ },
  "nethermind:src/Nethermind/Nethermind.JsonRpc/Modules/Eth/EthRpcModule.cs@public Task<ResultWrapper<UInt256?>> eth_getBalance(": {
   "line": 188
  },
@@ -1091,14 +1301,80 @@
  "nethermind:src/Nethermind/Nethermind.Merge.Plugin/MergeConfig.cs@public const int DefaultNewPayloadBlockProcessingTimeout = 7000;": {
   "line": 34
  },
+ "nethermind:src/Nethermind/Nethermind.Merge.Plugin/MergeP2PCapabilityResolver.cs@capabilities.Add(new Capability(Protocol.Eth, 72));": {
+  "line": 80
+ },
+ "nethermind:src/Nethermind/Nethermind.Network.Discovery/CompositeDiscoveryApp.cs@if ((discoveryConfig.DiscoveryVersion & DiscoveryVersion.V4) != 0)": {
+  "line": 72
+ },
+ "nethermind:src/Nethermind/Nethermind.Network.Discovery/CompositeDiscoveryApp.cs@if ((discoveryConfig.DiscoveryVersion & DiscoveryVersion.V5) != 0)": {
+  "line": 77
+ },
+ "nethermind:src/Nethermind/Nethermind.Network.Discovery/DiscoveryConfig.cs@public DiscoveryVersion DiscoveryVersion { get; set; } = DiscoveryVersion.V4;": {
+  "line": 52
+ },
+ "nethermind:src/Nethermind/Nethermind.Network.Discovery/DiscoveryConfig.cs@public int BucketSize { get; set; } = 16;": {
+  "line": 10
+ },
+ "nethermind:src/Nethermind/Nethermind.Network.Discovery/Discv5/DiscoveryV5App.cs@public sealed class DiscoveryV5App : KademliaDiscoveryApp": {
+  "line": 30
+ },
+ "nethermind:src/Nethermind/Nethermind.Network.Stats/NodeStatsManager.cs@.OrderBy(n => n.Value.CurrentNodeReputation(utcNow))": {
+  "line": 49
+ },
+ "nethermind:src/Nethermind/Nethermind.Network/Config/NetworkConfig.cs@public int DiscoveryPort { get; set; } = 30303;": {
+  "line": 46
+ },
+ "nethermind:src/Nethermind/Nethermind.Network/Config/NetworkConfig.cs@public int MaxActivePeers { get; set; } = 50;": {
+  "line": 32
+ },
+ "nethermind:src/Nethermind/Nethermind.Network/Config/NetworkConfig.cs@public int MaxOutgoingConnectPerSec { get; set; } = 20;": {
+  "line": 50
+ },
+ "nethermind:src/Nethermind/Nethermind.Network/DefaultP2PCapabilityResolver.cs@public void Resolve(ISet<Capability> capabilities) => capabilities.Add(new Capability(Protocol.Eth, 68));": {
+  "line": 22
+ },
+ "nethermind:src/Nethermind/Nethermind.Network/P2P/ProtocolHandlers/SyncPeerProtocolHandlerBase.cs@public abstract class SyncPeerProtocolHandlerBase : ZeroProtocolHandlerBase, ISyncPeer": {
+  "line": 30
+ },
+ "nethermind:src/Nethermind/Nethermind.Network/P2P/Subprotocols/Eth/V62/Eth62ProtocolHandler.cs@_floodController.Report(accepted);": {
+  "line": 405
+ },
+ "nethermind:src/Nethermind/Nethermind.Network/P2P/Subprotocols/Eth/V62/Eth62ProtocolHandler.cs@protected override bool HandleMessageCore(ZeroPacket message)": {
+  "line": 113
+ },
  "nethermind:src/Nethermind/Nethermind.Network/P2P/Subprotocols/Eth/V68/Eth68ProtocolHandler.cs@if (tx.CanBeBroadcast())": {
   "line": 363
+ },
+ "nethermind:src/Nethermind/Nethermind.Network/P2P/Subprotocols/Snap/V2/Snap2ProtocolHandler.cs@public class Snap2ProtocolHandler : Snap1ProtocolHandler, ISnapSyncPeer, IStaticProtocolInfo": {
+  "line": 23
+ },
+ "nethermind:src/Nethermind/Nethermind.Network/PeerManager.cs@private int AvailableActivePeersCount => MaxActivePeers - _peerPool.ActivePeers.Count;": {
+  "line": 116
+ },
+ "nethermind:src/Nethermind/Nethermind.Network/ProtocolValidator.cs@return Disconnect(session, DisconnectReason.MissingForkId, CompatibilityValidationType.MissingForkId, \"missing fork id\");": {
+  "line": 96
+ },
+ "nethermind:src/Nethermind/Nethermind.Network/Rlpx/RlpxHost.cs@public class RlpxHost : IRlpxHost, ISessionActivityObserver": {
+  "line": 34
+ },
+ "nethermind:src/Nethermind/Nethermind.Network/Rlpx/RlpxHost.cs@using DotNetty.Transport.Bootstrapping;": {
+  "line": 16
  },
  "nethermind:src/Nethermind/Nethermind.Network/SnapP2PCapabilityResolver.cs@// snap/2 drops GetTrieNodes/TrieNodes (EIP-8189). Only advertise it once we no longer need": {
   "line": 69
  },
+ "nethermind:src/Nethermind/Nethermind.Network/SnapP2PCapabilityResolver.cs@/// Advertises snap while the node serves snap data or still needs to snap-sync its own state; snap/2 is": {
+  "line": 17
+ },
+ "nethermind:src/Nethermind/Nethermind.Network/SnapP2PCapabilityResolver.cs@/// only added once BALs are active on the chain and trie nodes are no longer needed to finish syncing.": {
+  "line": 18
+ },
  "nethermind:src/Nethermind/Nethermind.Runner/configs/mainnet.json@\"AncientBodiesBarrier\": 24600000": {
   "line": 18
+ },
+ "nethermind:src/Nethermind/Nethermind.Runner/configs/mainnet.json@\"DiscoveryVersion\": \"All\"": {
+  "line": 42
  },
  "nethermind:src/Nethermind/Nethermind.Runner/configs/mainnet.json@\"PivotNumber\": 26014000,": {
   "line": 13
@@ -1204,6 +1480,9 @@
  },
  "nethermind:src/Nethermind/Nethermind.Synchronization/ParallelSync/SyncMode.cs@/// Waiting for Forkchoice message from Consensus Layer to update pivot block": {
   "line": 63
+ },
+ "nethermind:src/Nethermind/Nethermind.Synchronization/Peers/SyncPeerPool.cs@///     Eth sync peer pool is capable of returning a sync peer allocation that is best suited for the requesting": {
+  "line": 33
  },
  "nethermind:src/Nethermind/Nethermind.Synchronization/SnapSync/IBalHealing.cs@/// <summary>Heals the mixed flat state left by snap sync by rebuilding its trie and replaying block access lists onto it.</summary>": {
   "line": 11
@@ -1451,6 +1730,66 @@
  "reth:crates/ethereum/payload/src/lib.rs@let mut best_txs = best_txs(BestTransactionsAttributes::new(base_fee, blob_fee));": {
   "line": 242
  },
+ "reth:crates/net/discv4/src/lib.rs@//! Discovery v4 implementation: <https://github.com/ethereum/devp2p/blob/master/discv4.md>": {
+  "line": 1
+ },
+ "reth:crates/net/discv4/src/lib.rs@pub const DEFAULT_DISCOVERY_PORT: u16 = 30303;": {
+  "line": 97
+ },
+ "reth:crates/net/discv5/src/config.rs@pub const DEFAULT_DISCOVERY_V5_PORT: u16 = 9200;": {
+  "line": 32
+ },
+ "reth:crates/net/discv5/src/lib.rs@//! Wrapper around [`discv5::Discv5`].": {
+  "line": 1
+ },
+ "reth:crates/net/dns/src/lib.rs@//! Implementation of [EIP-1459](https://eips.ethereum.org/EIPS/eip-1459) Node Discovery via DNS.": {
+  "line": 1
+ },
+ "reth:crates/net/ecies/src/lib.rs@//! `RLPx` ECIES framed transport protocol.": {
+  "line": 1
+ },
+ "reth:crates/net/eth-wire-types/src/version.rs@&[Self::Eth71, Self::Eth70, Self::Eth69, Self::Eth68, Self::Eth67, Self::Eth66];": {
+  "line": 54
+ },
+ "reth:crates/net/eth-wire-types/src/version.rs@pub const LATEST: Self = Self::Eth71;": {
+  "line": 50
+ },
+ "reth:crates/net/eth-wire/src/handshake.rs@.validate(their_status_message.forkid())": {
+  "line": 176
+ },
+ "reth:crates/net/eth-wire/src/hello.rs@EthVersion::ALL_VERSIONS.iter().copied().map(Into::into).collect()": {
+  "line": 235
+ },
+ "reth:crates/net/network-types/src/peers/config.rs@pub const DEFAULT_MAX_COUNT_CONCURRENT_OUTBOUND_DIALS: usize = 30;": {
+  "line": 19
+ },
+ "reth:crates/net/network-types/src/peers/config.rs@pub const DEFAULT_MAX_COUNT_PEERS_INBOUND: u32 = 30;": {
+  "line": 14
+ },
+ "reth:crates/net/network-types/src/peers/config.rs@pub const DEFAULT_MAX_COUNT_PEERS_OUTBOUND: u32 = 100;": {
+  "line": 11
+ },
+ "reth:crates/net/network-types/src/peers/reputation.rs@pub const BANNED_REPUTATION: i32 = 50 * REPUTATION_UNIT;": {
+  "line": 10
+ },
+ "reth:crates/net/network/src/config.rs@/// Whether to advertise the `snap/2` satellite protocol (EIP-8189) in the handshake.": {
+  "line": 237
+ },
+ "reth:crates/net/network/src/config.rs@snap_enabled: false,": {
+  "line": 282
+ },
+ "reth:crates/net/network/src/eth_requests.rs@/// Manages eth related requests on top of the p2p network.": {
+  "line": 121
+ },
+ "reth:crates/net/network/src/fetch/mod.rs@/// This type is hooked into the staged sync pipeline and delegates download request to available": {
+  "line": 45
+ },
+ "reth:crates/net/network/src/lib.rs@//!    - `Discovery Task`: is a spawned [`Discv4`](reth_discv4::Discv4) future that handles peer": {
+  "line": 28
+ },
+ "reth:crates/net/network/src/swarm.rs@/// The [`ConnectionListener`] yields incoming [`TcpStream`]s from peers that are spawned as session": {
+  "line": 37
+ },
  "reth:crates/net/network/src/transactions/config.rs@Self::Sqrt => (peer_count as f64).sqrt().round() as usize,": {
   "line": 90
  },
@@ -1459,6 +1798,12 @@
  },
  "reth:crates/net/network/src/transactions/mod.rs@/// Note: EIP-4844 are disallowed from being broadcast in full and are only ever sent as hashes": {
   "line": 973
+ },
+ "reth:crates/net/network/src/transactions/mod.rs@if self.network.is_initially_syncing() {": {
+  "line": 661
+ },
+ "reth:crates/net/network/src/transactions/mod.rs@let res = pool.add_external_transactions(new_txs).await;": {
+  "line": 1488
  },
  "reth:crates/node/builder/src/components/pool.rs@Ok(reth_transaction_pool::blobstore::DiskFileBlobStore::open(data_dir.blobstore(), config)?)": {
   "line": 230
@@ -1474,6 +1819,12 @@
  },
  "reth:crates/node/core/src/args/network.rs@/// it, and uses the staged pipeline while the chain head predates block access lists.": {
   "line": 245
+ },
+ "reth:crates/node/core/src/args/network.rs@disable_discv5_discovery: false,": {
+  "line": 911
+ },
+ "reth:crates/node/core/src/args/network.rs@disable_dns_discovery: false,": {
+  "line": 909
  },
  "reth:crates/node/core/src/args/pruning.rs@account_history: Some(PruneMode::Distance(MINIMUM_UNWIND_SAFE_DISTANCE)),": {
   "line": 74
