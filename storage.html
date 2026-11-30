@@ -162,7 +162,7 @@
         <td data-client="erigon">history files + inverted indexes, by transaction number</td>
         <td data-client="reth">history index → changesets → current state</td>
         <td data-client="ethrex">in-memory layers and the disk tip only; the reverse-diff journal back to finality is for deep reorgs, not reads <a class="src src-ethrex" href="https://github.com/lambdaclass/ethrex/blob/9a1184a9d94b4db0221ce7b980d9c71ac558aeb0/crates/storage/journal.rs#L3" title="ethrex v32.0.0 · crates/storage/journal.rs line 3">journal.rs</a> <a class="src src-ethrex" href="https://github.com/lambdaclass/ethrex/blob/9a1184a9d94b4db0221ce7b980d9c71ac558aeb0/crates/storage/store.rs#L4587" title="ethrex v32.0.0 · crates/storage/store.rs line 4587">store.rs</a></td>
-        <td data-client="nimbus">the in-memory frames above the base <a class="src src-nimbus" href="https://github.com/status-im/nimbus-eth1/blob/721918411e26d0a73f33d69d4967be9b84bccf59/execution_chain/core/chain/forked_chain.nim#L180" title="Nimbus v0.4.4 · execution_chain/core/chain/forked_chain.nim line 180">forked_chain.nim</a>; older: <span class="unsure">not traced</span></td></tr>
+        <td data-client="nimbus">the in-memory frames above the base <a class="src src-nimbus" href="https://github.com/status-im/nimbus-eth1/blob/721918411e26d0a73f33d69d4967be9b84bccf59/execution_chain/core/chain/forked_chain.nim#L180" title="Nimbus v0.4.4 · execution_chain/core/chain/forked_chain.nim line 180">forked_chain.nim</a>; below the base, RPC answers "Historical data not available" <a class="src src-nimbus" href="https://github.com/status-im/nimbus-eth1/blob/721918411e26d0a73f33d69d4967be9b84bccf59/execution_chain/rpc/server_api.nim#L112" title="Nimbus v0.4.4 · execution_chain/rpc/server_api.nim line 112">server_api.nim</a></td></tr>
       <tr><th>Default retention</th>
         <td data-client="geth">full node; state history for 90,000 blocks</td>
         <td data-client="nethermind">full node; flat history off</td>
@@ -170,7 +170,7 @@
         <td data-client="erigon"><code>--prune.mode=full</code></td>
         <td data-client="reth">archive unless <code>--full</code> or <code>--minimal</code></td>
         <td data-client="ethrex">about 128 blocks of state; no archive mode. Journal entries above finality are kept, the rest pruned <a class="src src-ethrex" href="https://github.com/lambdaclass/ethrex/blob/9a1184a9d94b4db0221ce7b980d9c71ac558aeb0/cmd/ethrex/cli.rs#L147" title="ethrex v32.0.0 · cmd/ethrex/cli.rs line 147">cli.rs</a> <a class="src src-ethrex" href="https://github.com/lambdaclass/ethrex/blob/9a1184a9d94b4db0221ce7b980d9c71ac558aeb0/crates/storage/store.rs#L1938" title="ethrex v32.0.0 · crates/storage/store.rs line 1938">store.rs</a></td>
-        <td data-client="nimbus"><span class="unsure">not traced</span></td></tr>
+        <td data-client="nimbus">state from the base (at least 128 blocks back) up; no archive mode found. Bodies and receipts kept unless <code>--prune</code> <a class="src src-nimbus" href="https://github.com/status-im/nimbus-eth1/blob/721918411e26d0a73f33d69d4967be9b84bccf59/execution_chain/conf.nim#L535" title="Nimbus v0.4.4 · execution_chain/conf.nim line 535">conf.nim</a></td></tr>
     </tbody>
   </table>
   </div><figcaption>Summary only. Geth to Reth cells are sourced in the sections below; ethrex and Nimbus cells link their sources here, as the rest of the page covers only the first five.</figcaption></figure>
