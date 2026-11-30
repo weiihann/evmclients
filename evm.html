@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The EVM: interpreter dispatch, gas, state access, precompiles, parallel execution and tracing in five Ethereum execution clients</title>
+<meta name="description" content="How Geth, Nethermind, Besu, Erigon and Reth run EVM bytecode: dispatch loops, gas metering, state caches during execution, precompile libraries, parallel and speculative execution, and tracing hooks. Pinned source links.">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0b0f" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="./">evm<span>clients</span></a>
+    <nav class="nav"><a href="./" data-page="index.html">Overview</a><a href="storage.html" data-page="storage.html">Storage</a><a href="state-root.html" data-page="state-root.html">State root</a><a href="block-import.html" data-page="block-import.html">Block import</a><a href="sync.html" data-page="sync.html">Sync</a><a href="txpool.html" data-page="txpool.html">Txpool</a><a href="networking.html" data-page="networking.html">Networking</a><a href="evm.html" data-page="evm.html" aria-current="page">EVM</a></nav>
+  </div>
+</header>
+<main class="wrap">
+
+<div class="hero">
+  <div class="kicker">Deep dive 07 · The EVM</div>
+  <h1>Running the bytecode</h1>
+  <p class="lede">Every client executes the same opcodes with the same gas schedule, and a single wrong result is a consensus failure. The engineering around that fixed core differs a lot: how an opcode is dispatched, whether tracing costs anything when it is off, which C, Go or Rust library does the elliptic-curve math, how state reads are cached, and whether transactions in a block run in parallel. This page follows one opcode from fetch to state write in each client.</p>
+  <ul class="toc">
+    <li><a href="#stack">01 · The execution stack</a></li>
+    <li><a href="#glance">02 · At a glance</a></li>
+    <li><a href="#dispatch">03 · Interpreter design and dispatch</a></li>
+    <li><a href="#gas">04 · Gas accounting</a></li>
+    <li><a href="#state">05 · State access and caching</a></li>
+    <li><a href="#precompiles">06 · Precompiles and their libraries</a></li>
+    <li><a href="#parallel">07 · Parallel and speculative execution</a></li>
+    <li><a href="#tracing">08 · Tracing hooks</a></li>
+    <li><a href="#differ">09 · What actually differs</a></li>
+  </ul>
+</div>
+<section id="stack">
+  <div class="eyebrow">01 · The execution stack</div>
+  <h2>From a block to one opcode and back</h2>
+  <div class="prose"><p>The layers are the same everywhere. A block executor feeds transactions to a transaction processor, which checks nonce and balance, charges intrinsic gas and opens the first call frame. Each frame runs an interpreter loop over the contract code. The loop reads and writes state through a host interface backed by a journal (so a revert can undo a frame) and by several layers of cache in front of the database. Precompiles and tracers hang off the side.</p><p>Reth does not contain its own interpreter. At v2.11.0 it depends on <b>evm2</b>, a separate repository (<code>alloy-rs/evm2</code>) pinned by git revision in Reth's workspace manifest. Links marked "evm2" point into that repository at the pinned revision. Reth's earlier EVM, revm, is not in the dependency tree of this release.</p></div>
+  <div class="legend"><span class="lg-mem">in memory</span><span class="lg-disk">on disk</span></div>
+  <figure><div class="fig">
+    <svg class="arch" viewBox="0 0 960 520" role="img" aria-label="EVM execution stack from block executor through interpreter loop to state caches and database">
+      <defs><marker id="ah17" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
+      <rect class="bx" x="200" y="16" width="560" height="50" rx="8"/><text x="480" y="38" text-anchor="middle">block executor</text><text class="s" x="480" y="56" text-anchor="middle">system calls, then each tx in order (or in parallel, section 07)</text>
+      <rect class="bx" x="200" y="88" width="560" height="50" rx="8"/><text x="480" y="110" text-anchor="middle">transaction processor</text><text class="s" x="480" y="128" text-anchor="middle">nonce, balance, intrinsic gas, warm access list, refunds, fees</text>
+      <rect class="bx hl" x="200" y="160" width="560" height="150" rx="10"/><text x="480" y="184" text-anchor="middle">call frame → interpreter loop</text>
+      <rect class="bx mem" x="222" y="198" width="120" height="44" rx="6"/><text x="282" y="225" text-anchor="middle">fetch opcode</text>
+      <rect class="bx mem" x="358" y="198" width="120" height="44" rx="6"/><text x="418" y="218" text-anchor="middle">stack check</text><text class="s" x="418" y="234" text-anchor="middle">under/overflow</text>
+      <rect class="bx mem" x="494" y="198" width="120" height="44" rx="6"/><text x="554" y="218" text-anchor="middle">charge gas</text><text class="s" x="554" y="234" text-anchor="middle">static + dynamic</text>
+      <rect class="bx mem" x="630" y="198" width="110" height="44" rx="6"/><text x="685" y="225" text-anchor="middle">execute</text>
+      <path class="ar" d="M342 220H356" marker-end="url(#ah17)"/><path class="ar" d="M478 220H492" marker-end="url(#ah17)"/><path class="ar" d="M614 220H628" marker-end="url(#ah17)"/>
+      <path class="ar d" d="M685 242V262H282V244" marker-end="url(#ah17)"/><text class="s" x="480" y="282" text-anchor="middle">next pc · CALL/CREATE opens a child frame (recursion or an explicit frame stack)</text>
+      <rect class="bx ext" x="30" y="160" width="150" height="70" rx="8"/><text x="105" y="188" text-anchor="middle">precompiles</text><text class="s" x="105" y="206" text-anchor="middle">native crypto libs</text>
+      <rect class="bx ext" x="780" y="160" width="150" height="70" rx="8"/><text x="855" y="188" text-anchor="middle">tracer hooks</text><text class="s" x="855" y="206" text-anchor="middle">opcode, call, state</text>
+      <path class="ar d" d="M200 195H182" marker-end="url(#ah17)"/><path class="ar d" d="M760 195H778" marker-end="url(#ah17)"/>
+      <rect class="bx mem" x="200" y="332" width="560" height="50" rx="8"/><text x="480" y="354" text-anchor="middle">host / world-state view</text><text class="s" x="480" y="372" text-anchor="middle">journal for reverts · warm/cold sets · transient storage · per-tx dirty values</text>
+      <rect class="bx mem" x="200" y="404" width="560" height="44" rx="8"/><text x="480" y="424" text-anchor="middle">block-level and shared caches</text><text class="s" x="480" y="440" text-anchor="middle">accounts, slots, code, jumpdest analysis, precompile results, prewarmed values</text>
+      <rect class="bx disk" x="200" y="470" width="560" height="40" rx="8"/><text x="480" y="495" text-anchor="middle">state database (see the storage page)</text>
+      <path class="ar" d="M480 66V86" marker-end="url(#ah17)"/><path class="ar" d="M480 138V158" marker-end="url(#ah17)"/><path class="ar" d="M480 310V330" marker-end="url(#ah17)"/><path class="ar" d="M480 382V402" marker-end="url(#ah17)"/><path class="ar" d="M480 448V468" marker-end="url(#ah17)"/>
+    </svg>
+  </div><figcaption>The shared shape. The black-bordered box is the hot loop this page compares.</figcaption></figure>
+</section>
+<section id="glance">
+  <div class="eyebrow">02 · At a glance</div>
+  <h2>Five interpreters</h2>
+  <div class="chips">
+    <button class="chip" data-focus-client="all" aria-pressed="true">all</button>
+    <button class="chip c-geth" data-focus-client="geth">geth</button>
+    <button class="chip c-nethermind" data-focus-client="nethermind">nethermind</button>
+    <button class="chip c-besu" data-focus-client="besu">besu</button>
+    <button class="chip c-erigon" data-focus-client="erigon">erigon</button>
+    <button class="chip c-reth" data-focus-client="reth">reth</button>
+  </div>
+  <figure><div class="fig">
+  <table class="tbl">
+    <thead><tr><th></th>
+      <th class="c-geth" data-client="geth"><span class="dot"></span>Geth</th>
+      <th class="c-nethermind" data-client="nethermind"><span class="dot"></span>Nethermind</th>
+      <th class="c-besu" data-client="besu"><span class="dot"></span>Besu</th>
+      <th class="c-erigon" data-client="erigon"><span class="dot"></span>Erigon</th>
+      <th class="c-reth" data-client="reth"><span class="dot"></span>Reth</th></tr></thead>
+    <tbody>
+    <tr><th>EVM code lives in</th>
+      <td data-client="geth"><code>core/vm</code> <a class="src src-geth" href="https://github.com/ethereum/go-ethereum/blob/1df30b18d9ed35ee9d28ffd4648442c2204554ad/core/vm/interpreter.go#L96" title="Geth v1.17.10 · core/vm/interpreter.go line 96">interpreter.go</a></td>
+      <td data-client="nethermind"><code>Nethermind.Evm</code> <a class="src src-nethermind" href="https://github.com/NethermindEth/nethermind/blob/be201120899ea9cdaab1444b89878c56d1a5a4ad/src/Nethermind/Nethermind.Evm/VirtualMachine.cs#L536" title="Nethermind 2.2.2 · src/Nethermind/Nethermind.Evm/VirtualMachine.cs line 536">VirtualMachine.cs</a></td>
+      <td data-client="besu"><code>evm</code> module <a class="src src-besu" href="https://github.com/hyperledger/besu/blob/88978bb4849f97fc0413636d243bbbe0b90c47f1/evm/src/main/java/org/hyperledger/besu/evm/EVM.java#L303" title="Besu 26.11.3 · evm/src/main/java/org/hyperledger/besu/evm/EVM.java line 303">EVM.java</a></td>
+      <td data-client="erigon"><code>execution/vm</code>, a Geth fork <a class="src src-erigon" href="https://github.com/erigontech/erigon/blob/8a3f3b2c7a34429f101e9a9d05b861120c8e4d77/execution/vm/interpreter.go#L475" title="Erigon v3.8.2 · execution/vm/interpreter.go line 475">interpreter.go</a></td>
+      <td data-client="reth">external crate evm2 <a class="src src-reth" href="https://github.com/paradigmxyz/reth/blob/b9abbcc1b982755baa9021e6874e2e58936ca65f/Cargo.toml#L437" title="Reth v2.11.0 · Cargo.toml line 437">Cargo.toml</a></td></tr>
+    <tr><th>Dispatch</th>
+      <td data-client="geth">generated <code>switch</code> for hot opcodes, table for the rest</td>
+      <td data-client="nethermind">tail-call chain of function pointers</td>
+      <td data-client="besu"><code>switch</code> for common opcodes, <code>Operation</code> object for the rest</td>
+      <td data-client="erigon">generated fast-path <code>switch</code> + table</td>
+      <td data-client="reth">tail calls on nightly Rust, packed table otherwise</td></tr>
+    <tr><th>Nested calls</th>
+      <td data-client="geth">recursive: CALL runs <code>evm.Run</code> again <a class="src src-geth" href="https://github.com/ethereum/go-ethereum/blob/1df30b18d9ed35ee9d28ffd4648442c2204554ad/core/vm/evm.go#L344" title="Geth v1.17.10 · core/vm/evm.go line 344">evm.go</a></td>
+      <td data-client="nethermind">explicit frame stack; a CALL suspends the frame <a class="src src-nethermind" href="https://github.com/NethermindEth/nethermind/blob/be201120899ea9cdaab1444b89878c56d1a5a4ad/src/Nethermind/Nethermind.Evm/VirtualMachine.cs#L1044" title="Nethermind 2.2.2 · src/Nethermind/Nethermind.Evm/VirtualMachine.cs line 1044">VirtualMachine.cs</a></td>
+      <td data-client="besu">explicit <code>MessageFrame</code> deque <a class="src src-besu" href="https://github.com/hyperledger/besu/blob/88978bb4849f97fc0413636d243bbbe0b90c47f1/ethereum/core/src/main/java/org/hyperledger/besu/ethereum/mainnet/MainnetTransactionProcessor.java#L473" title="Besu 26.11.3 · ethereum/core/src/main/java/org/hyperledger/besu/ethereum/mainnet/MainnetTransactionProcessor.java line 473">MainnetTransactionProcessor.java</a></td>
+      <td data-client="erigon">recursive, as Geth <a class="src src-erigon" href="https://github.com/erigontech/erigon/blob/8a3f3b2c7a34429f101e9a9d05b861120c8e4d77/execution/vm/evm.go#L472" title="Erigon v3.8.2 · execution/vm/evm.go line 472">evm.go</a></td>
+      <td data-client="reth">recursive dispatch per nested frame <a class="src src-rethevm" href="https://github.com/alloy-rs/evm2/blob/66687c18b34d3bdbb899f5eb7605070615c03475/crates/evm2/src/interpreter/runtime.rs#L614" title="evm2 (Reth's EVM) 66687c1 · crates/evm2/src/interpreter/runtime.rs line 614">runtime.rs</a></td></tr>
+    <tr><th>JIT</th>
+      <td data-client="geth">no</td>
+      <td data-client="nethermind">no</td>
+      <td data-client="besu">no</td>
+      <td data-client="erigon">no</td>
+      <td data-client="reth">LLVM JIT built into the default binary, <b>off</b> unless <code>--jit</code> <a class="src src-reth" href="https://github.com/paradigmxyz/reth/blob/b9abbcc1b982755baa9021e6874e2e58936ca65f/crates/node/core/src/args/jit.rs#L12" title="Reth v2.11.0 · crates/node/core/src/args/jit.rs line 12">args/jit.rs</a></td></tr>
+    <tr><th>Parallel tx execution</th>
+      <td data-client="geth">with a block access list (Amsterdam)</td>
+      <td data-client="nethermind">with a block access list</td>
+      <td data-client="besu">optimistic, on by default for Bonsai; BAL-driven when present</td>
+      <td data-client="erigon"><b>on by default</b>, Block-STM-style version map</td>
+      <td data-client="reth">with a block access list</td></tr>
+    <tr><th>Precompile result cache</th>
+      <td data-client="geth">on; <code>--cache.noprecompile</code> disables <a class="src src-geth" href="https://github.com/ethereum/go-ethereum/blob/1df30b18d9ed35ee9d28ffd4648442c2204554ad/cmd/utils/flags.go#L539" title="Geth v1.17.10 · cmd/utils/flags.go line 539">flags.go</a></td>
+      <td data-client="nethermind">on, 32 MB budget <a class="src src-nethermind" href="https://github.com/NethermindEth/nethermind/blob/be201120899ea9cdaab1444b89878c56d1a5a4ad/src/Nethermind/Nethermind.Config/IBlocksConfig.cs#L47" title="Nethermind 2.2.2 · src/Nethermind/Nethermind.Config/IBlocksConfig.cs line 47">IBlocksConfig.cs</a></td>
+      <td data-client="besu"><b>off</b>; <code>--cache-precompiles</code> <a class="src src-besu" href="https://github.com/hyperledger/besu/blob/88978bb4849f97fc0413636d243bbbe0b90c47f1/app/src/main/java/org/hyperledger/besu/cli/BesuCommand.java#L708" title="Besu 26.11.3 · app/src/main/java/org/hyperledger/besu/cli/BesuCommand.java line 708">BesuCommand.java</a></td>
+      <td data-client="erigon"><span class="unsure">not traced</span></td>
+      <td data-client="reth">on <a class="src src-reth" href="https://github.com/paradigmxyz/reth/blob/b9abbcc1b982755baa9021e6874e2e58936ca65f/crates/node/core/src/args/engine.rs#L281" title="Reth v2.11.0 · crates/node/core/src/args/engine.rs line 281">args/engine.rs</a></td></tr>
+    </tbody>
+  </table>
+  </div><figcaption>Defaults at the pinned releases. Section 07 explains each parallel mode.</figcaption></figure>
+</section>
+<section id="dispatch">
+  <div class="eyebrow">03 · Interpreter design and dispatch</div>
+  <h2>Getting from one opcode to the next</h2>
+  <div class="prose"><p>A naive interpreter loads the opcode, looks it up in a 256-entry table and makes an indirect call. That indirect call is hard for the CPU to predict, and it blocks inlining. Each client attacks it differently. Three of them now keep <b>two loops</b>: a fast one with tracing compiled out, and a slower one that calls the tracer before and after each opcode.</p></div>
+  <figure><div class="fig">
+    <svg class="arch" viewBox="0 0 960 300" role="img" aria-label="Three dispatch styles: table loop, switch fast path, tail-call chain">
+      <defs><marker id="ah18" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
+      <rect class="bx" x="20" y="20" width="290" height="260" rx="10"/><text x="165" y="46" text-anchor="middle">table loop</text>
+      <rect class="bx mem" x="50" y="66" width="230" height="40" rx="6"/><text x="165" y="91" text-anchor="middle">op = code[pc]</text>
+      <rect class="bx mem" x="50" y="126" width="230" height="40" rx="6"/><text x="165" y="151" text-anchor="middle">table[op].execute()  · indirect</text>
+      <rect class="bx mem" x="50" y="186" width="230" height="40" rx="6"/><text x="165" y="211" text-anchor="middle">pc++ · back to the top</text>
+      <path class="ar" d="M165 106V124" marker-end="url(#ah18)"/><path class="ar" d="M165 166V184" marker-end="url(#ah18)"/><path class="ar d" d="M50 206H34V86H48" marker-end="url(#ah18)"/>
+      <text class="s" x="165" y="256" text-anchor="middle">Geth/Erigon traced path · Besu fallback</text>
+      <rect class="bx" x="335" y="20" width="290" height="260" rx="10"/><text x="480" y="46" text-anchor="middle">switch fast path</text>
+      <rect class="bx mem" x="365" y="66" width="230" height="40" rx="6"/><text x="480" y="91" text-anchor="middle">switch op</text>
+      <rect class="bx hl" x="365" y="126" width="105" height="40" rx="6"/><text x="417" y="151" text-anchor="middle">ADD: inline</text>
+      <rect class="bx hl" x="490" y="126" width="105" height="40" rx="6"/><text x="542" y="151" text-anchor="middle">PUSH1: inline</text>
+      <rect class="bx mem" x="365" y="186" width="230" height="40" rx="6"/><text x="480" y="211" text-anchor="middle">default: table[op]</text>
+      <path class="ar" d="M440 106V124" marker-end="url(#ah18)"/><path class="ar" d="M520 106V124" marker-end="url(#ah18)"/><path class="ar d" d="M480 106V184" marker-end="url(#ah18)"/>
+      <text class="s" x="480" y="256" text-anchor="middle">Geth/Erigon untraced · Besu main loop</text>
+      <rect class="bx" x="650" y="20" width="290" height="260" rx="10"/><text x="795" y="46" text-anchor="middle">tail-call chain</text>
+      <rect class="bx hl" x="680" y="66" width="230" height="40" rx="6"/><text x="795" y="91" text-anchor="middle">handler(ADD) … then jumps</text>
+      <rect class="bx hl" x="680" y="126" width="230" height="40" rx="6"/><text x="795" y="151" text-anchor="middle">handler(next op) … then jumps</text>
+      <rect class="bx hl" x="680" y="186" width="230" height="40" rx="6"/><text x="795" y="211" text-anchor="middle">… until STOP / error / CALL</text>
+      <path class="ar" d="M795 106V124" marker-end="url(#ah18)"/><path class="ar" d="M795 166V184" marker-end="url(#ah18)"/>
+      <text class="s" x="795" y="256" text-anchor="middle">Nethermind · evm2 on nightly Rust</text>
+    </svg>
+  </div><figcaption>In a tail-call chain each handler ends by jumping straight to the next opcode's handler, so there is no central loop to return to.</figcaption></figure>
+  <div class="cols">
+    <div class="col c-geth" data-client="geth"><h4>Geth</h4><div class="sub">generated switch + table loop</div>
+      <ol class="steps">
+        <li class="t-mem"><span class="k">choose</span> A tracer, verkle rules or extra EIPs force the hand-written table loop; otherwise the generated fast path runs <a class="src src-geth" href="https://github.com/ethereum/go-ethereum/blob/1df30b18d9ed35ee9d28ffd4648442c2204554ad/core/vm/interpreter.go#L134" title="Geth v1.17.10 · core/vm/interpreter.go line 134">interpreter.go</a></li>
+        <li class="t-mem"><span class="k">fast path</span> Hot, fork-stable opcodes get their own <code>case</code> with gas and stack bounds as constants; fork-varying ones go through the per-fork table <a class="src src-geth" href="https://github.com/ethereum/go-ethereum/blob/1df30b18d9ed35ee9d28ffd4648442c2204554ad/core/vm/interpreter_gen.go#L18" title="Geth v1.17.10 · core/vm/interpreter_gen.go line 18">interpreter_gen.go</a></li>
+        <li class="t-mem"><span class="k">PGO</span> Handlers are inlined only with a PGO profile marking them hot <a class="src src-geth" href="https://github.com/ethereum/go-ethereum/blob/1df30b18d9ed35ee9d28ffd4648442c2204554ad/core/vm/interpreter_gen.go#L15" title="Geth v1.17.10 · core/vm/interpreter_gen.go line 15">interpreter_gen.go</a></li>
+        <li class="t-mem"><span class="k">table</span> A <code>[256]*operation</code> table per fork <a class="src src-geth" href="https://github.com/ethereum/go-ethereum/blob/1df30b18d9ed35ee9d28ffd4648442c2204554ad/core/vm/jump_table.go#L75" title="Geth v1.17.10 · core/vm/jump_table.go line 75">jump_table.go</a> <a class="src src-geth" href="https://github.com/ethereum/go-ethereum/blob/1df30b18d9ed35ee9d28ffd4648442c2204554ad/core/vm/interpreter.go#L201" title="Geth v1.17.10 · core/vm/interpreter.go line 201">loop</a></li>
+      </ol>
+      <p class="note">A differential test runs both loops and compares them.</p>
+    </div>
+    <div class="col c-nethermind" data-client="nethermind"><h4>Nethermind</h4><div class="sub">tail-call chain</div>
+      <ol class="steps">
+        <li class="t-mem"><span class="k">table</span> Opcode handlers are unmanaged function pointers <code>delegate*</code> <a class="src src-nethermind" href="https://github.com/NethermindEth/nethermind/blob/be201120899ea9cdaab1444b89878c56d1a5a4ad/src/Nethermind/Nethermind.Evm/VirtualMachine.Dispatch.std.cs#L21" title="Nethermind 2.2.2 · src/Nethermind/Nethermind.Evm/VirtualMachine.Dispatch.std.cs line 21">Dispatch.std.cs</a></li>
+        <li class="t-mem"><span class="k">chain</span> The table stays pinned while handlers tail-call each other <a class="src src-nethermind" href="https://github.com/NethermindEth/nethermind/blob/be201120899ea9cdaab1444b89878c56d1a5a4ad/src/Nethermind/Nethermind.Evm/VirtualMachine.Dispatch.std.cs#L114" title="Nethermind 2.2.2 · src/Nethermind/Nethermind.Evm/VirtualMachine.Dispatch.std.cs line 114">Dispatch.std.cs</a></li>
+        <li class="t-mem"><span class="k">generics</span> Tracing and cancellation are generic flag types, so the untraced loop is a separate JIT-compiled copy <a class="src src-nethermind" href="https://github.com/NethermindEth/nethermind/blob/be201120899ea9cdaab1444b89878c56d1a5a4ad/src/Nethermind/Nethermind.Evm/VirtualMachine.Dispatch.std.cs#L97" title="Nethermind 2.2.2 · src/Nethermind/Nethermind.Evm/VirtualMachine.Dispatch.std.cs line 97">RunDispatchLoop</a></li>
+        <li class="t-mem"><span class="k">padding</span> Code is padded with STOP so the untraced loop skips the end-of-code check <a class="src src-nethermind" href="https://github.com/NethermindEth/nethermind/blob/be201120899ea9cdaab1444b89878c56d1a5a4ad/src/Nethermind/Nethermind.Evm/VirtualMachine.Dispatch.std.cs#L77" title="Nethermind 2.2.2 · src/Nethermind/Nethermind.Evm/VirtualMachine.Dispatch.std.cs line 77">Dispatch.std.cs</a></li>
+      </ol>
+      <p class="note">Calls do not recurse: a CALL returns <code>Suspend</code> and the outer loop pushes a new frame.</p>
+    </div>
+    <div class="col c-besu" data-client="besu"><h4>Besu</h4><div class="sub">switch + Operation objects</div>
+      <ol class="steps">
+        <li class="t-mem"><span class="k">loop</span> One loop; tracing calls are skipped when the tracer is disabled <a class="src src-besu" href="https://github.com/hyperledger/besu/blob/88978bb4849f97fc0413636d243bbbe0b90c47f1/evm/src/main/java/org/hyperledger/besu/evm/EVM.java#L303" title="Besu 26.11.3 · evm/src/main/java/org/hyperledger/besu/evm/EVM.java line 303">EVM.java</a></li>
+        <li class="t-mem"><span class="k">switch</span> Common opcodes call static methods directly; the rest fall to a virtual <code>execute</code> <a class="src src-besu" href="https://github.com/hyperledger/besu/blob/88978bb4849f97fc0413636d243bbbe0b90c47f1/evm/src/main/java/org/hyperledger/besu/evm/EVM.java#L514" title="Besu 26.11.3 · evm/src/main/java/org/hyperledger/besu/evm/EVM.java line 514">EVM.java</a></li>
+        <li class="t-mem"><span class="k">optimized</span> "Optimized" opcode variants are on by default <a class="src src-besu" href="https://github.com/hyperledger/besu/blob/88978bb4849f97fc0413636d243bbbe0b90c47f1/app/src/main/java/org/hyperledger/besu/cli/options/EvmOptions.java#L76" title="Besu 26.11.3 · app/src/main/java/org/hyperledger/besu/cli/options/EvmOptions.java line 76">EvmOptions.java</a></li>
+        <li class="t-mem"><span class="k">v2</span> An experimental v2 loop with a <code>long[]</code> stack is off by default <a class="src src-besu" href="https://github.com/hyperledger/besu/blob/88978bb4849f97fc0413636d243bbbe0b90c47f1/app/src/main/java/org/hyperledger/besu/cli/options/EvmOptions.java#L84" title="Besu 26.11.3 · app/src/main/java/org/hyperledger/besu/cli/options/EvmOptions.java line 84">EvmOptions.java</a></li>
+      </ol>
+    </div>
+    <div class="col c-erigon" data-client="erigon"><h4>Erigon</h4><div class="sub">generated fast path</div>
+      <ol class="steps">
+        <li class="t-mem"><span class="k">choose</span> An opcode, gas or fault hook selects <code>runTraced</code>; otherwise the generated <code>run</code> <a class="src src-erigon" href="https://github.com/erigontech/erigon/blob/8a3f3b2c7a34429f101e9a9d05b861120c8e4d77/execution/vm/interpreter.go#L493" title="Erigon v3.8.2 · execution/vm/interpreter.go line 493">interpreter.go</a></li>
+        <li class="t-mem"><span class="k">generated</span> <code>vm_run_gen.go</code> is generated from the traced loop <a class="src src-erigon" href="https://github.com/erigontech/erigon/blob/8a3f3b2c7a34429f101e9a9d05b861120c8e4d77/execution/vm/vm_run_gen.go#L15" title="Erigon v3.8.2 · execution/vm/vm_run_gen.go line 15">vm_run_gen.go</a></li>
+        <li class="t-mem"><span class="k">registers</span> Gas stays in a local on the fast path <a class="src src-erigon" href="https://github.com/erigontech/erigon/blob/8a3f3b2c7a34429f101e9a9d05b861120c8e4d77/execution/vm/interpreter.go#L567" title="Erigon v3.8.2 · execution/vm/interpreter.go line 567">interpreter.go</a></li>
+        <li class="t-mem"><span class="k">table</span> Table of <code>operation</code> values, not pointers <a class="src src-erigon" href="https://github.com/erigontech/erigon/blob/8a3f3b2c7a34429f101e9a9d05b861120c8e4d77/execution/vm/jump_table.go#L79" title="Erigon v3.8.2 · execution/vm/jump_table.go line 79">jump_table.go</a></li>
+        <li class="t-mem"><span class="k">jumpdest</span> Jump-destination analysis uses assembly on amd64 and arm64 <a class="src src-erigon" href="https://github.com/erigontech/erigon/blob/8a3f3b2c7a34429f101e9a9d05b861120c8e4d77/execution/vm/analysis_amd64.go#L24" title="Erigon v3.8.2 · execution/vm/analysis_amd64.go line 24">analysis_amd64.go</a></li>
+      </ol>
+      <p class="note">Same idea as Geth, generated by a separate tool (<code>vmgen</code>).</p>
+    </div>
+    <div class="col c-reth" data-client="reth"><h4>Reth</h4><div class="sub">evm2: build-time backend</div>
+      <ol class="steps">
+        <li class="t-mem"><span class="k">select</span> The build script picks tail calls on 64-bit nightly Rust, else a packed table <a class="src src-rethevm" href="https://github.com/alloy-rs/evm2/blob/66687c18b34d3bdbb899f5eb7605070615c03475/crates/evm2/build.rs#L56" title="evm2 (Reth's EVM) 66687c1 · crates/evm2/build.rs line 56">build.rs</a></li>
+        <li class="t-mem"><span class="k">modules</span> <code>tco</code> or <code>table</code> module compiled in <a class="src src-rethevm" href="https://github.com/alloy-rs/evm2/blob/66687c18b34d3bdbb899f5eb7605070615c03475/crates/evm2/src/interpreter/dispatch/mod.rs#L12" title="evm2 (Reth's EVM) 66687c1 · crates/evm2/src/interpreter/dispatch/mod.rs line 12">dispatch/mod.rs</a></li>
+        <li class="t-mem"><span class="k">static gas</span> Static gas comes from a per-spec table, charged in the dispatcher <a class="src src-rethevm" href="https://github.com/alloy-rs/evm2/blob/66687c18b34d3bdbb899f5eb7605070615c03475/crates/evm2/src/interpreter/dispatch/tco.rs#L155" title="evm2 (Reth's EVM) 66687c1 · crates/evm2/src/interpreter/dispatch/tco.rs line 155">tco.rs</a> <a class="src src-rethevm" href="https://github.com/alloy-rs/evm2/blob/66687c18b34d3bdbb899f5eb7605070615c03475/crates/evm2/src/version/opcode_config.rs#L14" title="evm2 (Reth's EVM) 66687c1 · crates/evm2/src/version/opcode_config.rs line 14">opcode_config.rs</a></li>
+        <li class="t-mem"><span class="k">JIT</span> Optional LLVM JIT: bytecode promoted after a number of misses, compiled on worker threads <a class="src src-reth" href="https://github.com/paradigmxyz/reth/blob/b9abbcc1b982755baa9021e6874e2e58936ca65f/crates/node/core/src/args/jit.rs#L15" title="Reth v2.11.0 · crates/node/core/src/args/jit.rs line 15">args/jit.rs</a> <a class="src src-rethevm" href="https://github.com/alloy-rs/evm2/tree/66687c18b34d3bdbb899f5eb7605070615c03475/crates/jit" title="evm2 (Reth's EVM) 66687c1 · crates/jit/">evm2 jit/</a></li>
+      </ol>
+      <p class="note">Which backend a shipped Reth binary uses depends on the toolchain it was built with; <span class="unsure">not traced</span> for release builds.</p>
+    </div>
+  </div>
+</section>
+<section id="gas">
+  <div class="eyebrow">04 · Gas accounting</div>
+  <h2>Static cost, dynamic cost, and a second dimension</h2>
+  <div class="prose"><p>Each opcode has a <b>static</b> cost known from the fork, and many have a <b>dynamic</b> part: memory expansion, cold versus warm access (EIP-2929), the SSTORE state machine, copy lengths. All five clients charge the static part before running the opcode. At these releases all five also carry a second gas dimension for EIP-8037 state gas, held in a separate reservoir next to ordinary execution gas.</p></div>
+  <div class="chips">
+    <button class="chip" data-focus-client="all" aria-pressed="true">all</button>
+    <button class="chip c-geth" data-focus-client="geth">geth</button>
+    <button class="chip c-nethermind" data-focus-client="nethermind">nethermind</button>
+    <button class="chip c-besu" data-focus-client="besu">besu</button>
+    <button class="chip c-erigon" data-focus-client="erigon">erigon</button>
+    <button class="chip c-reth" data-focus-client="reth">reth</button>
+  </div>
+  <figure><div class="fig">
+  <table class="tbl">
+    <thead><tr><th></th>
+      <th class="c-geth" data-client="geth"><span class="dot"></span>Geth</th>
+      <th class="c-nethermind" data-client="nethermind"><span class="dot"></span>Nethermind</th>
+      <th class="c-besu" data-client="besu"><span class="dot"></span>Besu</th>
+      <th class="c-erigon" data-client="erigon"><span class="dot"></span>Erigon</th>
+      <th class="c-reth" data-client="reth"><span class="dot"></span>Reth</th></tr></thead>
+    <tbody>
+    <tr><th>Gas schedule as</th>
+      <td data-client="geth">per-fork jump table: <code>constantGas</code> plus a <code>dynamicGas</code> function <a class="src src-geth" href="https://github.com/ethereum/go-ethereum/blob/1df30b18d9ed35ee9d28ffd4648442c2204554ad/core/vm/interpreter.go#L210" title="Geth v1.17.10 · core/vm/interpreter.go line 210">interpreter.go</a> <a class="src src-geth" href="https://github.com/ethereum/go-ethereum/blob/1df30b18d9ed35ee9d28ffd4648442c2204554ad/core/vm/gas_table.go#L29" title="Geth v1.17.10 · core/vm/gas_table.go line 29">gas_table.go</a></td>
+      <td data-client="nethermind">a generic gas-policy type, so the JIT specializes the loop for it <a class="src src-nethermind" href="https://github.com/NethermindEth/nethermind/blob/be201120899ea9cdaab1444b89878c56d1a5a4ad/src/Nethermind/Nethermind.Evm/GasPolicy/IGasPolicy.cs#L15" title="Nethermind 2.2.2 · src/Nethermind/Nethermind.Evm/GasPolicy/IGasPolicy.cs line 15">IGasPolicy.cs</a> <a class="src src-nethermind" href="https://github.com/NethermindEth/nethermind/blob/be201120899ea9cdaab1444b89878c56d1a5a4ad/src/Nethermind/Nethermind.Evm/GasPolicy/EthereumGasPolicy.cs#L24" title="Nethermind 2.2.2 · src/Nethermind/Nethermind.Evm/GasPolicy/EthereumGasPolicy.cs line 24">EthereumGasPolicy.cs</a></td>
+      <td data-client="besu">a <code>GasCalculator</code> class per fork, each extending the previous <a class="src src-besu" href="https://github.com/hyperledger/besu/blob/88978bb4849f97fc0413636d243bbbe0b90c47f1/evm/src/main/java/org/hyperledger/besu/evm/gascalculator/GasCalculator.java#L62" title="Besu 26.11.3 · evm/src/main/java/org/hyperledger/besu/evm/gascalculator/GasCalculator.java line 62">GasCalculator.java</a> <a class="src src-besu" href="https://github.com/hyperledger/besu/blob/88978bb4849f97fc0413636d243bbbe0b90c47f1/evm/src/main/java/org/hyperledger/besu/evm/gascalculator/AmsterdamGasCalculator.java#L49" title="Besu 26.11.3 · evm/src/main/java/org/hyperledger/besu/evm/gascalculator/AmsterdamGasCalculator.java line 49">Amsterdam</a></td>
+      <td data-client="erigon">per-fork jump table, as Geth <a class="src src-erigon" href="https://github.com/erigontech/erigon/blob/8a3f3b2c7a34429f101e9a9d05b861120c8e4d77/execution/vm/jump_table.go#L79" title="Erigon v3.8.2 · execution/vm/jump_table.go line 79">jump_table.go</a></td>
+      <td data-client="reth">static-gas table in the per-spec opcode config; dynamic gas inside instructions <a class="src src-rethevm" href="https://github.com/alloy-rs/evm2/blob/66687c18b34d3bdbb899f5eb7605070615c03475/crates/evm2/src/version/opcode_config.rs#L14" title="evm2 (Reth's EVM) 66687c1 · crates/evm2/src/version/opcode_config.rs line 14">opcode_config.rs</a></td></tr>
+    <tr><th>When charged</th>
+      <td data-client="geth">static, then dynamic and memory sizing, then execute</td>
+      <td data-client="nethermind">inside each handler; the untraced Ethereum path passes gas as a scalar argument <a class="src src-nethermind" href="https://github.com/NethermindEth/nethermind/blob/be201120899ea9cdaab1444b89878c56d1a5a4ad/src/Nethermind/Nethermind.Evm/VirtualMachine.Dispatch.std.cs#L47" title="Nethermind 2.2.2 · src/Nethermind/Nethermind.Evm/VirtualMachine.Dispatch.std.cs line 47">Dispatch.std.cs</a></td>
+      <td data-client="besu">the operation returns its cost and the loop subtracts it after the call <a class="src src-besu" href="https://github.com/hyperledger/besu/blob/88978bb4849f97fc0413636d243bbbe0b90c47f1/evm/src/main/java/org/hyperledger/besu/evm/EVM.java#L529" title="Besu 26.11.3 · evm/src/main/java/org/hyperledger/besu/evm/EVM.java line 529">EVM.java</a></td>
+      <td data-client="erigon">as Geth; the fast path keeps gas in a local</td>
+      <td data-client="reth">static gas in the dispatcher before the instruction <a class="src src-rethevm" href="https://github.com/alloy-rs/evm2/blob/66687c18b34d3bdbb899f5eb7605070615c03475/crates/evm2/src/interpreter/dispatch/tco.rs#L155" title="evm2 (Reth's EVM) 66687c1 · crates/evm2/src/interpreter/dispatch/tco.rs line 155">tco.rs</a></td></tr>
+    <tr><th>Two-dimensional gas</th>
+      <td data-client="geth"><code>GasBudget</code>: execution gas plus a state-gas reservoir <a class="src src-geth" href="https://github.com/ethereum/go-ethereum/blob/1df30b18d9ed35ee9d28ffd4648442c2204554ad/core/vm/gascosts.go#L51" title="Geth v1.17.10 · core/vm/gascosts.go line 51">gascosts.go</a></td>
+      <td data-client="nethermind">block-level tally in both dimensions <a class="src src-nethermind" href="https://github.com/NethermindEth/nethermind/blob/be201120899ea9cdaab1444b89878c56d1a5a4ad/src/Nethermind/Nethermind.Consensus/Processing/BlockProcessor.ParallelBlockValidationTransactionsExecutor.cs#L586" title="Nethermind 2.2.2 · src/Nethermind/Nethermind.Consensus/Processing/BlockProcessor.ParallelBlockValidationTransactionsExecutor.cs line 586">ParallelBlockValidation…cs</a></td>
+      <td data-client="besu">separate state-gas calculator <a class="src src-besu" href="https://github.com/hyperledger/besu/blob/88978bb4849f97fc0413636d243bbbe0b90c47f1/evm/src/main/java/org/hyperledger/besu/evm/gascalculator/Eip8037StateGasCostCalculator.java#L21" title="Besu 26.11.3 · evm/src/main/java/org/hyperledger/besu/evm/gascalculator/Eip8037StateGasCostCalculator.java line 21">Eip8037StateGasCostCalculator.java</a></td>
+      <td data-client="erigon"><code>mdgas</code> package <a class="src src-erigon" href="https://github.com/erigontech/erigon/blob/8a3f3b2c7a34429f101e9a9d05b861120c8e4d77/execution/protocol/mdgas/md_gas.go#L28" title="Erigon v3.8.2 · execution/protocol/mdgas/md_gas.go line 28">md_gas.go</a></td>
+      <td data-client="reth"><code>GasTracker</code> with a reservoir <a class="src src-rethevm" href="https://github.com/alloy-rs/evm2/blob/66687c18b34d3bdbb899f5eb7605070615c03475/crates/evm2/src/interpreter/gas.rs#L136" title="evm2 (Reth's EVM) 66687c1 · crates/evm2/src/interpreter/gas.rs line 136">gas.rs</a></td></tr>
+    </tbody>
+  </table>
+  </div><figcaption>EIP-8037 support is present in code at every release; which fork activates it is outside this page.</figcaption></figure>
+</section>
+<section id="state">
+  <div class="eyebrow">05 · State access and caching</div>
+  <h2>What an SLOAD actually touches</h2>
+  <div class="prose"><p>An <code>SLOAD</code> first checks whether the slot was already written in this transaction, then whether it was read earlier in the block, then any shared cache, and only then the database. A revert must undo writes, so every client keeps a <b>journal</b>. The interesting differences are the shared caches that live <i>across</i> transactions and blocks, and who fills them ahead of time.</p></div>
+  <div class="cols">
+    <div class="col c-geth" data-client="geth"><h4>Geth</h4><div class="sub">StateDB + stateObject</div>
+      <ol class="steps">
+        <li class="t-mem"><span class="k">tx</span> <code>dirtyStorage</code> for this tx, <code>pendingStorage</code> for this block <a class="src src-geth" href="https://github.com/ethereum/go-ethereum/blob/1df30b18d9ed35ee9d28ffd4648442c2204554ad/core/state/state_object.go#L61" title="Geth v1.17.10 · core/state/state_object.go line 61">state_object.go</a></li>
+        <li class="t-cache"><span class="k">block</span> <code>originStorage</code> holds values read in this block <a class="src src-geth" href="https://github.com/ethereum/go-ethereum/blob/1df30b18d9ed35ee9d28ffd4648442c2204554ad/core/state/state_object.go#L60" title="Geth v1.17.10 · core/state/state_object.go line 60">state_object.go</a></li>
+        <li class="t-cache"><span class="k">prefetch</span> A prefetcher runs the block’s txs on ~80% of CPUs to warm caches <a class="src src-geth" href="https://github.com/ethereum/go-ethereum/blob/1df30b18d9ed35ee9d28ffd4648442c2204554ad/core/state_prefetcher.go#L63" title="Geth v1.17.10 · core/state_prefetcher.go line 63">state_prefetcher.go</a></li>
+        <li class="t-cache"><span class="k">shared</span> Precompile results and jumpdest analysis are cached and shared with the prefetcher <a class="src src-geth" href="https://github.com/ethereum/go-ethereum/blob/1df30b18d9ed35ee9d28ffd4648442c2204554ad/core/vm/precompile_cache.go#L67" title="Geth v1.17.10 · core/vm/precompile_cache.go line 67">precompile_cache.go</a> <a class="src src-geth" href="https://github.com/ethereum/go-ethereum/blob/1df30b18d9ed35ee9d28ffd4648442c2204554ad/core/vm/jumpdests.go#L27" title="Geth v1.17.10 · core/vm/jumpdests.go line 27">jumpdests.go</a></li>
+      </ol>
+    </div>
+    <div class="col c-nethermind" data-client="nethermind"><h4>Nethermind</h4><div class="sub">WorldState + PreBlockCaches</div>
+      <ol class="steps">
+        <li class="t-cache"><span class="k">pre-block</span> Seqlock caches for storage and accounts, filled before and during the block <a class="src src-nethermind" href="https://github.com/NethermindEth/nethermind/blob/be201120899ea9cdaab1444b89878c56d1a5a4ad/src/Nethermind/Nethermind.Evm/State/PreBlockCaches.cs#L23" title="Nethermind 2.2.2 · src/Nethermind/Nethermind.Evm/State/PreBlockCaches.cs line 23">PreBlockCaches.cs</a></li>
+        <li class="t-cache"><span class="k">prewarm</span> Default prewarming covers the block and the mempool between blocks <a class="src src-nethermind" href="https://github.com/NethermindEth/nethermind/blob/be201120899ea9cdaab1444b89878c56d1a5a4ad/src/Nethermind/Nethermind.Config/IBlocksConfig.cs#L40" title="Nethermind 2.2.2 · src/Nethermind/Nethermind.Config/IBlocksConfig.cs line 40">IBlocksConfig.cs</a> <a class="src src-nethermind" href="https://github.com/NethermindEth/nethermind/blob/be201120899ea9cdaab1444b89878c56d1a5a4ad/src/Nethermind/Nethermind.Consensus/Processing/BlockCachePreWarmer.cs#L161" title="Nethermind 2.2.2 · src/Nethermind/Nethermind.Consensus/Processing/BlockCachePreWarmer.cs line 161">BlockCachePreWarmer.cs</a></li>
+        <li class="t-cache"><span class="k">code</span> Analysed code is cached by the code repository <a class="src src-nethermind" href="https://github.com/NethermindEth/nethermind/blob/be201120899ea9cdaab1444b89878c56d1a5a4ad/src/Nethermind/Nethermind.Evm/CodeInfoRepository.cs#L26" title="Nethermind 2.2.2 · src/Nethermind/Nethermind.Evm/CodeInfoRepository.cs line 26">CodeInfoRepository.cs</a></li>
+      </ol>
+    </div>
+    <div class="col c-besu" data-client="besu"><h4>Besu</h4><div class="sub">WorldUpdater stack</div>
+      <ol class="steps">
+        <li class="t-mem"><span class="k">mode</span> Default world-updater mode is <code>STACKED</code>: each frame gets an updater layered on its parent <a class="src src-besu" href="https://github.com/hyperledger/besu/blob/88978bb4849f97fc0413636d243bbbe0b90c47f1/evm/src/main/java/org/hyperledger/besu/evm/internal/EvmConfiguration.java#L55" title="Besu 26.11.3 · evm/src/main/java/org/hyperledger/besu/evm/internal/EvmConfiguration.java line 55">EvmConfiguration.java</a></li>
+        <li class="t-mem"><span class="k">alt</span> <code>JOURNALED</code> shares one state and undoes on revert <a class="src src-besu" href="https://github.com/hyperledger/besu/blob/88978bb4849f97fc0413636d243bbbe0b90c47f1/evm/src/main/java/org/hyperledger/besu/evm/internal/EvmConfiguration.java#L50" title="Besu 26.11.3 · evm/src/main/java/org/hyperledger/besu/evm/internal/EvmConfiguration.java line 50">EvmConfiguration.java</a></li>
+        <li class="t-cache"><span class="k">prefetch</span> With a BAL, accounts and slots it names are prefetched into the cache <a class="src src-besu" href="https://github.com/hyperledger/besu/blob/88978bb4849f97fc0413636d243bbbe0b90c47f1/ethereum/core/src/main/java/org/hyperledger/besu/ethereum/mainnet/parallelization/prefetch/BalPrefetcher.java#L39" title="Besu 26.11.3 · ethereum/core/src/main/java/org/hyperledger/besu/ethereum/mainnet/parallelization/prefetch/BalPrefetcher.java line 39">BalPrefetcher.java</a></li>
+      </ol>
+      <p class="note">Bonsai’s own caches are covered on the storage page.</p>
+    </div>
+    <div class="col c-erigon" data-client="erigon"><h4>Erigon</h4><div class="sub">IntraBlockState</div>
+      <ol class="steps">
+        <li class="t-mem"><span class="k">objects</span> Per-account state objects, as Geth <a class="src src-erigon" href="https://github.com/erigontech/erigon/blob/8a3f3b2c7a34429f101e9a9d05b861120c8e4d77/execution/state/intra_block_state.go#L153" title="Erigon v3.8.2 · execution/state/intra_block_state.go line 153">intra_block_state.go</a></li>
+        <li class="t-mem"><span class="k">versions</span> In parallel mode reads go through a shared version map and are recorded for validation <a class="src src-erigon" href="https://github.com/erigontech/erigon/blob/8a3f3b2c7a34429f101e9a9d05b861120c8e4d77/execution/state/intra_block_state.go#L189" title="Erigon v3.8.2 · execution/state/intra_block_state.go line 189">intra_block_state.go</a></li>
+      </ol>
+      <p class="note">Cross-block caches in Erigon: <span class="unsure">not traced</span>.</p>
+    </div>
+    <div class="col c-reth" data-client="reth"><h4>Reth</h4><div class="sub">evm2 host + Reth caches</div>
+      <ol class="steps">
+        <li class="t-mem"><span class="k">host</span> evm2 keeps its own in-memory host state and journal <a class="src src-rethevm" href="https://github.com/alloy-rs/evm2/blob/66687c18b34d3bdbb899f5eb7605070615c03475/crates/evm2/src/evm/state/journal.rs#L1" title="evm2 (Reth's EVM) 66687c1 · crates/evm2/src/evm/state/journal.rs line 1">evm2 journal.rs</a></li>
+        <li class="t-cache"><span class="k">exec cache</span> Reth wraps the state provider in a cross-block execution cache <a class="src src-reth" href="https://github.com/paradigmxyz/reth/blob/b9abbcc1b982755baa9021e6874e2e58936ca65f/crates/engine/execution-cache/src/cached_state.rs#L1" title="Reth v2.11.0 · crates/engine/execution-cache/src/cached_state.rs line 1">cached_state.rs</a></li>
+        <li class="t-cache"><span class="k">prewarm</span> Prewarm workers execute the block’s txs in parallel to fill it <a class="src src-reth" href="https://github.com/paradigmxyz/reth/blob/b9abbcc1b982755baa9021e6874e2e58936ca65f/crates/engine/tree/src/tree/payload_processor/prewarm.rs#L3" title="Reth v2.11.0 · crates/engine/tree/src/tree/payload_processor/prewarm.rs line 3">prewarm.rs</a></li>
+        <li class="t-cache"><span class="k">precompiles</span> Precompile cache <a class="src src-reth" href="https://github.com/paradigmxyz/reth/blob/b9abbcc1b982755baa9021e6874e2e58936ca65f/crates/evm/evm/src/precompile_cache.rs#L1" title="Reth v2.11.0 · crates/evm/evm/src/precompile_cache.rs line 1">precompile_cache.rs</a></li>
+      </ol>
+    </div>
+  </div>
+</section>
+<section id="precompiles">
+  <div class="eyebrow">06 · Precompiles and their libraries</div>
+  <h2>Who does the elliptic-curve math</h2>
+  <div class="prose"><p>Precompiles are where clients lean hardest on outside code, and where client diversity is thinnest: a bug in a shared library hits every client that uses it. The table lists the library behind each expensive precompile in a default build. Several clients ship a fallback for platforms without the native library; only the default is listed.</p></div>
+  <div class="chips">
+    <button class="chip" data-focus-client="all" aria-pressed="true">all</button>
+    <button class="chip c-geth" data-focus-client="geth">geth</button>
+    <button class="chip c-nethermind" data-focus-client="nethermind">nethermind</button>
+    <button class="chip c-besu" data-focus-client="besu">besu</button>
+    <button class="chip c-erigon" data-focus-client="erigon">erigon</button>
+    <button class="chip c-reth" data-focus-client="reth">reth</button>
+  </div>
+  <figure><div class="fig">
+  <table class="tbl">
+    <thead><tr><th></th>
+      <th class="c-geth" data-client="geth"><span class="dot"></span>Geth</th>
+      <th class="c-nethermind" data-client="nethermind"><span class="dot"></span>Nethermind</th>
+      <th class="c-besu" data-client="besu"><span class="dot"></span>Besu</th>
+      <th class="c-erigon" data-client="erigon"><span class="dot"></span>Erigon</th>
+      <th class="c-reth" data-client="reth"><span class="dot"></span>Reth</th></tr></thead>
+    <tbody>
+    <tr><th>ECRECOVER (secp256k1)</th>
+      <td data-client="geth">libsecp256k1 via cgo <a class="src src-geth" href="https://github.com/ethereum/go-ethereum/blob/1df30b18d9ed35ee9d28ffd4648442c2204554ad/crypto/signature_cgo.go#L28" title="Geth v1.17.10 · crypto/signature_cgo.go line 28">signature_cgo.go</a></td>
+      <td data-client="nethermind">Nethermind.<wbr>Crypto.<wbr>SecP256k1 package <a class="src src-nethermind" href="https://github.com/NethermindEth/nethermind/blob/be201120899ea9cdaab1444b89878c56d1a5a4ad/Directory.Packages.props#L60" title="Nethermind 2.2.2 · Directory.Packages.props line 60">Packages.props</a></td>
+      <td data-client="besu">libsecp256k1 via JNI <a class="src src-besu" href="https://github.com/hyperledger/besu/blob/88978bb4849f97fc0413636d243bbbe0b90c47f1/evm/src/main/java/org/hyperledger/besu/evm/precompile/ECRECPrecompiledContract.java#L142" title="Besu 26.11.3 · evm/src/main/java/org/hyperledger/besu/evm/precompile/ECRECPrecompiledContract.java line 142">ECREC…java</a></td>
+      <td data-client="erigon">libsecp256k1 fork via cgo <a class="src src-erigon" href="https://github.com/erigontech/erigon/blob/8a3f3b2c7a34429f101e9a9d05b861120c8e4d77/common/crypto/signature_cgo.go#L29" title="Erigon v3.8.2 · common/crypto/signature_cgo.go line 29">signature_cgo.go</a></td>
+      <td data-client="reth">libsecp256k1 (<code>secp256k1</code> crate), k256 fallback <a class="src src-rethevm" href="https://github.com/alloy-rs/evm2/blob/66687c18b34d3bdbb899f5eb7605070615c03475/crates/evm2/src/precompiles/secp256k1/mod.rs#L63" title="evm2 (Reth's EVM) 66687c1 · crates/evm2/src/precompiles/secp256k1/mod.rs line 63">secp256k1/mod.rs</a></td></tr>
+    <tr><th>MODEXP</th>
+      <td data-client="geth">Go <code>math/big</code>, patched fork <a class="src src-geth" href="https://github.com/ethereum/go-ethereum/blob/1df30b18d9ed35ee9d28ffd4648442c2204554ad/core/vm/contracts.go#L33" title="Geth v1.17.10 · core/vm/contracts.go line 33">contracts.go</a></td>
+      <td data-client="nethermind">GMP <a class="src src-nethermind" href="https://github.com/NethermindEth/nethermind/blob/be201120899ea9cdaab1444b89878c56d1a5a4ad/src/Nethermind/Nethermind.Evm.Precompiles/std/ModExpPrecompile.cs#L43" title="Nethermind 2.2.2 · src/Nethermind/Nethermind.Evm.Precompiles/std/ModExpPrecompile.cs line 43">ModExpPrecompile.cs</a></td>
+      <td data-client="besu">native <code>LibArithmetic</code> when available <a class="src src-besu" href="https://github.com/hyperledger/besu/blob/88978bb4849f97fc0413636d243bbbe0b90c47f1/evm/src/main/java/org/hyperledger/besu/evm/precompile/BigIntegerModularExponentiationPrecompiledContract.java#L80" title="Besu 26.11.3 · evm/src/main/java/org/hyperledger/besu/evm/precompile/BigIntegerModularExponentiationPrecompiledContract.java line 80">ModExp…java</a></td>
+      <td data-client="erigon">evmone’s precompiles (C++) <a class="src src-erigon" href="https://github.com/erigontech/erigon/blob/8a3f3b2c7a34429f101e9a9d05b861120c8e4d77/execution/vm/contracts.go#L602" title="Erigon v3.8.2 · execution/vm/contracts.go line 602">contracts.go</a></td>
+      <td data-client="reth">GMP (Reth enables the <code>gmp</code> feature by default) <a class="src src-reth" href="https://github.com/paradigmxyz/reth/blob/b9abbcc1b982755baa9021e6874e2e58936ca65f/bin/reth/Cargo.toml#L97" title="Reth v2.11.0 · bin/reth/Cargo.toml line 97">bin/reth/Cargo.toml</a> <a class="src src-rethevm" href="https://github.com/alloy-rs/evm2/blob/66687c18b34d3bdbb899f5eb7605070615c03475/crates/evm2/src/precompiles/modexp.rs#L9" title="evm2 (Reth's EVM) 66687c1 · crates/evm2/src/precompiles/modexp.rs line 9">modexp.rs</a></td></tr>
+    <tr><th>BN254 add/mul/pairing</th>
+      <td data-client="geth">gnark-crypto on amd64/arm64 <a class="src src-geth" href="https://github.com/ethereum/go-ethereum/blob/1df30b18d9ed35ee9d28ffd4648442c2204554ad/crypto/bn256/bn256_fast.go#L12" title="Geth v1.17.10 · crypto/bn256/bn256_fast.go line 12">bn256_fast.go</a></td>
+      <td data-client="nethermind">MCL <a class="src src-nethermind" href="https://github.com/NethermindEth/nethermind/blob/be201120899ea9cdaab1444b89878c56d1a5a4ad/src/Nethermind/Nethermind.Evm.Precompiles/BN254.cs#L10" title="Nethermind 2.2.2 · src/Nethermind/Nethermind.Evm.Precompiles/BN254.cs line 10">BN254.cs</a></td>
+      <td data-client="besu">gnark via besu-native <a class="src src-besu" href="https://github.com/hyperledger/besu/blob/88978bb4849f97fc0413636d243bbbe0b90c47f1/evm/src/main/java/org/hyperledger/besu/evm/precompile/AbstractAltBnPrecompiledContract.java#L22" title="Besu 26.11.3 · evm/src/main/java/org/hyperledger/besu/evm/precompile/AbstractAltBnPrecompiledContract.java line 22">AbstractAltBn…java</a></td>
+      <td data-client="erigon">gnark-crypto <a class="src src-erigon" href="https://github.com/erigontech/erigon/blob/8a3f3b2c7a34429f101e9a9d05b861120c8e4d77/common/crypto/bn254/gnark_bn254.go#L23" title="Erigon v3.8.2 · common/crypto/bn254/gnark_bn254.go line 23">gnark_bn254.go</a></td>
+      <td data-client="reth">arkworks (Reth does not enable evm2’s MCL or substrate-bn features) <a class="src src-rethevm" href="https://github.com/alloy-rs/evm2/blob/66687c18b34d3bdbb899f5eb7605070615c03475/crates/evm2/src/precompiles/bn254/mod.rs#L23" title="evm2 (Reth's EVM) 66687c1 · crates/evm2/src/precompiles/bn254/mod.rs line 23">bn254/mod.rs</a></td></tr>
+    <tr><th>BLS12-381 (EIP-2537)</th>
+      <td data-client="geth">gnark-crypto <a class="src src-geth" href="https://github.com/ethereum/go-ethereum/blob/1df30b18d9ed35ee9d28ffd4648442c2204554ad/core/vm/contracts.go#L30" title="Geth v1.17.10 · core/vm/contracts.go line 30">contracts.go</a></td>
+      <td data-client="nethermind">Nethermind.<wbr>Crypto.<wbr>Bls package <a class="src src-nethermind" href="https://github.com/NethermindEth/nethermind/blob/be201120899ea9cdaab1444b89878c56d1a5a4ad/Directory.Packages.props#L59" title="Nethermind 2.2.2 · Directory.Packages.props line 59">Packages.props</a></td>
+      <td data-client="besu">gnark via besu-native <a class="src src-besu" href="https://github.com/hyperledger/besu/blob/88978bb4849f97fc0413636d243bbbe0b90c47f1/evm/src/main/java/org/hyperledger/besu/evm/precompile/AbstractBLS12PrecompiledContract.java#L22" title="Besu 26.11.3 · evm/src/main/java/org/hyperledger/besu/evm/precompile/AbstractBLS12PrecompiledContract.java line 22">AbstractBLS12…java</a></td>
+      <td data-client="erigon">gnark-crypto <a class="src src-erigon" href="https://github.com/erigontech/erigon/blob/8a3f3b2c7a34429f101e9a9d05b861120c8e4d77/execution/vm/contracts.go#L33" title="Erigon v3.8.2 · execution/vm/contracts.go line 33">contracts.go</a></td>
+      <td data-client="reth">blst <a class="src src-reth" href="https://github.com/paradigmxyz/reth/blob/b9abbcc1b982755baa9021e6874e2e58936ca65f/crates/ethereum/node/Cargo.toml#L27" title="Reth v2.11.0 · crates/ethereum/node/Cargo.toml line 27">ethereum/node/Cargo.toml</a></td></tr>
+    <tr><th>KZG point evaluation</th>
+      <td data-client="geth">go-kzg by default; c-kzg by flag <a class="src src-geth" href="https://github.com/ethereum/go-ethereum/blob/1df30b18d9ed35ee9d28ffd4648442c2204554ad/crypto/kzg4844/kzg4844.go#L113" title="Geth v1.17.10 · crypto/kzg4844/kzg4844.go line 113">kzg4844.go</a></td>
+      <td data-client="nethermind">c-kzg <a class="src src-nethermind" href="https://github.com/NethermindEth/nethermind/blob/be201120899ea9cdaab1444b89878c56d1a5a4ad/src/Nethermind/Nethermind.Crypto/KzgPolynomialCommitments.cs#L91" title="Nethermind 2.2.2 · src/Nethermind/Nethermind.Crypto/KzgPolynomialCommitments.cs line 91">KzgPolynomialCommitments.cs</a></td>
+      <td data-client="besu">c-kzg via JNI <a class="src src-besu" href="https://github.com/hyperledger/besu/blob/88978bb4849f97fc0413636d243bbbe0b90c47f1/evm/src/main/java/org/hyperledger/besu/evm/precompile/KZGPointEvalPrecompiledContract.java#L32" title="Besu 26.11.3 · evm/src/main/java/org/hyperledger/besu/evm/precompile/KZGPointEvalPrecompiledContract.java line 32">KZGPointEval…java</a></td>
+      <td data-client="erigon">go-eth-kzg <a class="src src-erigon" href="https://github.com/erigontech/erigon/blob/8a3f3b2c7a34429f101e9a9d05b861120c8e4d77/common/crypto/kzg/kzg.go#L28" title="Erigon v3.8.2 · common/crypto/kzg/kzg.go line 28">kzg.go</a></td>
+      <td data-client="reth">c-kzg <a class="src src-rethevm" href="https://github.com/alloy-rs/evm2/blob/66687c18b34d3bdbb899f5eb7605070615c03475/crates/evm2/src/precompiles/kzg_point_evaluation/mod.rs#L89" title="evm2 (Reth's EVM) 66687c1 · crates/evm2/src/precompiles/kzg_point_evaluation/mod.rs line 89">kzg_point_evaluation/mod.rs</a></td></tr>
+    <tr><th>P256VERIFY (secp256r1)</th>
+      <td data-client="geth">Go standard library <a class="src src-geth" href="https://github.com/ethereum/go-ethereum/blob/1df30b18d9ed35ee9d28ffd4648442c2204554ad/crypto/secp256r1/verifier.go#L21" title="Geth v1.17.10 · crypto/secp256r1/verifier.go line 21">verifier.go</a></td>
+      <td data-client="nethermind">Nethermind.<wbr>Crypto.<wbr>SecP256r1 package <a class="src src-nethermind" href="https://github.com/NethermindEth/nethermind/blob/be201120899ea9cdaab1444b89878c56d1a5a4ad/Directory.Packages.props#L61" title="Nethermind 2.2.2 · Directory.Packages.props line 61">Packages.props</a></td>
+      <td data-client="besu">BoringSSL when available <a class="src src-besu" href="https://github.com/hyperledger/besu/blob/88978bb4849f97fc0413636d243bbbe0b90c47f1/evm/src/main/java/org/hyperledger/besu/evm/precompile/P256VerifyPrecompiledContract.java#L66" title="Besu 26.11.3 · evm/src/main/java/org/hyperledger/besu/evm/precompile/P256VerifyPrecompiledContract.java line 66">P256Verify…java</a></td>
+      <td data-client="erigon"><span class="unsure">not traced</span></td>
+      <td data-client="reth">AWS-LC <a class="src src-rethevm" href="https://github.com/alloy-rs/evm2/blob/66687c18b34d3bdbb899f5eb7605070615c03475/crates/evm2/src/precompiles/secp256r1.rs#L82" title="evm2 (Reth's EVM) 66687c1 · crates/evm2/src/precompiles/secp256r1.rs line 82">secp256r1.rs</a></td></tr>
+    </tbody>
+  </table>
+  </div><figcaption>Native libraries behind the Nethermind.Crypto.* packages are not traced from this repository.</figcaption></figure>
+  <div class="callout"><b>Shared code</b>Geth, Erigon and Besu all use gnark-crypto for BLS12-381 (Besu through its native wrapper), so three of five clients share one BLS implementation. Nethermind, Besu and Reth all use c-kzg for point evaluation.</div>
+</section>
+<section id="parallel">
+  <div class="eyebrow">07 · Parallel and speculative execution</div>
+  <h2>Three ways to use more than one core</h2>
+  <div class="prose"><p>Transactions in a block are ordered, and a later one may read what an earlier one wrote. There are three answers. <b>Prewarming</b> runs transactions in parallel only to fill caches and throws the results away. <b>Optimistic</b> execution runs them in parallel against the parent state, then checks for conflicts and re-runs the ones that collided. <b>BAL-driven</b> execution uses the EIP-7928 block-level access list, which a block carries from Amsterdam on, to give every transaction the exact pre-state it needs, so it runs independently with no guessing.</p></div>
+  <div class="chips">
+    <button class="chip" data-focus-client="all" aria-pressed="true">all</button>
+    <button class="chip c-geth" data-focus-client="geth">geth</button>
+    <button class="chip c-nethermind" data-focus-client="nethermind">nethermind</button>
+    <button class="chip c-besu" data-focus-client="besu">besu</button>
+    <button class="chip c-erigon" data-focus-client="erigon">erigon</button>
+    <button class="chip c-reth" data-focus-client="reth">reth</button>
+  </div>
+  <figure><div class="fig">
+  <table class="tbl">
+    <thead><tr><th></th>
+      <th class="c-geth" data-client="geth"><span class="dot"></span>Geth</th>
+      <th class="c-nethermind" data-client="nethermind"><span class="dot"></span>Nethermind</th>
+      <th class="c-besu" data-client="besu"><span class="dot"></span>Besu</th>
+      <th class="c-erigon" data-client="erigon"><span class="dot"></span>Erigon</th>
+      <th class="c-reth" data-client="reth"><span class="dot"></span>Reth</th></tr></thead>
+    <tbody>
+    <tr><th>Prewarm (results discarded)</th>
+      <td data-client="geth">yes <a class="src src-geth" href="https://github.com/ethereum/go-ethereum/blob/1df30b18d9ed35ee9d28ffd4648442c2204554ad/core/state_prefetcher.go#L63" title="Geth v1.17.10 · core/state_prefetcher.go line 63">state_prefetcher.go</a></td>
+      <td data-client="nethermind">yes, block + mempool <a class="src src-nethermind" href="https://github.com/NethermindEth/nethermind/blob/be201120899ea9cdaab1444b89878c56d1a5a4ad/src/Nethermind/Nethermind.Config/IBlocksConfig.cs#L40" title="Nethermind 2.2.2 · src/Nethermind/Nethermind.Config/IBlocksConfig.cs line 40">IBlocksConfig.cs</a></td>
+      <td data-client="besu">no speculative warm-up; prefetches accounts and slots named in a BAL <a class="src src-besu" href="https://github.com/hyperledger/besu/blob/88978bb4849f97fc0413636d243bbbe0b90c47f1/ethereum/core/src/main/java/org/hyperledger/besu/ethereum/mainnet/parallelization/prefetch/BalPrefetcher.java#L39" title="Besu 26.11.3 · ethereum/core/src/main/java/org/hyperledger/besu/ethereum/mainnet/parallelization/prefetch/BalPrefetcher.java line 39">BalPrefetcher.java</a></td>
+      <td data-client="erigon"><span class="unsure">not traced</span></td>
+      <td data-client="reth">yes <a class="src src-reth" href="https://github.com/paradigmxyz/reth/blob/b9abbcc1b982755baa9021e6874e2e58936ca65f/crates/engine/tree/src/tree/payload_processor/prewarm.rs#L3" title="Reth v2.11.0 · crates/engine/tree/src/tree/payload_processor/prewarm.rs line 3">prewarm.rs</a></td></tr>
+    <tr><th>Optimistic (no BAL)</th>
+      <td data-client="geth">no</td>
+      <td data-client="nethermind">no</td>
+      <td data-client="besu"><b>on by default</b> for Bonsai: run in parallel, check each result for collisions with earlier txs, keep it only if clean <a class="src src-besu" href="https://github.com/hyperledger/besu/blob/88978bb4849f97fc0413636d243bbbe0b90c47f1/ethereum/core/src/main/java/org/hyperledger/besu/ethereum/mainnet/parallelization/OptimisticConcurrentTransactionProcessor.java#L56" title="Besu 26.11.3 · ethereum/core/src/main/java/org/hyperledger/besu/ethereum/mainnet/parallelization/OptimisticConcurrentTransactionProcessor.java line 56">OptimisticConcurrent…java</a> <a class="src src-besu" href="https://github.com/hyperledger/besu/blob/88978bb4849f97fc0413636d243bbbe0b90c47f1/ethereum/core/src/main/java/org/hyperledger/besu/ethereum/worldstate/ExtraStorageConfiguration.java#L37" title="Besu 26.11.3 · ethereum/core/src/main/java/org/hyperledger/besu/ethereum/worldstate/ExtraStorageConfiguration.java line 37">default</a> <a class="src src-besu" href="https://github.com/hyperledger/besu/blob/88978bb4849f97fc0413636d243bbbe0b90c47f1/ethereum/core/src/main/java/org/hyperledger/besu/ethereum/mainnet/parallelization/TransactionCollisionDetector.java#L30" title="Besu 26.11.3 · ethereum/core/src/main/java/org/hyperledger/besu/ethereum/mainnet/parallelization/TransactionCollisionDetector.java line 30">collisions</a> <a class="src src-besu" href="https://github.com/hyperledger/besu/blob/88978bb4849f97fc0413636d243bbbe0b90c47f1/ethereum/core/src/main/java/org/hyperledger/besu/ethereum/mainnet/parallelization/OptimisticConcurrentTransactionProcessor.java#L759" title="Besu 26.11.3 · ethereum/core/src/main/java/org/hyperledger/besu/ethereum/mainnet/parallelization/OptimisticConcurrentTransactionProcessor.java line 759">check</a></td>
+      <td data-client="erigon"><b>on by default</b>: multi-version map with done/estimate flags, aborts and re-validation (Block-STM style) <a class="src src-erigon" href="https://github.com/erigontech/erigon/blob/8a3f3b2c7a34429f101e9a9d05b861120c8e4d77/common/dbg/experiments.go#L93" title="Erigon v3.8.2 · common/dbg/experiments.go line 93">experiments.go</a> <a class="src src-erigon" href="https://github.com/erigontech/erigon/blob/8a3f3b2c7a34429f101e9a9d05b861120c8e4d77/execution/state/versionmap.go#L22" title="Erigon v3.8.2 · execution/state/versionmap.go line 22">versionmap.go</a> <a class="src src-erigon" href="https://github.com/erigontech/erigon/blob/8a3f3b2c7a34429f101e9a9d05b861120c8e4d77/execution/stagedsync/exec3_parallel.go#L1230" title="Erigon v3.8.2 · execution/stagedsync/exec3_parallel.go line 1230">exec3_parallel.go</a></td>
+      <td data-client="reth">reuse of prewarm results whose reads are still valid, <b>off</b> by default <a class="src src-reth" href="https://github.com/paradigmxyz/reth/blob/b9abbcc1b982755baa9021e6874e2e58936ca65f/crates/engine/tree/src/tree/payload_processor/reuse.rs#L1" title="Reth v2.11.0 · crates/engine/tree/src/tree/payload_processor/reuse.rs line 1">reuse.rs</a> <a class="src src-reth" href="https://github.com/paradigmxyz/reth/blob/b9abbcc1b982755baa9021e6874e2e58936ca65f/crates/node/core/src/args/engine.rs#L573" title="Reth v2.11.0 · crates/node/core/src/args/engine.rs line 573">flag</a></td></tr>
+    <tr><th>BAL-driven</th>
+      <td data-client="geth">Amsterdam blocks with an access list, no tracer, no witness <a class="src src-geth" href="https://github.com/ethereum/go-ethereum/blob/1df30b18d9ed35ee9d28ffd4648442c2204554ad/core/state_processor_parallel.go#L52" title="Geth v1.17.10 · core/state_processor_parallel.go line 52">state_processor_parallel.go</a></td>
+      <td data-client="nethermind">when the block has a BAL and <code>Blocks.ParallelExecution</code> is on (default) <a class="src src-nethermind" href="https://github.com/NethermindEth/nethermind/blob/be201120899ea9cdaab1444b89878c56d1a5a4ad/src/Nethermind/Nethermind.Consensus/Processing/BlockAccessListManager.cs#L131" title="Nethermind 2.2.2 · src/Nethermind/Nethermind.Consensus/Processing/BlockAccessListManager.cs line 131">BlockAccessListManager.cs</a> <a class="src src-nethermind" href="https://github.com/NethermindEth/nethermind/blob/be201120899ea9cdaab1444b89878c56d1a5a4ad/src/Nethermind/Nethermind.Config/IBlocksConfig.cs#L95" title="Nethermind 2.2.2 · src/Nethermind/Nethermind.Config/IBlocksConfig.cs line 95">IBlocksConfig.cs</a></td>
+      <td data-client="besu">switches to a BAL processor when the block carries one <a class="src src-besu" href="https://github.com/hyperledger/besu/blob/88978bb4849f97fc0413636d243bbbe0b90c47f1/ethereum/core/src/main/java/org/hyperledger/besu/ethereum/mainnet/parallelization/MainnetParallelBlockProcessor.java#L138" title="Besu 26.11.3 · ethereum/core/src/main/java/org/hyperledger/besu/ethereum/mainnet/parallelization/MainnetParallelBlockProcessor.java line 138">MainnetParallelBlockProcessor.java</a></td>
+      <td data-client="erigon">BAL validation runs inside the parallel executor <a class="src src-erigon" href="https://github.com/erigontech/erigon/blob/8a3f3b2c7a34429f101e9a9d05b861120c8e4d77/execution/stagedsync/exec3_parallel.go#L693" title="Erigon v3.8.2 · execution/stagedsync/exec3_parallel.go line 693">exec3_parallel.go</a>; whether it schedules from the BAL: <span class="unsure">not traced</span></td>
+      <td data-client="reth">Amsterdam blocks with a decoded BAL; <code>--engine.disable-bal-parallel-execution</code> turns it off <a class="src src-reth" href="https://github.com/paradigmxyz/reth/blob/b9abbcc1b982755baa9021e6874e2e58936ca65f/crates/engine/tree/src/tree/payload_processor/bal/mod.rs#L1" title="Reth v2.11.0 · crates/engine/tree/src/tree/payload_processor/bal/mod.rs line 1">bal/mod.rs</a> <a class="src src-reth" href="https://github.com/paradigmxyz/reth/blob/b9abbcc1b982755baa9021e6874e2e58936ca65f/crates/node/core/src/args/engine.rs#L558" title="Reth v2.11.0 · crates/node/core/src/args/engine.rs line 558">flag</a></td></tr>
+    <tr><th>Workers</th>
+      <td data-client="geth"><code>GOMAXPROCS</code>, capped at the tx count <a class="src src-geth" href="https://github.com/ethereum/go-ethereum/blob/1df30b18d9ed35ee9d28ffd4648442c2204554ad/core/state_processor_parallel.go#L383" title="Geth v1.17.10 · core/state_processor_parallel.go line 383">state_processor_parallel.go</a></td>
+      <td data-client="nethermind">processor count <a class="src src-nethermind" href="https://github.com/NethermindEth/nethermind/blob/be201120899ea9cdaab1444b89878c56d1a5a4ad/src/Nethermind/Nethermind.Consensus/Processing/BlockProcessor.ParallelBlockValidationTransactionsExecutor.cs#L132" title="Nethermind 2.2.2 · src/Nethermind/Nethermind.Consensus/Processing/BlockProcessor.ParallelBlockValidationTransactionsExecutor.cs line 132">ParallelBlockValidation…cs</a></td>
+      <td data-client="besu"><span class="unsure">not traced</span></td>
+      <td data-client="erigon"><code>EXEC3_WORKERS</code>, default CPU count <a class="src src-erigon" href="https://github.com/erigontech/erigon/blob/8a3f3b2c7a34429f101e9a9d05b861120c8e4d77/common/dbg/experiments.go#L95" title="Erigon v3.8.2 · common/dbg/experiments.go line 95">experiments.go</a></td>
+      <td data-client="reth"><span class="unsure">not traced</span></td></tr>
+    </tbody>
+  </table>
+  </div><figcaption>Before Amsterdam, only Besu and Erigon run transactions of one block in parallel by default.</figcaption></figure>
+  <div class="prose"><p>The BAL paths look alike in Geth, Nethermind and Reth. Workers each build a state view that applies the access list's writes for all earlier transactions (Geth: <a class="src src-geth" href="https://github.com/ethereum/go-ethereum/blob/1df30b18d9ed35ee9d28ffd4648442c2204554ad/core/state_processor_parallel.go#L338" title="Geth v1.17.10 · core/state_processor_parallel.go line 338">newAccessListState</a>), results are committed in block order, and the access list rebuilt from execution is checked against the one the block carries (Reth: <a class="src src-reth" href="https://github.com/paradigmxyz/reth/blob/b9abbcc1b982755baa9021e6874e2e58936ca65f/crates/engine/tree/src/tree/payload_processor/bal/mod.rs#L8" title="Reth v2.11.0 · crates/engine/tree/src/tree/payload_processor/bal/mod.rs line 8">bal/mod.rs</a>).</p></div>
+</section>
+<section id="tracing">
+  <div class="eyebrow">08 · Tracing hooks</div>
+  <h2>Paying for tracing only when it is on</h2>
+  <div class="prose"><p>Tracers power <code>debug_trace*</code>, <code>trace_*</code> and live indexers. A naive design checks "is a tracer attached?" on every opcode. Geth, Erigon and Nethermind instead compile a separate untraced loop. evm2 goes further and picks a dispatch table per frame that hooks only the opcodes the inspector asked for.</p></div>
+  <div class="chips">
+    <button class="chip" data-focus-client="all" aria-pressed="true">all</button>
+    <button class="chip c-geth" data-focus-client="geth">geth</button>
+    <button class="chip c-nethermind" data-focus-client="nethermind">nethermind</button>
+    <button class="chip c-besu" data-focus-client="besu">besu</button>
+    <button class="chip c-erigon" data-focus-client="erigon">erigon</button>
+    <button class="chip c-reth" data-focus-client="reth">reth</button>
+  </div>
+  <figure><div class="fig">
+  <table class="tbl">
+    <thead><tr><th></th>
+      <th class="c-geth" data-client="geth"><span class="dot"></span>Geth</th>
+      <th class="c-nethermind" data-client="nethermind"><span class="dot"></span>Nethermind</th>
+      <th class="c-besu" data-client="besu"><span class="dot"></span>Besu</th>
+      <th class="c-erigon" data-client="erigon"><span class="dot"></span>Erigon</th>
+      <th class="c-reth" data-client="reth"><span class="dot"></span>Reth</th></tr></thead>
+    <tbody>
+    <tr><th>Interface</th>
+      <td data-client="geth"><code>tracing.Hooks</code>: a struct of optional callbacks <a class="src src-geth" href="https://github.com/ethereum/go-ethereum/blob/1df30b18d9ed35ee9d28ffd4648442c2204554ad/core/tracing/hooks.go#L294" title="Geth v1.17.10 · core/tracing/hooks.go line 294">hooks.go</a></td>
+      <td data-client="nethermind"><code>ITxTracer</code> with <code>IsTracing*</code> switches <a class="src src-nethermind" href="https://github.com/NethermindEth/nethermind/blob/be201120899ea9cdaab1444b89878c56d1a5a4ad/src/Nethermind/Nethermind.Evm/Tracing/ITxTracer.cs#L14" title="Nethermind 2.2.2 · src/Nethermind/Nethermind.Evm/Tracing/ITxTracer.cs line 14">ITxTracer.cs</a></td>
+      <td data-client="besu"><code>OperationTracer</code> interface with default no-op methods <a class="src src-besu" href="https://github.com/hyperledger/besu/blob/88978bb4849f97fc0413636d243bbbe0b90c47f1/evm/src/main/java/org/hyperledger/besu/evm/tracing/OperationTracer.java#L49" title="Besu 26.11.3 · evm/src/main/java/org/hyperledger/besu/evm/tracing/OperationTracer.java line 49">OperationTracer.java</a></td>
+      <td data-client="erigon">Geth-style <code>Hooks</code> struct <a class="src src-erigon" href="https://github.com/erigontech/erigon/blob/8a3f3b2c7a34429f101e9a9d05b861120c8e4d77/execution/tracing/hooks.go#L205" title="Erigon v3.8.2 · execution/tracing/hooks.go line 205">hooks.go</a></td>
+      <td data-client="reth">evm2 <code>Inspector</code> trait <a class="src src-rethevm" href="https://github.com/alloy-rs/evm2/blob/66687c18b34d3bdbb899f5eb7605070615c03475/crates/evm2/src/evm/inspector.rs#L109" title="evm2 (Reth's EVM) 66687c1 · crates/evm2/src/evm/inspector.rs line 109">inspector.rs</a></td></tr>
+    <tr><th>Granularity</th>
+      <td data-client="geth">opcode, fault, gas, call enter/exit, tx, block, system call, and state changes (balance, nonce, code, storage, log) <a class="src src-geth" href="https://github.com/ethereum/go-ethereum/blob/1df30b18d9ed35ee9d28ffd4648442c2204554ad/core/tracing/hooks.go#L314" title="Geth v1.17.10 · core/tracing/hooks.go line 314">hooks.go</a></td>
+      <td data-client="nethermind">flags per concern: instructions, actions, state, storage and others <a class="src src-nethermind" href="https://github.com/NethermindEth/nethermind/blob/be201120899ea9cdaab1444b89878c56d1a5a4ad/src/Nethermind/Nethermind.Evm/Tracing/ITxTracer.cs#L87" title="Nethermind 2.2.2 · src/Nethermind/Nethermind.Evm/Tracing/ITxTracer.cs line 87">ITxTracer.cs</a></td>
+      <td data-client="besu">pre/post opcode, precompile call, context enter/exit, tx start/end <a class="src src-besu" href="https://github.com/hyperledger/besu/blob/88978bb4849f97fc0413636d243bbbe0b90c47f1/evm/src/main/java/org/hyperledger/besu/evm/tracing/OperationTracer.java#L132" title="Besu 26.11.3 · evm/src/main/java/org/hyperledger/besu/evm/tracing/OperationTracer.java line 132">OperationTracer.java</a></td>
+      <td data-client="erigon">same set as Geth</td>
+      <td data-client="reth">step, step_end, log, call, create and their ends; a config says which opcodes to step <a class="src src-rethevm" href="https://github.com/alloy-rs/evm2/blob/66687c18b34d3bdbb899f5eb7605070615c03475/crates/evm2/src/evm/inspector.rs#L56" title="evm2 (Reth's EVM) 66687c1 · crates/evm2/src/evm/inspector.rs line 56">inspector.rs</a></td></tr>
+    <tr><th>Cost when off</th>
+      <td data-client="geth">separate generated loop with no hooks <a class="src src-geth" href="https://github.com/ethereum/go-ethereum/blob/1df30b18d9ed35ee9d28ffd4648442c2204554ad/core/vm/interpreter.go#L134" title="Geth v1.17.10 · core/vm/interpreter.go line 134">interpreter.go</a></td>
+      <td data-client="nethermind">generic <code>OffFlag</code> instantiation <a class="src src-nethermind" href="https://github.com/NethermindEth/nethermind/blob/be201120899ea9cdaab1444b89878c56d1a5a4ad/src/Nethermind/Nethermind.Evm/VirtualMachine.cs#L536" title="Nethermind 2.2.2 · src/Nethermind/Nethermind.Evm/VirtualMachine.cs line 536">VirtualMachine.cs</a></td>
+      <td data-client="besu">one <code>if (tracingEnabled)</code> per opcode in the shared loop <a class="src src-besu" href="https://github.com/hyperledger/besu/blob/88978bb4849f97fc0413636d243bbbe0b90c47f1/evm/src/main/java/org/hyperledger/besu/evm/EVM.java#L333" title="Besu 26.11.3 · evm/src/main/java/org/hyperledger/besu/evm/EVM.java line 333">EVM.java</a></td>
+      <td data-client="erigon">separate generated loop <a class="src src-erigon" href="https://github.com/erigontech/erigon/blob/8a3f3b2c7a34429f101e9a9d05b861120c8e4d77/execution/vm/interpreter.go#L493" title="Erigon v3.8.2 · execution/vm/interpreter.go line 493">interpreter.go</a></td>
+      <td data-client="reth">per-frame table choice; with no stepped opcodes the plain table runs <a class="src src-rethevm" href="https://github.com/alloy-rs/evm2/blob/66687c18b34d3bdbb899f5eb7605070615c03475/crates/evm2/src/interpreter/runtime.rs#L650" title="evm2 (Reth's EVM) 66687c1 · crates/evm2/src/interpreter/runtime.rs line 650">runtime.rs</a></td></tr>
+    <tr><th>Live tracing during sync</th>
+      <td data-client="geth">yes, <code>eth/tracers/live</code> <a class="src src-geth" href="https://github.com/ethereum/go-ethereum/tree/1df30b18d9ed35ee9d28ffd4648442c2204554ad/eth/tracers/live" title="Geth v1.17.10 · eth/tracers/live/">live/</a></td>
+      <td data-client="nethermind"><span class="unsure">not traced</span></td>
+      <td data-client="besu"><span class="unsure">not traced</span></td>
+      <td data-client="erigon"><span class="unsure">not traced</span></td>
+      <td data-client="reth"><span class="unsure">not traced</span></td></tr>
+    <tr><th>Parallel execution with a tracer</th>
+      <td data-client="geth">disabled: falls back to sequential <a class="src src-geth" href="https://github.com/ethereum/go-ethereum/blob/1df30b18d9ed35ee9d28ffd4648442c2204554ad/core/state_processor_parallel.go#L52" title="Geth v1.17.10 · core/state_processor_parallel.go line 52">state_processor_parallel.go</a></td>
+      <td data-client="nethermind"><span class="unsure">not traced</span></td>
+      <td data-client="besu"><span class="unsure">not traced</span></td>
+      <td data-client="erigon"><span class="unsure">not traced</span></td>
+      <td data-client="reth"><span class="unsure">not traced</span></td></tr>
+    </tbody>
+  </table>
+  </div><figcaption>Ready-made tracers (call, prestate, 4byte, opcode counters) sit on top of these interfaces: <a class="src src-geth" href="https://github.com/ethereum/go-ethereum/tree/1df30b18d9ed35ee9d28ffd4648442c2204554ad/eth/tracers/native" title="Geth v1.17.10 · eth/tracers/native/">Geth native/</a> <a class="src src-rethevm" href="https://github.com/alloy-rs/evm2/tree/66687c18b34d3bdbb899f5eb7605070615c03475/crates/inspectors/src" title="evm2 (Reth's EVM) 66687c1 · crates/inspectors/src/">evm2 inspectors/</a></figcaption></figure>
+</section>
+<section id="differ">
+  <div class="eyebrow">09 · What actually differs</div>
+  <h2>Summary</h2>
+  <div class="prose"><ul>
+    <li><b>Dispatch.</b> Geth and Erigon generate a <code>switch</code> fast path and keep the table loop for tracing. Nethermind and evm2 (on nightly Rust) chain handlers with tail calls. Besu uses a <code>switch</code> with an object fallback in one loop.</li>
+    <li><b>Frames.</b> Nethermind and Besu keep an explicit frame stack; Geth, Erigon and evm2 recurse on CALL.</li>
+    <li><b>JIT.</b> Only Reth ships one, and it is off by default.</li>
+    <li><b>Parallelism.</b> Besu (optimistic with collision detection) and Erigon (Block-STM-style version map) run a block's transactions in parallel today. Geth, Nethermind and Reth do it only for blocks that carry an EIP-7928 access list. Geth, Nethermind and Reth also prewarm caches by executing transactions speculatively and discarding the results.</li>
+    <li><b>Libraries.</b> gnark-crypto covers BLS12-381 in three clients; c-kzg covers KZG in three. MODEXP backends vary most: patched Go <code>math/big</code> (Geth), GMP (Nethermind, Reth), besu-native (Besu), evmone (Erigon).</li>
+    <li><b>Reth's EVM moved.</b> Reth v2.11.0 runs on evm2, not revm.</li>
+  </ul></div>
+  <div class="callout"><b>Not traced yet</b>Erigon's cross-block caches, prewarming and precompile cache; Erigon's P256VERIFY library; Besu and Reth worker counts; which dispatch backend official Reth binaries are built with; what Besu does with a transaction whose parallel result collided (presumably sequential replay); native libraries inside the Nethermind.Crypto packages; live tracing in clients other than Geth.</div>
+</section>
+
+</main>
+<footer class="wrap foot">
+  <p>Every claim links to source at a pinned release: <a href="https://github.com/ethereum/go-ethereum/tree/1df30b18d9ed35ee9d28ffd4648442c2204554ad">Geth v1.17.10</a> · <a href="https://github.com/NethermindEth/nethermind/tree/be201120899ea9cdaab1444b89878c56d1a5a4ad">Nethermind 2.2.2</a> · <a href="https://github.com/hyperledger/besu/tree/88978bb4849f97fc0413636d243bbbe0b90c47f1">Besu 26.11.3</a> · <a href="https://github.com/erigontech/erigon/tree/8a3f3b2c7a34429f101e9a9d05b861120c8e4d77">Erigon v3.8.2</a> · <a href="https://github.com/paradigmxyz/reth/tree/b9abbcc1b982755baa9021e6874e2e58936ca65f">Reth v2.11.0</a> · <a href="https://github.com/alloy-rs/evm2/tree/66687c18b34d3bdbb899f5eb7605070615c03475">evm2 (Reth's EVM) 66687c1</a>.</p>
+  <p>Something wrong or out of date? <a href="https://github.com/weiihann/evmclients/issues">Open an issue</a>.</p>
+</footer>
+<script src="assets/site.js" defer></script>
+</body>
+</html>
