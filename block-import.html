@@ -161,6 +161,7 @@
 <section id="newpayload">
   <div class="eyebrow">03 · newPayload, step by step</div>
   <h2>From JSON payload to a status</h2>
+  <div class="prose"><p>Each column follows one client from the moment the JSON arrives to the status it sends back. Read down a column to see the order of checks; compare across to see who executes early, who defers, and who writes to disk. Tap a client name to focus on it.</p></div>
   <div class="legend"><span class="lg-cache">cheap check (no execution)</span><span class="lg-mem">execute in memory</span><span class="lg-disk">write to the database</span><span class="lg-hist">defer: SYNCING or ACCEPTED</span></div>
   <div class="chips">
     <button class="chip" data-focus-client="all" aria-pressed="true">all</button>
@@ -287,6 +288,7 @@
 <section id="fcu">
   <div class="eyebrow">05 · forkchoiceUpdated and the head</div>
   <h2>Moving the head is where the clients split</h2>
+  <div class="prose"><p>A valid block is not yet the head. When the consensus client calls <code>forkchoiceUpdated</code>, each client has to make the new head visible, and some also move state on disk at this moment. The columns show what each one does, in order.</p></div>
   <div class="legend"><span class="lg-cache">check</span><span class="lg-mem">in-memory change</span><span class="lg-disk">database write</span><span class="lg-hist">SYNCING / refuse</span></div>
   <div class="chips">
     <button class="chip" data-focus-client="all" aria-pressed="true">all</button>
@@ -471,6 +473,7 @@
 <section id="ties">
   <div class="eyebrow">08 · Ties to storage and state root</div>
   <h2>Where this page meets the other two</h2>
+  <div class="prose"><p>Block import is the point where storage and state-root design become visible to the consensus client. These links pick up the thread on the other pages.</p></div>
   <div class="cards">
     <a class="card" href="storage.html#write"><div class="k">storage · write path</div><h3>When an imported block reaches disk</h3><p>Geth's diff layers, Nethermind's snapshots, Besu's per-head persist, Erigon's flush on forkchoiceUpdated, Reth's persistence threshold. The reorg costs in section 06 follow directly from these windows.</p></a>
     <a class="card" href="state-root.html#pipeline"><div class="k">state root · step by step</div><h3>The last validation check</h3><p>The state root compare in section 04 is where each client's root computation sits on the newPayload critical path.</p></a>
