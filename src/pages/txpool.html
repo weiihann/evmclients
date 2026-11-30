@@ -166,6 +166,8 @@
     <button class="chip c-besu" data-focus-client="besu">besu</button>
     <button class="chip c-erigon" data-focus-client="erigon">erigon</button>
     <button class="chip c-reth" data-focus-client="reth">reth</button>
+    <button class="chip c-ethrex" data-focus-client="ethrex">ethrex</button>
+    <button class="chip c-nimbus" data-focus-client="nimbus">nimbus</button>
   </div>
   <figure><div class="fig">
   <table class="tbl">
@@ -174,47 +176,61 @@
       <th class="c-nethermind" data-client="nethermind"><span class="dot"></span>Nethermind</th>
       <th class="c-besu" data-client="besu"><span class="dot"></span>Besu</th>
       <th class="c-erigon" data-client="erigon"><span class="dot"></span>Erigon</th>
-      <th class="c-reth" data-client="reth"><span class="dot"></span>Reth</th></tr></thead>
+      <th class="c-reth" data-client="reth"><span class="dot"></span>Reth</th>
+      <th class="c-ethrex" data-client="ethrex"><span class="dot"></span>ethrex</th>
+      <th class="c-nimbus" data-client="nimbus"><span class="dot"></span>Nimbus</th></tr></thead>
     <tbody>
     <tr><th>Pool size</th>
       <td data-client="geth">4096 executable + 1024 queued slots [[geth:core/txpool/legacypool/legacypool.go@GlobalSlots:  4096 + 1024, // urgent + floating queue capacity with 4:1 ratio|legacypool.go]] [[geth:core/txpool/legacypool/legacypool.go@GlobalQueue:  1024,|queue]]</td>
       <td data-client="nethermind">2048 txs [[nethermind:src/Nethermind/Nethermind.TxPool/TxPoolConfig.cs@public int Size { get; set; } = 2048;|TxPoolConfig.cs]]</td>
       <td data-client="besu">Prioritized 10,000 txs; Ready + Sparse share 75 MB [[besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/transactions/TransactionPoolConfiguration.java@DEFAULT_MAX_PRIORITIZED_TRANSACTIONS = 10000|config]] [[besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/transactions/TransactionPoolConfiguration.java@DEFAULT_PENDING_TRANSACTIONS_LAYER_MAX_CAPACITY_BYTES = 75L * 1_000_000L|75 MB]]</td>
       <td data-client="erigon">pending 10k, baseFee 30k, queued 30k [[erigon:txnprovider/txpool/txpoolcfg/txpoolcfg.go@PendingSubPoolLimit: 10_000,|txpoolcfg.go]]</td>
-      <td data-client="reth">10,000 txs and 20 MB per subpool [[reth:crates/transaction-pool/src/config.rs@pub const TXPOOL_SUBPOOL_MAX_TXS_DEFAULT: usize = 10_000;|config.rs]] [[reth:crates/transaction-pool/src/config.rs@pub const TXPOOL_SUBPOOL_MAX_SIZE_MB_DEFAULT: usize = 20;|20 MB]]</td></tr>
+      <td data-client="reth">10,000 txs and 20 MB per subpool [[reth:crates/transaction-pool/src/config.rs@pub const TXPOOL_SUBPOOL_MAX_TXS_DEFAULT: usize = 10_000;|config.rs]] [[reth:crates/transaction-pool/src/config.rs@pub const TXPOOL_SUBPOOL_MAX_SIZE_MB_DEFAULT: usize = 20;|20 MB]]</td>
+      <td data-client="ethrex">10,000 txs, plus a 512-tx blob sub-pool [[ethrex:cmd/ethrex/cli.rs@long = "mempool.maxsize",|cli.rs]] [[ethrex:crates/blockchain/mempool.rs@pub const MAX_BLOB_MEMPOOL_SIZE: usize = 512;|blobs]]</td>
+      <td data-client="nimbus">10,000 txs; a full pool rejects new ones after dropping expired txs [[nimbus:execution_chain/core/tx_pool/tx_desc.nim@MAX_POOL_SIZE = 10000|tx_desc.nim]] [[nimbus:execution_chain/core/tx_pool/tx_desc.nim@debug "Transaction rejected: txpool is full"|full]]</td></tr>
     <tr><th>Per sender</th>
       <td data-client="geth">16 guaranteed executable, 64 queued [[geth:core/txpool/legacypool/legacypool.go@AccountSlots: 16,|AccountSlots]] [[geth:core/txpool/legacypool/legacypool.go@AccountQueue: 64,|AccountQueue]]</td>
       <td data-client="nethermind">no limit for normal txs (0 = off); 16 for blob txs [[nethermind:src/Nethermind/Nethermind.TxPool/TxPoolConfig.cs@public int MaxPendingTxsPerSender { get; set; } = 0;|TxPoolConfig.cs]] [[nethermind:src/Nethermind/Nethermind.TxPool/TxPoolConfig.cs@public int MaxPendingBlobTxsPerSender { get; set; } = 16;|blobs]]</td>
       <td data-client="besu">up to 200 nonces ahead [[besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/transactions/TransactionPoolConfiguration.java@DEFAULT_MAX_FUTURE_BY_SENDER = 200|config]]</td>
       <td data-client="erigon">16 slots [[erigon:txnprovider/txpool/txpoolcfg/txpoolcfg.go@AccountSlots:       16,|txpoolcfg.go]]</td>
-      <td data-client="reth">16 slots [[reth:crates/transaction-pool/src/config.rs@pub const TXPOOL_MAX_ACCOUNT_SLOTS_PER_SENDER: usize = 16;|config.rs]]</td></tr>
+      <td data-client="reth">16 slots [[reth:crates/transaction-pool/src/config.rs@pub const TXPOOL_MAX_ACCOUNT_SLOTS_PER_SENDER: usize = 16;|config.rs]]</td>
+      <td data-client="ethrex">executable txs not capped; 64 queued [[ethrex:crates/blockchain/blockchain.rs@pub const DEFAULT_MAX_QUEUED_TXS_PER_ACCOUNT: usize = 64;|blockchain.rs]] [[ethrex:cmd/ethrex/cli.rs@Executable (contiguous-nonce) txs are not capped|cli.rs]]</td>
+      <td data-client="nimbus">2048 txs [[nimbus:execution_chain/core/tx_pool/tx_desc.nim@MAX_TXS_PER_ACCOUNT* = 2048|tx_desc.nim]]</td></tr>
     <tr><th>Price bump to replace</th>
       <td data-client="geth">10% / blob 100% [[geth:core/txpool/legacypool/legacypool.go@PriceBump:  10,|legacypool.go]] [[geth:core/txpool/blobpool/config.go@PriceBump: 100,|blobpool]]</td>
       <td data-client="nethermind">10% (hard-coded) / blob 2× [[nethermind:src/Nethermind/Nethermind.TxPool/Comparison/CompareReplacedTxByFee.cs@// To replace old transaction, new transaction needs to have fee higher by at least 10% (1/10) of current fee.|CompareReplacedTxByFee.cs]] [[nethermind:src/Nethermind/Nethermind.TxPool/Comparison/CompareReplacedBlobTx.cs@// To replace old blob transaction, new transaction needs to have fee at least 2x higher than current fee.|blob]]</td>
       <td data-client="besu">10% / blob 100% [[besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/transactions/TransactionPoolConfiguration.java@DEFAULT_PRICE_BUMP = Percentage.fromInt(10)|config]] [[besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/transactions/TransactionPoolConfiguration.java@DEFAULT_BLOB_PRICE_BUMP = Percentage.fromInt(100)|blob]]</td>
       <td data-client="erigon">10% / blob 100% [[erigon:txnprovider/txpool/txpoolcfg/txpoolcfg.go@PriceBump:          10,|txpoolcfg.go]] [[erigon:txnprovider/txpool/txpoolcfg/txpoolcfg.go@BlobPriceBump:      100,|blob]]</td>
-      <td data-client="reth">10% / blob 100% [[reth:crates/transaction-pool/src/config.rs@pub const DEFAULT_PRICE_BUMP: u128 = 10;|config.rs]] [[reth:crates/transaction-pool/src/config.rs@pub const REPLACE_BLOB_PRICE_BUMP: u128 = 100;|blob]]</td></tr>
+      <td data-client="reth">10% / blob 100% [[reth:crates/transaction-pool/src/config.rs@pub const DEFAULT_PRICE_BUMP: u128 = 10;|config.rs]] [[reth:crates/transaction-pool/src/config.rs@pub const REPLACE_BLOB_PRICE_BUMP: u128 = 100;|blob]]</td>
+      <td data-client="ethrex">10% / blob 100% [[ethrex:crates/blockchain/blockchain.rs@pub const DEFAULT_PRICE_BUMP_PERCENT: u64 = 10;|blockchain.rs]] [[ethrex:crates/blockchain/blockchain.rs@pub const DEFAULT_BLOB_PRICE_BUMP_PERCENT: u64 = 100;|blob]]</td>
+      <td data-client="nimbus">10% on tip and fee cap; blob fee cap also 10% [[nimbus:execution_chain/core/tx_pool/tx_item.nim@MIN_GAS_PRICE_BUMP_PERCENT = 10|tx_item.nim]] [[nimbus:execution_chain/core/tx_pool/tx_item.nim@(current.tx.maxFeePerBlobGas * MIN_GAS_PRICE_BUMP_PERCENT.u256) div 100.u256|blob]]</td></tr>
     <tr><th>Max tx size</th>
       <td data-client="geth">128 KB [[geth:core/txpool/legacypool/legacypool.go@txMaxSize = 4 * txSlotSize // 128KB|legacypool.go]]</td>
       <td data-client="nethermind">128 KB; blob tx 1 MB [[nethermind:src/Nethermind/Nethermind.TxPool/TxPoolConfig.cs@public long? MaxTxSize { get; set; } = 128.KiB;|TxPoolConfig.cs]] [[nethermind:src/Nethermind/Nethermind.TxPool/TxPoolConfig.cs@public long? MaxBlobTxSize { get; set; } = 1.MiB;|blob]]</td>
       <td data-client="besu">128 KB [[besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/transactions/TransactionPoolConfiguration.java@DEFAULT_TX_POOL_MAX_TX_BYTES = 128 * 1024|config]]</td>
       <td data-client="erigon">128 KB; blob tx 1 MB [[erigon:txnprovider/txpool/pool.go@txnMaxSize = 4 * txnSlotSize // 128KB|pool.go]] [[erigon:txnprovider/txpool/pool.go@blobTxnMaxSize = 1024 * 1024|blob]]</td>
-      <td data-client="reth">128 KB input [[reth:crates/transaction-pool/src/validate/constants.rs@pub const DEFAULT_MAX_TX_INPUT_BYTES: usize = 4 * TX_SLOT_BYTE_SIZE; // 128KB|constants.rs]]</td></tr>
+      <td data-client="reth">128 KB input [[reth:crates/transaction-pool/src/validate/constants.rs@pub const DEFAULT_MAX_TX_INPUT_BYTES: usize = 4 * TX_SLOT_BYTE_SIZE; // 128KB|constants.rs]]</td>
+      <td data-client="ethrex">128 KB; blob tx 1 MB [[ethrex:crates/common/types/constants.rs@pub const MAX_TX_SIZE: usize = 131_072;|constants.rs]] [[ethrex:crates/common/types/constants.rs@pub const MAX_BLOB_TX_SIZE: usize = 1_048_576;|blob]]</td>
+      <td data-client="nimbus">128 KB; blob tx 2 MB without blobs [[nimbus:execution_chain/core/tx_pool/tx_desc.nim@TX_MAX_SIZE = 128 * 1024|tx_desc.nim]] [[nimbus:execution_chain/core/tx_pool/tx_desc.nim@BLOB_TX_MAX_SIZE = 1024 * 1024 * 2|blob]]</td></tr>
     <tr><th>Minimum price</th>
       <td data-client="geth">1 wei tip [[geth:core/txpool/legacypool/legacypool.go@PriceLimit: 1,|legacypool.go]]</td>
       <td data-client="nethermind">no fixed floor: a zero effective price is refused, and a full pool needs a price above its worst tx [[nethermind:src/Nethermind/Nethermind.TxPool/Filters/FeeTooLowFilter.cs@// Don't accept zero fee txns even if pool is empty as will never run|FeeTooLowFilter.cs]]</td>
       <td data-client="besu">1000 wei [[besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/transactions/TransactionPoolConfiguration.java@DEFAULT_TX_POOL_MIN_GAS_PRICE = Wei.of(1000)|config]]</td>
       <td data-client="erigon">fee cap ≥ 1 [[erigon:txnprovider/txpool/txpoolcfg/txpoolcfg.go@MinFeeCap:          1,|txpoolcfg.go]]</td>
-      <td data-client="reth">fee cap ≥ the protocol’s minimum base fee; no tip floor unless set [[reth:crates/transaction-pool/src/config.rs@minimal_protocol_basefee: MIN_PROTOCOL_BASE_FEE,|config.rs]] [[reth:crates/transaction-pool/src/pool/txpool.rs@if fee_cap < self.minimal_protocol_basefee as u128 {|txpool.rs]]</td></tr>
+      <td data-client="reth">fee cap ≥ the protocol’s minimum base fee; no tip floor unless set [[reth:crates/transaction-pool/src/config.rs@minimal_protocol_basefee: MIN_PROTOCOL_BASE_FEE,|config.rs]] [[reth:crates/transaction-pool/src/pool/txpool.rs@if fee_cap < self.minimal_protocol_basefee as u128 {|txpool.rs]]</td>
+      <td data-client="ethrex">1 wei tip [[ethrex:crates/blockchain/blockchain.rs@pub const DEFAULT_MIN_TIP_WEI: u64 = 1;|blockchain.rs]]</td>
+      <td data-client="nimbus">fee cap ≥ the current base fee; no tip floor [[nimbus:execution_chain/core/tx_pool/tx_desc.nim@if tx.maxFeePerGas < xp.baseFee:|tx_desc.nim]] [[nimbus:execution_chain/core/tx_pool/tx_desc.nim@# No tip checking as tip is optional after EIP-1559|tip]]</td></tr>
     <tr><th>Age limit</th>
       <td data-client="geth">3 h for queued txs [[geth:core/txpool/legacypool/legacypool.go@Lifetime: 3 * time.Hour,|legacypool.go]]</td>
       <td data-client="nethermind">none found in the pool config; only EIP-8141 frame txs carry an expiry [[nethermind:src/Nethermind/Nethermind.TxPool/TxPoolConfig.cs@public class TxPoolConfig : ITxPoolConfig|TxPoolConfig.cs]]</td>
       <td data-client="besu">13 h, but only for the legacy pool; the layered pool's hook is empty [[besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/transactions/TransactionPoolConfiguration.java@DEFAULT_TX_RETENTION_HOURS = 13|config]] [[besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/transactions/layered/LayeredPendingTransactions.java@public void evictOldTransactions() {}|layered]]</td>
       <td data-client="erigon">queued senders idle 3 h [[erigon:txnprovider/txpool/txpoolcfg/txpoolcfg.go@QueuedDormancyDuration: 3 * time.Hour,|txpoolcfg.go]]</td>
-      <td data-client="reth">3 h for queued txs [[reth:crates/transaction-pool/src/maintain.rs@pub const MAX_QUEUED_TRANSACTION_LIFETIME: Duration = Duration::from_secs(3 * 60 * 60);|maintain.rs]]</td></tr>
+      <td data-client="reth">3 h for queued txs [[reth:crates/transaction-pool/src/maintain.rs@pub const MAX_QUEUED_TRANSACTION_LIFETIME: Duration = Duration::from_secs(3 * 60 * 60);|maintain.rs]]</td>
+      <td data-client="ethrex">none found in the mempool [[ethrex:crates/blockchain/mempool.rs|mempool.rs]]</td>
+      <td data-client="nimbus">10 min for every tx, swept by a background evictor [[nimbus:execution_chain/core/tx_pool/tx_desc.nim@TX_ITEM_LIFETIME* = initDuration(minutes = 10)|tx_desc.nim]] [[nimbus:execution_chain/nimbus_execution_client.nim@nimbus.txEvictor.start()|evictor]]</td></tr>
     </tbody>
   </table>
-  </div><figcaption>Defaults at the pinned releases. "not traced" means the value was not located, not that it is absent.</figcaption></figure>
+  </div><figcaption>Defaults at the pinned releases. "not traced" means the value was not located, not that it is absent. ethrex and Nimbus appear in this table only; the rest of the page compares the first five.</figcaption></figure>
 </section>
 <section id="admit">
   <div class="eyebrow">03 · Admission and validation</div>

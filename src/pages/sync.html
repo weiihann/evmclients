@@ -100,6 +100,8 @@
     <button class="chip c-besu" data-focus-client="besu">besu</button>
     <button class="chip c-erigon" data-focus-client="erigon">erigon</button>
     <button class="chip c-reth" data-focus-client="reth">reth</button>
+    <button class="chip c-ethrex" data-focus-client="ethrex">ethrex</button>
+    <button class="chip c-nimbus" data-focus-client="nimbus">nimbus</button>
   </div>
   <figure><div class="fig">
   <table class="tbl">
@@ -108,47 +110,61 @@
       <th class="c-nethermind" data-client="nethermind"><span class="dot"></span>Nethermind</th>
       <th class="c-besu" data-client="besu"><span class="dot"></span>Besu</th>
       <th class="c-erigon" data-client="erigon"><span class="dot"></span>Erigon</th>
-      <th class="c-reth" data-client="reth"><span class="dot"></span>Reth</th></tr></thead>
+      <th class="c-reth" data-client="reth"><span class="dot"></span>Reth</th>
+      <th class="c-ethrex" data-client="ethrex"><span class="dot"></span>ethrex</th>
+      <th class="c-nimbus" data-client="nimbus"><span class="dot"></span>Nimbus</th></tr></thead>
     <tbody>
     <tr><th>Default mode</th>
       <td data-client="geth">snap [[geth:eth/ethconfig/config.go@SyncMode:                SnapSync,|config.go]]</td>
       <td data-client="nethermind">snap + fast blocks [[nethermind:src/Nethermind/Nethermind.Runner/configs/mainnet.json@"SnapSync": true,|mainnet.json]]</td>
       <td data-client="besu">snap when a known <code>--network</code> is used [[besu:app/src/main/java/org/hyperledger/besu/cli/BesuCommand.java@? SyncMode.SNAP|BesuCommand.java]]</td>
       <td data-client="erigon">torrent snapshots, unless <code>--no-downloader</code> [[erigon:cmd/utils/flags.go@Usage: "Disables downloader component",|flags.go]]</td>
-      <td data-client="reth">staged pipeline from genesis; snap/2 only with <code>--snap.v2</code> [[reth:crates/ethereum/node/src/snap/selection.rs@//! Picks the engine's backfill at launch: the staged pipeline, or snap sync with `--snap.v2`.|selection.rs]]</td></tr>
+      <td data-client="reth">staged pipeline from genesis; snap/2 only with <code>--snap.v2</code> [[reth:crates/ethereum/node/src/snap/selection.rs@//! Picks the engine's backfill at launch: the staged pipeline, or snap sync with `--snap.v2`.|selection.rs]]</td>
+      <td data-client="ethrex">snap [[ethrex:cmd/ethrex/cli.rs@#[arg(long = "syncmode", default_value = "snap"|cli.rs]]</td>
+      <td data-client="nimbus">full, by beacon sync: headers back from the CL's target, then every block executed [[nimbus:execution_chain/conf.nim@" option, a full sync will be performed by beacon syncing." &|conf.nim]] [[nimbus:execution_chain/sync/beacon/README.md|beacon/README.md]]</td></tr>
     <tr><th>Other modes</th>
       <td data-client="geth">full [[geth:eth/ethconfig/syncmode.go@FullSync SyncMode = iota // Synchronise the entire blockchain history from full blocks|syncmode.go]]</td>
       <td data-client="nethermind">full; plain fast sync (state by trie nodes) when snap is off [[nethermind:src/Nethermind/Nethermind.Synchronization/ParallelSync/SyncMode.cs@/// This is the stage of the fast sync when all the trie nodes are downloaded.|SyncMode.cs]]</td>
       <td data-client="besu">FULL, SNAP2; CHECKPOINT was removed [[besu:app/src/main/java/org/hyperledger/besu/cli/BesuCommand.java@"CHECKPOINT sync mode is deprecated and has been removed. "|BesuCommand.java]]</td>
       <td data-client="erigon">full replay with <code>--no-downloader</code></td>
-      <td data-client="reth">prebuilt archives with <code>reth download</code> [[reth:crates/cli/commands/src/download/mod.rs@//! `reth download` prepares a data directory from published snapshot archives. [`DownloadCommand`]|download/mod.rs]]</td></tr>
+      <td data-client="reth">prebuilt archives with <code>reth download</code> [[reth:crates/cli/commands/src/download/mod.rs@//! `reth download` prepares a data directory from published snapshot archives. [`DownloadCommand`]|download/mod.rs]]</td>
+      <td data-client="ethrex">full [[ethrex:crates/networking/p2p/sync.rs@pub enum SyncMode {|sync.rs]]</td>
+      <td data-client="nimbus">snap/2 behind the hidden <code>--debug-snap-sync</code>; needs Amsterdam [[nimbus:execution_chain/conf.nim@name: "debug-snap-sync" .}: bool|conf.nim]]</td></tr>
     <tr><th>Where the state comes from</th>
       <td data-client="geth">peers, snap protocol</td>
       <td data-client="nethermind">peers, snap protocol</td>
       <td data-client="besu">peers, snap protocol</td>
       <td data-client="erigon">state domain files in the torrent set [[erigon:execution/stagedsync/stage_snapshots.go@// In E3, the post-execution state is in domain files. After FillDBFromSnapshots,|stage_snapshots.go]]</td>
-      <td data-client="reth">replayed by the Execution stage (or snap/2 peers)</td></tr>
+      <td data-client="reth">replayed by the Execution stage (or snap/2 peers)</td>
+      <td data-client="ethrex">peers, snap protocol</td>
+      <td data-client="nimbus">replayed by executing every block (snap/2 peers with the debug flag)</td></tr>
     <tr><th>How the trie is fixed up</th>
       <td data-client="geth">trie-node healing (snap/1); BAL catch-up then trie generation (snap/2)</td>
       <td data-client="nethermind">trie-node healing, or BAL healing on the flat layout</td>
       <td data-client="besu">trie-node healing, then flat database healing</td>
       <td data-client="erigon">not needed: commitment ships with the files</td>
-      <td data-client="reth">Merkle stage; snap/2 rebuilds the trie at handoff</td></tr>
+      <td data-client="reth">Merkle stage; snap/2 rebuilds the trie at handoff</td>
+      <td data-client="ethrex">trie-node healing (snap/1); snap/2 rebuilds the tries from flat state, with no healing [[ethrex:crates/networking/p2p/sync/snap_sync.rs@use crate::sync::healing::{heal_state_trie_wrap, heal_storage_trie};|snap_sync.rs]] [[ethrex:crates/networking/p2p/sync/snap_sync.rs@"Starting snap/2 state sync (BAL-based, no trie healing)"|snap/2]]</td>
+      <td data-client="nimbus">not needed for full sync; snap/2 path <span class="unsure">not traced</span></td></tr>
     <tr><th>Serves snap to peers</th>
       <td data-client="geth">yes, when the snapshot cache is on [[geth:eth/backend.go@protos = append(protos, snap.MakeProtocols((*snapHandler)(s.handler), advertiseV2)...)|backend.go]]</td>
       <td data-client="nethermind">on by default with Flat state (default for new nodes) or the halfpath trie [[nethermind:src/Nethermind/Nethermind.Init/Modules/WorldStateDbDeciderModule.cs@// Flat state can always serve snap requests; set before InitializeNetwork registers capabilities.|WorldStateDbDeciderModule.cs]] [[nethermind:src/Nethermind/Nethermind.Blockchain/Synchronization/ISyncConfig.cs@Default is to enable on halfpath layout.|ISyncConfig.cs]]</td>
       <td data-client="besu">off by default [[besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/sync/snapsync/SnapSyncConfiguration.java@public static final Boolean DEFAULT_SNAP_SERVER_ENABLED = Boolean.FALSE;|SnapSyncConfiguration.java]]</td>
       <td data-client="erigon"><span class="unsure">no snap protocol found</span></td>
-      <td data-client="reth">snap/2 only, with <code>--snap.v2</code> [[reth:crates/node/core/src/args/network.rs@/// Advertise and serve experimental snap/2.|network.rs]]</td></tr>
+      <td data-client="reth">snap/2 only, with <code>--snap.v2</code> [[reth:crates/node/core/src/args/network.rs@/// Advertise and serve experimental snap/2.|network.rs]]</td>
+      <td data-client="ethrex">yes, snap/1 and snap/2; snap/2 is withheld while a snap/1 sync still needs trie nodes [[ethrex:crates/networking/p2p/rlpx/p2p.rs@pub const SUPPORTED_SNAP_CAPABILITIES: [Capability; 2] = [Capability::snap(1), Capability::snap(2)];|p2p.rs]] [[ethrex:crates/networking/p2p/rlpx/p2p.rs@pub const fn advertised_snap_capabilities(needs_trie_nodes: bool) -> &'static [Capability] {|gate]]</td>
+      <td data-client="nimbus">off unless <code>--debug-snap-server</code> or snap sync is on [[nimbus:execution_chain/conf.nim@name: "debug-snap-server" .}: bool|conf.nim]]</td></tr>
     <tr><th>snap/2</th>
       <td data-client="geth">automatic once Amsterdam is old enough; <code>--snap.v2</code> forces it [[geth:eth/ethconfig/config.go@// SnapV2 selects the snap/2 (EIP-8189, BAL-based) state syncer. Unset means|config.go]]</td>
       <td data-client="nethermind">BAL healing on by default (flat layout) [[nethermind:src/Nethermind/Nethermind.Blockchain/Synchronization/SyncConfig.cs@public bool BalHealing { get; set; } = true;|SyncConfig.cs]]</td>
       <td data-client="besu">opt-in <code>--sync-mode=SNAP2</code> [[besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/sync/SyncMode.java@// Download the chain and the state together, following the head through block access lists|SyncMode.java]]</td>
       <td data-client="erigon">—</td>
-      <td data-client="reth">experimental, opt-in [[reth:crates/node/core/src/args/network.rs@#[arg(long = "snap.v2")]|network.rs]]</td></tr>
+      <td data-client="reth">experimental, opt-in [[reth:crates/node/core/src/args/network.rs@#[arg(long = "snap.v2")]|network.rs]]</td>
+      <td data-client="ethrex">automatic when the pivot is post-Amsterdam and a snap/2 peer shows up [[ethrex:crates/networking/p2p/sync/snap_sync.rs@if pivot_header.block_access_list_hash.is_some() && wait_for_snap2_peer(peers).await {|snap_sync.rs]]</td>
+      <td data-client="nimbus">the only snap mode, opt-in via the debug flag [[nimbus:execution_chain/conf.nim@desc: "Start syncing using the snap/2 protocol to be followed by" &|conf.nim]]</td></tr>
     </tbody>
   </table>
-  </div><figcaption>"No snap protocol found" means a search of the pinned Erigon tree for the snap message names returned nothing.</figcaption></figure>
+  </div><figcaption>"No snap protocol found" means a search of the pinned Erigon tree for the snap message names returned nothing. ethrex and Nimbus appear in this table only; the rest of the page compares the first five.</figcaption></figure>
 </section>
 <section id="snap">
   <div class="eyebrow">03 · Snap sync, the download</div>

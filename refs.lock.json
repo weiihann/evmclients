@@ -1193,20 +1193,86 @@
  "ethrex:cmd/ethrex/cli.rs@#[arg(long = \"syncmode\", default_value = \"snap\"": {
   "line": 129
  },
+ "ethrex:cmd/ethrex/cli.rs@Executable (contiguous-nonce) txs are not capped": {
+  "line": 324
+ },
+ "ethrex:cmd/ethrex/cli.rs@It does not enable historical state queries (this is not an archive node).": {
+  "line": 147
+ },
+ "ethrex:cmd/ethrex/cli.rs@long = \"authrpc.port\",": {
+  "line": 452
+ },
+ "ethrex:cmd/ethrex/cli.rs@long = \"mempool.maxsize\",": {
+  "line": 270
+ },
  "ethrex:cmd/ethrex/initializers.rs@let engine_type = EngineType::RocksDB;": {
   "line": 284
+ },
+ "ethrex:crates/blockchain/blockchain.rs@pub const DEFAULT_BLOB_PRICE_BUMP_PERCENT: u64 = 100;": {
+  "line": 472
+ },
+ "ethrex:crates/blockchain/blockchain.rs@pub const DEFAULT_MAX_QUEUED_TXS_PER_ACCOUNT: usize = 64;": {
+  "line": 477
+ },
+ "ethrex:crates/blockchain/blockchain.rs@pub const DEFAULT_MIN_TIP_WEI: u64 = 1;": {
+  "line": 344
+ },
+ "ethrex:crates/blockchain/blockchain.rs@pub const DEFAULT_PRICE_BUMP_PERCENT: u64 = 10;": {
+  "line": 468
+ },
+ "ethrex:crates/blockchain/mempool.rs@pub const MAX_BLOB_MEMPOOL_SIZE: usize = 512;": {
+  "line": 120
+ },
+ "ethrex:crates/common/types/constants.rs@pub const MAX_BLOB_TX_SIZE: usize = 1_048_576;": {
+  "line": 47
+ },
+ "ethrex:crates/common/types/constants.rs@pub const MAX_TX_SIZE: usize = 131_072;": {
+  "line": 43
+ },
+ "ethrex:crates/networking/p2p/rlpx/p2p.rs@pub const SUPPORTED_SNAP_CAPABILITIES: [Capability; 2] = [Capability::snap(1), Capability::snap(2)];": {
+  "line": 24
+ },
+ "ethrex:crates/networking/p2p/rlpx/p2p.rs@pub const fn advertised_snap_capabilities(needs_trie_nodes: bool) -> &'static [Capability] {": {
+  "line": 43
+ },
+ "ethrex:crates/networking/p2p/sync.rs@pub enum SyncMode {": {
+  "line": 66
+ },
+ "ethrex:crates/networking/p2p/sync/snap_sync.rs@\"Starting snap/2 state sync (BAL-based, no trie healing)\"": {
+  "line": 703
+ },
+ "ethrex:crates/networking/p2p/sync/snap_sync.rs@if pivot_header.block_access_list_hash.is_some() && wait_for_snap2_peer(peers).await {": {
+  "line": 361
+ },
+ "ethrex:crates/networking/p2p/sync/snap_sync.rs@use crate::sync::healing::{heal_state_trie_wrap, heal_storage_trie};": {
+  "line": 43
+ },
+ "ethrex:crates/networking/rpc/authentication.rs@Ok((now as i64 - token_data.claims.iat as i64).abs() > 60)": {
+  "line": 102
+ },
+ "ethrex:crates/networking/rpc/engine/in_flight.rs@//! `engine_newPayload` executions that are still running, by block hash.": {
+  "line": 1
+ },
+ "ethrex:crates/networking/rpc/rpc.rs@.name(\"block_executor\".to_string())": {
+  "line": 565
  },
  "ethrex:crates/storage/api/tables.rs@pub const ACCOUNT_TRIE_NODES: &str = \"account_trie_nodes\";": {
   "line": 69
  },
- "ethrex:crates/storage/api/tables.rs@pub const STATE_HISTORY: &str = \"state_history\";": {
-  "line": 109
+ "ethrex:crates/storage/journal.rs@//! Per-block reverse-diff entries persisted to disk so reorgs deeper than the": {
+  "line": 3
  },
  "ethrex:crates/storage/layering.rs@pub fn apply_prefix(prefix: Option<H256>, path: Nibbles) -> Nibbles {": {
   "line": 569
  },
  "ethrex:crates/storage/layering.rs@pub struct TrieLayerCache {": {
   "line": 127
+ },
+ "ethrex:crates/storage/store.rs@// Prune every STATE_HISTORY entry at or below the new finalized number": {
+  "line": 1938
+ },
+ "ethrex:crates/storage/store.rs@/// Opens a [`StateView`] of `state_root`, or `None` when the node does not": {
+  "line": 4587
  },
  "ethrex:crates/storage/store.rs@pub const DB_COMMIT_THRESHOLD: usize = 128;": {
   "line": 72
@@ -2474,14 +2540,59 @@
  "nethermind:src/Nethermind/Nethermind.TxPool/TxPoolConfig.cs@public long? MaxTxSize { get; set; } = 128.KiB;": {
   "line": 35
  },
+ "nimbus:execution_chain/conf.nim@\" option, a full sync will be performed by beacon syncing.\" &": {
+  "line": 555
+ },
+ "nimbus:execution_chain/conf.nim@defaultEngineApiPort*    = 8551": {
+  "line": 51
+ },
+ "nimbus:execution_chain/conf.nim@desc: \"Start syncing using the snap/2 protocol to be followed by\" &": {
+  "line": 553
+ },
+ "nimbus:execution_chain/conf.nim@name: \"debug-snap-server\" .}: bool": {
+  "line": 576
+ },
  "nimbus:execution_chain/conf.nim@name: \"debug-snap-sync\" .}: bool": {
   "line": 560
+ },
+ "nimbus:execution_chain/conf.nim@name: \"engine-api\" .}: bool": {
+  "line": 508
  },
  "nimbus:execution_chain/core/chain/forked_chain.nim@# so we can answer state queries about history that deep.": {
   "line": 180
  },
  "nimbus:execution_chain/core/chain/forked_chain.nim@BaseDistance = 128'u64": {
   "line": 70
+ },
+ "nimbus:execution_chain/core/tx_pool/tx_desc.nim@# No tip checking as tip is optional after EIP-1559": {
+  "line": 241
+ },
+ "nimbus:execution_chain/core/tx_pool/tx_desc.nim@BLOB_TX_MAX_SIZE = 1024 * 1024 * 2": {
+  "line": 86
+ },
+ "nimbus:execution_chain/core/tx_pool/tx_desc.nim@MAX_POOL_SIZE = 10000": {
+  "line": 78
+ },
+ "nimbus:execution_chain/core/tx_pool/tx_desc.nim@MAX_TXS_PER_ACCOUNT* = 2048": {
+  "line": 79
+ },
+ "nimbus:execution_chain/core/tx_pool/tx_desc.nim@TX_ITEM_LIFETIME* = initDuration(minutes = 10)": {
+  "line": 80
+ },
+ "nimbus:execution_chain/core/tx_pool/tx_desc.nim@TX_MAX_SIZE = 128 * 1024": {
+  "line": 81
+ },
+ "nimbus:execution_chain/core/tx_pool/tx_desc.nim@debug \"Transaction rejected: txpool is full\"": {
+  "line": 457
+ },
+ "nimbus:execution_chain/core/tx_pool/tx_desc.nim@if tx.maxFeePerGas < xp.baseFee:": {
+  "line": 235
+ },
+ "nimbus:execution_chain/core/tx_pool/tx_item.nim@(current.tx.maxFeePerBlobGas * MIN_GAS_PRICE_BUMP_PERCENT.u256) div 100.u256": {
+  "line": 163
+ },
+ "nimbus:execution_chain/core/tx_pool/tx_item.nim@MIN_GAS_PRICE_BUMP_PERCENT = 10": {
+  "line": 148
  },
  "nimbus:execution_chain/db/aristo/aristo_desc.nim@accLeaves*: ConcurrentLruCache[Hash32, CachedAccLeaf]": {
   "line": 134
@@ -2495,8 +2606,17 @@
  "nimbus:execution_chain/db/core_db/backend/aristo_rocksdb.nim@@[($AristoCFs.VtxCF, acfOpts)] & KvtCFs.items().toSeq().mapIt(($it, kcfOpts))": {
   "line": 197
  },
+ "nimbus:execution_chain/nimbus.nim@EngineApiUrl.init(&\"http://127.0.0.1:{defaultEngineApiPort}/\", Opt.some(jwtKey))": {
+  "line": 268
+ },
  "nimbus:execution_chain/nimbus.nim@proc runBeaconNode(p: BeaconThreadConfig) {.thread.} =": {
   "line": 262
+ },
+ "nimbus:execution_chain/nimbus_execution_client.nim@nimbus.txEvictor.start()": {
+  "line": 91
+ },
+ "nimbus:execution_chain/rpc/jwt_auth.nim@if delta < -60 or 60 < delta:": {
+  "line": 106
  },
  "reth:Cargo.toml@evm2 = { git = \"https://github.com/alloy-rs/evm2\"": {
   "line": 437

@@ -67,6 +67,8 @@
     <button class="chip c-besu" data-focus-client="besu">besu</button>
     <button class="chip c-erigon" data-focus-client="erigon">erigon</button>
     <button class="chip c-reth" data-focus-client="reth">reth</button>
+    <button class="chip c-ethrex" data-focus-client="ethrex">ethrex</button>
+    <button class="chip c-nimbus" data-focus-client="nimbus">nimbus</button>
   </div>
   <figure><div class="fig">
   <table class="tbl">
@@ -75,41 +77,53 @@
       <th class="c-nethermind" data-client="nethermind"><span class="dot"></span>Nethermind</th>
       <th class="c-besu" data-client="besu"><span class="dot"></span>Besu</th>
       <th class="c-erigon" data-client="erigon"><span class="dot"></span>Erigon</th>
-      <th class="c-reth" data-client="reth"><span class="dot"></span>Reth</th></tr></thead>
+      <th class="c-reth" data-client="reth"><span class="dot"></span>Reth</th>
+      <th class="c-ethrex" data-client="ethrex"><span class="dot"></span>ethrex</th>
+      <th class="c-nimbus" data-client="nimbus"><span class="dot"></span>Nimbus</th></tr></thead>
     <tbody>
     <tr><th>Default port</th>
       <td data-client="geth">8551 [[geth:node/defaults.go@DefaultAuthPort = 8551|defaults.go]]</td>
       <td data-client="nethermind">unset in code; mainnet config adds <code>localhost:8551</code> with the engine module [[nethermind:src/Nethermind/Nethermind.JsonRpc/IJsonRpcConfig.cs@int? EnginePort { get; set; }|IJsonRpcConfig.cs]] [[nethermind:src/Nethermind/Nethermind.Runner/configs/mainnet.json@"AdditionalRpcUrls": [|mainnet.json]]</td>
       <td data-client="besu">8551 [[besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/jsonrpc/JsonRpcConfiguration.java@public static final int DEFAULT_ENGINE_JSON_RPC_PORT = 8551;|JsonRpcConfiguration.java]]</td>
       <td data-client="erigon">8551 [[erigon:node/nodecfg/defaults.go@DefaultAuthRpcPort = 8551|defaults.go]]</td>
-      <td data-client="reth">8551 [[reth:crates/rpc/rpc-server-types/src/constants.rs@pub const DEFAULT_AUTH_PORT: u16 = 8551;|constants.rs]]</td></tr>
+      <td data-client="reth">8551 [[reth:crates/rpc/rpc-server-types/src/constants.rs@pub const DEFAULT_AUTH_PORT: u16 = 8551;|constants.rs]]</td>
+      <td data-client="ethrex">8551 [[ethrex:cmd/ethrex/cli.rs@long = "authrpc.port",|cli.rs]]</td>
+      <td data-client="nimbus">8551, but the Engine API is off unless <code>--engine-api</code> is given [[nimbus:execution_chain/conf.nim@defaultEngineApiPort*    = 8551|conf.nim]] [[nimbus:execution_chain/conf.nim@name: "engine-api" .}: bool|--engine-api]]</td></tr>
     <tr><th>JWT iat window</th>
       <td data-client="geth">60 s [[geth:node/jwt_handler.go@const jwtExpiryTimeout = 60 * time.Second|jwt_handler.go]]</td>
       <td data-client="nethermind">±60 s around now [[nethermind:src/Nethermind/Nethermind.Core/Authentication/JwtAuthentication.cs@private const int JwtTokenTtl = 60;|JwtAuthentication.cs]]</td>
       <td data-client="besu">60 s [[besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/jsonrpc/authentication/EngineAuthService.java@private static final int JWT_EXPIRATION_TIME_IN_SECONDS = 60;|EngineAuthService.java]]</td>
       <td data-client="erigon">60 s [[erigon:rpc/http.go@jwtTokenExpiry          = 60 * time.Second|http.go]]</td>
-      <td data-client="reth">checked in the alloy JWT type; <span class="unsure">not traced</span></td></tr>
+      <td data-client="reth">checked in the alloy JWT type; <span class="unsure">not traced</span></td>
+      <td data-client="ethrex">±60 s around now [[ethrex:crates/networking/rpc/authentication.rs@Ok((now as i64 - token_data.claims.iat as i64).abs() > 60)|authentication.rs]]</td>
+      <td data-client="nimbus">±60 s around now [[nimbus:execution_chain/rpc/jwt_auth.nim@if delta < -60 or 60 < delta:|jwt_auth.nim]]</td></tr>
     <tr><th>Default CL</th>
       <td data-client="geth">external</td>
       <td data-client="nethermind">external</td>
       <td data-client="besu">external</td>
       <td data-client="erigon"><b>embedded Caplin</b>; <code>--externalcl</code> for an outside one [[erigon:cmd/utils/flags.go@Name:  "externalcl",|flags.go]] [[erigon:node/eth/backend.go@// If we choose not to run a consensus layer, run our embedded.|backend.go]]</td>
-      <td data-client="reth">external</td></tr>
+      <td data-client="reth">external</td>
+      <td data-client="ethrex">external</td>
+      <td data-client="nimbus">external; the combined <code>nimbus</code> binary runs a beacon node that calls its EL on 127.0.0.1:8551 [[nimbus:execution_chain/nimbus.nim@EngineApiUrl.init(&"http://127.0.0.1:{defaultEngineApiPort}/", Opt.some(jwtKey))|nimbus.nim]]</td></tr>
     <tr><th>Call ordering</th>
       <td data-client="geth">one mutex per method: newPayload and forkchoiceUpdated each run one at a time [[geth:eth/catalyst/api.go@newPayloadLock sync.Mutex // Lock for the NewPayload method|api.go]]</td>
       <td data-client="nethermind">one semaphore shared by newPayload and forkchoiceUpdated, 8 s wait [[nethermind:src/Nethermind/Nethermind.Merge.Plugin/EngineRpcModule.Paris.cs@private readonly SemaphoreSlim _locker = new(1, 1);|EngineRpcModule.Paris.cs]] [[nethermind:src/Nethermind/Nethermind.Merge.Plugin/EngineRpcModule.Paris.cs@internal static readonly TimeSpan LockTimeout = TimeSpan.FromSeconds(8);|timeout]]</td>
       <td data-client="besu">newPayload and forkchoiceUpdated run in FIFO order; other methods run concurrently [[besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/jsonrpc/internal/methods/engine/README.md@- Engine methods execute concurrently by default. Engine methods that require ordering (FIFO)|README.md]]</td>
       <td data-client="erigon">one mutex shared by newPayload, forkchoiceUpdated and getPayload, taken after the quick checks [[erigon:execution/engineapi/engine_server.go@lock    sync.Mutex|engine_server.go]]</td>
-      <td data-client="reth">calls become messages to a single engine thread [[reth:crates/engine/primitives/src/message.rs@/// A cloneable sender type that can be used to send engine API messages.|message.rs]] [[reth:crates/engine/tree/src/tree/mod.rs@spawn_os_thread("engine", |tree/mod.rs]]</td></tr>
+      <td data-client="reth">calls become messages to a single engine thread [[reth:crates/engine/primitives/src/message.rs@/// A cloneable sender type that can be used to send engine API messages.|message.rs]] [[reth:crates/engine/tree/src/tree/mod.rs@spawn_os_thread("engine", |tree/mod.rs]]</td>
+      <td data-client="ethrex">newPayload blocks go over a channel to one block-executor thread; a resent payload waits for the run already in flight [[ethrex:crates/networking/rpc/rpc.rs@.name("block_executor".to_string())|rpc.rs]] [[ethrex:crates/networking/rpc/engine/in_flight.rs@//! `engine_newPayload` executions that are still running, by block hash.|in_flight.rs]]; forkchoiceUpdated: <span class="unsure">not traced</span></td>
+      <td data-client="nimbus"><span class="unsure">not traced</span></td></tr>
     <tr><th>SSZ over REST</th>
       <td data-client="geth">no</td>
       <td data-client="nethermind">implemented as middleware, registered by the merge plugin with no on/off setting found [[nethermind:src/Nethermind/Nethermind.Merge.Plugin/MergePlugin.cs@.AddSingleton<IJsonRpcServiceConfigurer, SszMiddlewareConfigurer>()|MergePlugin.cs]] [[nethermind:src/Nethermind/Nethermind.Merge.Plugin/SszRest/SszMiddleware.cs@/// ASP.NET Core middleware that routes binary SSZ-REST engine API calls to|SszMiddleware.cs]]</td>
       <td data-client="besu">no</td>
       <td data-client="erigon">yes, on the authenticated engine server [[erigon:execution/engineapi/engine_server.go@cli.AuthenticatedEngineRESTHandler = e.SSZRESTHandler()|engine_server.go]]</td>
-      <td data-client="reth">no</td></tr>
+      <td data-client="reth">no</td>
+      <td data-client="ethrex">no</td>
+      <td data-client="nimbus">no</td></tr>
     </tbody>
   </table>
-  </div><figcaption>SSZ-REST is an optional binary transport for the same methods; "no" means no implementation was found at the pinned release.</figcaption></figure>
+  </div><figcaption>SSZ-REST is an optional binary transport for the same methods; "no" means no implementation was found at the pinned release. ethrex and Nimbus appear in this table only; the rest of the page compares the first five.</figcaption></figure>
 </section>
 <section id="newpayload">
   <div class="eyebrow">03 · newPayload</div>
