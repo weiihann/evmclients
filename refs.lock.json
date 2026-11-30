@@ -23,6 +23,9 @@
  "besu:app/src/main/java/org/hyperledger/besu/cli/options/storage/DataStorageOptions.java@private DataStorageFormat dataStorageFormat = DataStorageFormat.BONSAI;": {
   "line": 44
  },
+ "besu:app/src/main/java/org/hyperledger/besu/controller/BesuControllerBuilder.java@// snap/2 drops the trie node requests the SNAP sync heals with": {
+  "line": 1441
+ },
  "besu:config/src/main/resources/mainnet.json@\"dns\": \"enrtree://AKA3AM6LPBYEUDMVNU3BSVQJ5AD45Y7YPOHJLEF6W26QOE4VTUDPE@all.mainnet.ethdisco.net\",": {
   "line": 49
  },
@@ -125,6 +128,12 @@
  "besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/core/MiningConfiguration.java@long DEFAULT_POS_BLOCK_CREATION_REPETITION_MIN_DURATION = Duration.ofMillis(500).toMillis();": {
   "line": 348
  },
+ "besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/mainnet/AbstractBlockProcessor.java@// if block import tracer provider is not specified by plugin, default to no tracing": {
+  "line": 139
+ },
+ "besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/mainnet/AbstractBlockProcessor.java@blockProcessingContext.getOperationTracer(),": {
+  "line": 608
+ },
  "besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/mainnet/AbstractBlockProcessor.java@worldState.persist(blockHeader, stateRootCommitter)": {
   "line": 505
  },
@@ -140,6 +149,12 @@
  "besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/mainnet/MainnetTransactionProcessor.java@while (!messageFrameStack.isEmpty()) {": {
   "line": 473
  },
+ "besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/mainnet/parallelization/BlockProcessingExecutors.java@private static final int CPU_THREADS = intProperty(\"besu.block.cpuThreads\", NCPU);": {
+  "line": 40
+ },
+ "besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/mainnet/parallelization/MainnetParallelBlockProcessor.java@// No usable parallel result (a conflict, or nothing ran in parallel): process it": {
+  "line": 219
+ },
  "besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/mainnet/parallelization/MainnetParallelBlockProcessor.java@private boolean isBalPerfectParallelization(": {
   "line": 138
  },
@@ -148,6 +163,9 @@
  },
  "besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/mainnet/parallelization/OptimisticConcurrentTransactionProcessor.java@&& !transactionCollisionDetector.hasCollision(": {
   "line": 759
+ },
+ "besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/mainnet/parallelization/OptimisticConcurrentTransactionProcessor.java@OperationTracer.NO_TRACING,": {
+  "line": 462
  },
  "besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/mainnet/parallelization/TransactionCollisionDetector.java@TransactionCollisionDetector": {
   "line": 30
@@ -248,6 +266,9 @@
  "besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/worldstate/ExtraStorageConfiguration.java@long MINIMUM_TRIE_LOG_RETENTION_LIMIT = DEFAULT_MAX_LAYERS_TO_LOAD;": {
   "line": 35
  },
+ "besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/EthProtocolConfiguration.java@int DEFAULT_MAX_MESSAGE_SIZE = 10 * ByteUnits.MEBIBYTE;": {
+  "line": 24
+ },
  "besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/EthProtocolVersion.java@   * <p>Not advertised yet: the rest of the sparse blobpool is still arriving, and a peer that": {
   "line": 52
  },
@@ -275,14 +296,23 @@
  "besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/manager/peertask/PeerTaskExecutor.java@public class PeerTaskExecutor {": {
   "line": 44
  },
+ "besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/manager/snap/SnapProtocolManager.java@\"Ignoring message received from unknown peer connection: {}\", message.getConnection());": {
+  "line": 141
+ },
  "besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/manager/snap/SnapProtocolManager.java@public class SnapProtocolManager implements ProtocolManager {": {
   "line": 56
  },
  "besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/manager/snap/SnapServer.java@class SnapServer implements BesuEvents.InitialSyncCompletionListener {": {
   "line": 71
  },
+ "besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/sync/DefaultSynchronizer.java@LOG.info(\"Stopping block propagation.\");": {
+  "line": 414
+ },
  "besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/sync/SyncMode.java@// Download the chain and the state together, following the head through block access lists": {
   "line": 26
+ },
+ "besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/sync/backwardsync/BackwardChain.java@// the backward sync from where it was left before the restart": {
+  "line": 110
  },
  "besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/sync/backwardsync/BackwardSyncContext.java@.appendBlock(": {
   "line": 364
@@ -298,6 +328,9 @@
  },
  "besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/sync/snap2/Snap2SyncController.java@ * follows the chain head through block access lists, the tries built once it is complete. One run": {
   "line": 53
+ },
+ "besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/sync/snapsync/SnapSyncChainDownloader.java@   * but from a checkpoint block, e.g. for mainnet from the merge block.": {
+  "line": 124
  },
  "besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/sync/snapsync/SnapSyncChainDownloader.java@ * <p>Stage 1: Backward header download from pivot block to stop block": {
   "line": 63
@@ -371,6 +404,9 @@
  "besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/transactions/TransactionPoolConfiguration.java@new EnumMap<>(Map.of(TransactionType.BLOB, 21));": {
   "line": 107
  },
+ "besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/transactions/TransactionPoolFactory.java@LOG.info(\"Transaction pool disabled while initial sync in progress\");": {
+  "line": 179
+ },
  "besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/transactions/TransactionReplacementByFeeMarketRule.java@.multiply(100 + blobPriceBump.getValue())": {
   "line": 95
  },
@@ -382,6 +418,9 @@
  },
  "besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/transactions/TransactionsMessageProcessor.java@transactionPool.addRemoteTransactions(freshTransactions);": {
   "line": 106
+ },
+ "besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/transactions/layered/BaseFeePrioritizedTransactions.java@// demote all txs after the first demoted to the next layer, because none of them is": {
+  "line": 132
  },
  "besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/transactions/layered/LayeredPendingTransactions.java@candidateTxsByScore = prioritizedTransactions.getByScore();": {
   "line": 310
@@ -424,6 +463,12 @@
  },
  "besu:ethereum/p2p/src/main/java/org/hyperledger/besu/ethereum/p2p/discovery/CompositePeerDiscoveryAgent.java@ * socket via {@link SharedDiscoveryTransport}. Either agent may be null:": {
   "line": 36
+ },
+ "besu:ethereum/p2p/src/main/java/org/hyperledger/besu/ethereum/p2p/discovery/discv4/internal/PeerTable.java@private static final int DEFAULT_BUCKET_SIZE = 16;": {
+  "line": 46
+ },
+ "besu:ethereum/p2p/src/main/java/org/hyperledger/besu/ethereum/p2p/discovery/discv4/internal/RecursivePeerRefreshState.java@private static final int MAX_CONCURRENT_REQUESTS = 3;": {
+  "line": 34
  },
  "besu:ethereum/p2p/src/main/java/org/hyperledger/besu/ethereum/p2p/discovery/dns/DNSDaemon.java@public class DNSDaemon": {
   "line": 30
@@ -509,6 +554,9 @@
  "erigon:common/crypto/kzg/kzg.go@goethkzg \"github.com/crate-crypto/go-eth-kzg\"": {
   "line": 28
  },
+ "erigon:common/crypto/secp256r1/verifier.go@return ecdsa.Verify(publicKey, hash, r, s)": {
+  "line": 36
+ },
  "erigon:common/crypto/signature_cgo.go@\"github.com/erigontech/secp256k1\"": {
   "line": 29
  },
@@ -520,6 +568,9 @@
  },
  "erigon:common/dbg/experiments.go@MaxReorgDepth = EnvUint(\"MAX_REORG_DEPTH\", 96)": {
   "line": 40
+ },
+ "erigon:common/dbg/experiments.go@UseStateCache                 = EnvBool(\"USE_STATE_CACHE\", true)": {
+  "line": 148
  },
  "erigon:db/agents.md@CommitmentDomain": {
   "line": 50
@@ -578,8 +629,14 @@
  "erigon:db/state/statecfg/state_schema.go@const DefaultParallelCommitment = true": {
   "line": 199
  },
+ "erigon:execution/builder/exec.go@// if we are in interrupt mode, then keep on poking the txpool until we get interrupted": {
+  "line": 199
+ },
  "erigon:execution/builder/exec.go@allTxns, err := cfg.txnProvider.ProvideTxns(ctx, provideOpts...)": {
   "line": 314
+ },
+ "erigon:execution/cache/state_cache.go@DefaultStorageCacheBytes = 1 * datasize.GB": {
+  "line": 37
  },
  "erigon:execution/commitment/commitment.go@slices.SortStableFunc(t.direct, func(a, b KeyUpdate) int {": {
   "line": 1665
@@ -629,11 +686,17 @@
  "erigon:execution/engineapi/engine_server.go@cli.AuthenticatedEngineRESTHandler = e.SSZRESTHandler()": {
   "line": 165
  },
+ "erigon:execution/engineapi/engine_server.go@const defaultReadinessWait = 500 * time.Millisecond": {
+  "line": 567
+ },
  "erigon:execution/engineapi/engine_server.go@e.blockDownloader.ReportBadHeader(block.Hash(), latestValidHash, common.Deref(validationErr))": {
   "line": 1142
  },
  "erigon:execution/engineapi/engine_server.go@e.blockDownloader.StartDownloading(headerHash, nil, engine_block_downloader.FcuTrigger)": {
   "line": 1233
+ },
+ "erigon:execution/engineapi/engine_server.go@err := misc.ValidateBlobs(req.BlobGasUsed.Uint64(), e.config.GetMaxBlobGasPerBlock(header.Time), e.config.GetMaxBlobsPerBlock(header.Time), expectedBlobHashes, &transactions)": {
+  "line": 507
  },
  "erigon:execution/engineapi/engine_server.go@func (e *EngineServer) HandleForkChoice(": {
   "line": 1214
@@ -653,11 +716,23 @@
  "erigon:execution/engineapi/engine_server.go@if status == execmodule.ExecutionStatusBusy": {
   "line": 1094
  },
+ "erigon:execution/engineapi/engine_server.go@lock    sync.Mutex": {
+  "line": 95
+ },
  "erigon:execution/engineapi/engine_server.go@return &engine_types.PayloadStatus{Status: engine_types.AcceptedStatus}, nil": {
   "line": 1116
  },
  "erigon:execution/exec/bal_commitment_warmup.go@func balCommitmentWarmupKeys(bal types.BlockAccessList) [][]byte {": {
   "line": 33
+ },
+ "erigon:execution/exec/blocks_read_ahead.go@// stateCache is the process-global state cache that SharedDomains.GetLatest": {
+  "line": 43
+ },
+ "erigon:execution/execmodule/block_building.go@builder: builder.NewBlockBuilder(e.backgroundCtx, e.builderFunc, ownedParams,": {
+  "line": 207
+ },
+ "erigon:execution/execmodule/block_building.go@return min(max(d, slot/4), 2*slot)": {
+  "line": 68
  },
  "erigon:execution/execmodule/exec_module.go@// Use the overlay-as-rwTx pattern: the validation pipeline writes through": {
   "line": 590
@@ -752,6 +827,12 @@
  "erigon:execution/stagedsync/stage_snapshots.go@// readCommitmentBlockFromDB reads the commitment domain's \"state\" key via a": {
   "line": 642
  },
+ "erigon:execution/stagedsync/stageloop/stageloop.go@if err := engine.VerifyHeader(chainReader, currentHeader, true); err != nil {": {
+  "line": 267
+ },
+ "erigon:execution/stagedsync/stageloop/stageloop.go@if err := engine.VerifyUncles(chainReader, currentHeader, currentBody.Uncles); err != nil {": {
+  "line": 271
+ },
  "erigon:execution/state/intra_block_state.go@stateObjects      map[accounts.Address]*stateObject": {
   "line": 153
  },
@@ -830,6 +911,12 @@
  "erigon:node/nodecfg/defaults.go@ProtocolVersion: []uint{direct.ETH69, direct.ETH70, direct.ETH71},": {
   "line": 51
  },
+ "erigon:p2p/discover/table.go@bucketSize      = 16 // Kademlia bucket size": {
+  "line": 48
+ },
+ "erigon:p2p/protocols/eth/protocol.go@maxMessageSize     = 10 * 1024 * 1024": {
+  "line": 56
+ },
  "erigon:p2p/rlpx/rlpx.go@// Package rlpx implements the RLPx transport protocol.": {
   "line": 20
  },
@@ -853,6 +940,9 @@
  },
  "erigon:p2p/server.go@defaultDialRatio = 3": {
   "line": 61
+ },
+ "erigon:p2p/server.go@srv.discmix = enode.NewFairMix(discmixTimeout)": {
+  "line": 506
  },
  "erigon:rpc/http.go@jwtTokenExpiry          = 60 * time.Second": {
   "line": 50
@@ -893,6 +983,12 @@
  "erigon:txnprovider/txpool/pool.go@best := p.pending.best": {
   "line": 766
  },
+ "erigon:txnprovider/txpool/pool.go@blobTxnMaxSize = 1024 * 1024": {
+  "line": 1332
+ },
+ "erigon:txnprovider/txpool/pool.go@case mt.TxnSlot.Nonce != noGapsNonce && mt.TxnSlot.TxType() == BlobTxnType: // Discard nonce-gapped blob txns": {
+  "line": 2268
+ },
  "erigon:txnprovider/txpool/pool.go@const localTxnsBroadcastMaxPeers uint64 = 10": {
   "line": 2609
  },
@@ -928,6 +1024,9 @@
  },
  "erigon:txnprovider/txpool/pool.go@return txpoolcfg.BlobTxReplace": {
   "line": 1820
+ },
+ "erigon:txnprovider/txpool/pool.go@txnMaxSize = 4 * txnSlotSize // 128KB": {
+  "line": 1329
  },
  "erigon:txnprovider/txpool/sub_pool.go@// SubPoolMarker is an ordered bitset of five bits": {
   "line": 46
@@ -1291,6 +1390,9 @@
  },
  "geth:eth/downloader/downloader.go@fsMinFullBlocks   = 64              // Number of blocks to retrieve fully even in snap sync": {
   "line": 58
+ },
+ "geth:eth/downloader/downloader.go@if head.Number.Uint64() <= d.pivotHeader.Number.Uint64()+2*uint64(fsMinFullBlocks)-8 {": {
+  "line": 1101
  },
  "geth:eth/downloader/downloader.go@if index, err := d.blockchain.InsertChain(blocks); err != nil {": {
   "line": 949
@@ -1676,6 +1778,9 @@
  "nethermind:src/Nethermind/Nethermind.Init/Modules/DiscoveryModule.cs@networkConfig.DiscoveryDns = $\"enrtree://{EthDiscoTreeSigner}@all.{chainName}.ethdisco.net\";": {
   "line": 80
  },
+ "nethermind:src/Nethermind/Nethermind.Init/Modules/WorldStateDbDeciderModule.cs@// Flat state can always serve snap requests; set before InitializeNetwork registers capabilities.": {
+  "line": 45
+ },
  "nethermind:src/Nethermind/Nethermind.JsonRpc/IJsonRpcConfig.cs@int? EnginePort { get; set; }": {
   "line": 199
  },
@@ -1690,6 +1795,9 @@
  },
  "nethermind:src/Nethermind/Nethermind.Merge.Plugin/BlockProduction/PayloadPreparationService.cs@TimeSpan timeout = timePerSlot;": {
   "line": 85
+ },
+ "nethermind:src/Nethermind/Nethermind.Merge.Plugin/Data/PayloadStatusV1.cs@public static readonly PayloadStatusV1 Accepted = new() { Status = PayloadStatus.Accepted };": {
+  "line": 18
  },
  "nethermind:src/Nethermind/Nethermind.Merge.Plugin/EngineRpcModule.Paris.cs@if (await _locker.WaitAsync(LockTimeout))": {
   "line": 60
@@ -1760,14 +1868,23 @@
  "nethermind:src/Nethermind/Nethermind.Merge.Plugin/IMergeConfig.cs@[ConfigItem(Description = \"Whether to reduce block latency by disabling garbage collection during Engine API calls.\", DefaultValue = \"true\")]": {
   "line": 44
  },
+ "nethermind:src/Nethermind/Nethermind.Merge.Plugin/InvalidChainTracker/InvalidChainTracker.cs@private readonly LruCache<ValueHash256, Node> _tree = new(1024, nameof(InvalidChainTracker));": {
+  "line": 32
+ },
  "nethermind:src/Nethermind/Nethermind.Merge.Plugin/MergeConfig.cs@public const int DefaultNewPayloadBlockProcessingTimeout = 7000;": {
   "line": 34
  },
  "nethermind:src/Nethermind/Nethermind.Merge.Plugin/MergeP2PCapabilityResolver.cs@capabilities.Add(new Capability(Protocol.Eth, 72));": {
   "line": 80
  },
+ "nethermind:src/Nethermind/Nethermind.Merge.Plugin/MergePlugin.cs@.AddSingleton<IJsonRpcServiceConfigurer, SszMiddlewareConfigurer>()": {
+  "line": 216
+ },
  "nethermind:src/Nethermind/Nethermind.Merge.Plugin/SszRest/SszMiddleware.cs@/// ASP.NET Core middleware that routes binary SSZ-REST engine API calls to": {
   "line": 26
+ },
+ "nethermind:src/Nethermind/Nethermind.Merge.Plugin/Synchronization/BeaconPivot.cs@private void LoadBeaconPivot()": {
+  "line": 136
  },
  "nethermind:src/Nethermind/Nethermind.Network.Discovery/CompositeDiscoveryApp.cs@if ((discoveryConfig.DiscoveryVersion & DiscoveryVersion.V4) != 0)": {
   "line": 72
@@ -1805,6 +1922,9 @@
  "nethermind:src/Nethermind/Nethermind.Network/P2P/Subprotocols/Eth/V62/Eth62ProtocolHandler.cs@_floodController.Report(accepted);": {
   "line": 405
  },
+ "nethermind:src/Nethermind/Nethermind.Network/P2P/Subprotocols/Eth/V62/Eth62ProtocolHandler.cs@const string postFinalized = $\"NewBlock message received after FIRST_FINALIZED_BLOCK PoS block. Disconnecting Peer.\";": {
+  "line": 121
+ },
  "nethermind:src/Nethermind/Nethermind.Network/P2P/Subprotocols/Eth/V62/Eth62ProtocolHandler.cs@protected override bool HandleMessageCore(ZeroPacket message)": {
   "line": 113
  },
@@ -1817,6 +1937,9 @@
  "nethermind:src/Nethermind/Nethermind.Network/PeerManager.cs@private int AvailableActivePeersCount => MaxActivePeers - _peerPool.ActivePeers.Count;": {
   "line": 116
  },
+ "nethermind:src/Nethermind/Nethermind.Network/PeerManager.cs@private int MaxActivePeerMargin = 10;": {
+  "line": 122
+ },
  "nethermind:src/Nethermind/Nethermind.Network/ProtocolValidator.cs@return Disconnect(session, DisconnectReason.MissingForkId, CompatibilityValidationType.MissingForkId, \"missing fork id\");": {
   "line": 96
  },
@@ -1825,6 +1948,9 @@
  },
  "nethermind:src/Nethermind/Nethermind.Network/Rlpx/RlpxHost.cs@using DotNetty.Transport.Bootstrapping;": {
   "line": 16
+ },
+ "nethermind:src/Nethermind/Nethermind.Network/Rlpx/SnappyParameters.cs@public const int MaxSnappyLength = 16 * MemorySizes.MiB;": {
+  "line": 10
  },
  "nethermind:src/Nethermind/Nethermind.Network/SnapP2PCapabilityResolver.cs@// snap/2 drops GetTrieNodes/TrieNodes (EIP-8189). Only advertise it once we no longer need": {
   "line": 69
@@ -1985,11 +2111,17 @@
  "nethermind:src/Nethermind/Nethermind.TxPool/Comparison/CompareReplacedTxByFee.cs@private const ulong PartOfFeeRequiredToIncrease = 10;": {
   "line": 21
  },
+ "nethermind:src/Nethermind/Nethermind.TxPool/Filters/FeeTooLowFilter.cs@// Don't accept zero fee txns even if pool is empty as will never run": {
+  "line": 33
+ },
  "nethermind:src/Nethermind/Nethermind.TxPool/Filters/FutureNonceFilter.cs@// MaxPendingTxsPerSender/MaxPendingBlobTxsPerSender equal 0 means no limit": {
   "line": 27
  },
  "nethermind:src/Nethermind/Nethermind.TxPool/Filters/GapNonceFilter.cs@if (nonceGapsAllowed && !tx.CarriesBlobs)": {
   "line": 30
+ },
+ "nethermind:src/Nethermind/Nethermind.TxPool/Filters/PendingReplacement.cs@TxDistinctSortedPool pool = tx.CarriesBlobs ? blobPool : standardPool;": {
+  "line": 23
  },
  "nethermind:src/Nethermind/Nethermind.TxPool/ITxPoolConfig.cs@[ConfigItem(DefaultValue = \"5\", Description = \"The average percentage of transaction hashes from persistent broadcast sent to a peer together with hashes of the last added transactions.\")]": {
   "line": 11
@@ -2005,6 +2137,12 @@
  },
  "nethermind:src/Nethermind/Nethermind.TxPool/TxPool.cs@_transactions = new TxDistinctSortedPool(txPoolConfig.Size, comparer, logManager);": {
   "line": 238
+ },
+ "nethermind:src/Nethermind/Nethermind.TxPool/TxPool.cs@else if (tx.Nonce == currentNonce + (ulong)i)": {
+  "line": 2251
+ },
+ "nethermind:src/Nethermind/Nethermind.TxPool/TxPool.cs@if (!AcceptTxWhenNotSynced &&": {
+  "line": 1746
  },
  "nethermind:src/Nethermind/Nethermind.TxPool/TxPool.cs@new GapNonceFilter(_transactions, _blobTransactions, _logger),": {
   "line": 345
@@ -2026,6 +2164,9 @@
  },
  "nethermind:src/Nethermind/Nethermind.TxPool/TxPoolConfig.cs@public BlobsSupportMode BlobsSupport { get; set; } = BlobsSupportMode.StorageWithReorgs;": {
   "line": 15
+ },
+ "nethermind:src/Nethermind/Nethermind.TxPool/TxPoolConfig.cs@public class TxPoolConfig : ITxPoolConfig": {
+  "line": 10
  },
  "nethermind:src/Nethermind/Nethermind.TxPool/TxPoolConfig.cs@public int MaxPendingBlobTxsPerSender { get; set; } = 16;": {
   "line": 29
@@ -2159,6 +2300,9 @@
  "reth:crates/engine/tree/src/tree/mod.rs@spawn_os_thread(\"engine\", ": {
   "line": 472
  },
+ "reth:crates/engine/tree/src/tree/payload_processor/bal/execute.rs@let worker_count = worker_pool.current_num_threads().max(1).min(transaction_count);": {
+  "line": 74
+ },
  "reth:crates/engine/tree/src/tree/payload_processor/bal/mod.rs@//! BAL-driven parallel block execution.": {
   "line": 1
  },
@@ -2234,14 +2378,23 @@
  "reth:crates/ethereum/node/src/snap/selection.rs@//! Picks the engine's backfill at launch: the staged pipeline, or snap sync with `--snap.v2`.": {
   "line": 1
  },
+ "reth:crates/ethereum/payload/src/lib.rs@if self.builder_config.await_payload_on_missing {": {
+  "line": 109
+ },
  "reth:crates/ethereum/payload/src/lib.rs@let mut best_txs = best_txs(BestTransactionsAttributes::new(base_fee, blob_fee));": {
   "line": 242
  },
  "reth:crates/evm/evm/src/precompile_cache.rs@//! Precompile cache for payload prewarming.": {
   "line": 1
  },
+ "reth:crates/net/discv4/src/lib.rs@// Start a lookup context with the 16 (MAX_NODES_PER_BUCKET) closest nodes to which we have": {
+  "line": 872
+ },
  "reth:crates/net/discv4/src/lib.rs@//! Discovery v4 implementation: <https://github.com/ethereum/devp2p/blob/master/discv4.md>": {
   "line": 1
+ },
+ "reth:crates/net/discv4/src/lib.rs@const ALPHA: usize = 3;": {
+  "line": 112
  },
  "reth:crates/net/discv4/src/lib.rs@pub const DEFAULT_DISCOVERY_PORT: u16 = 30303;": {
   "line": 97
@@ -2257,6 +2410,9 @@
  },
  "reth:crates/net/ecies/src/lib.rs@//! `RLPx` ECIES framed transport protocol.": {
   "line": 1
+ },
+ "reth:crates/net/eth-wire-types/src/message.rs@pub const MAX_MESSAGE_SIZE: usize = 10 * 1024 * 1024;": {
+  "line": 30
  },
  "reth:crates/net/eth-wire-types/src/version.rs@&[Self::Eth71, Self::Eth70, Self::Eth69, Self::Eth68, Self::Eth67, Self::Eth66];": {
   "line": 54
@@ -2291,17 +2447,26 @@
  "reth:crates/net/network/src/eth_requests.rs@/// Manages eth related requests on top of the p2p network.": {
   "line": 121
  },
+ "reth:crates/net/network/src/eth_requests.rs@/// `GetAccountRange`/`GetStorageRanges` are hash-native throughout and served from retained": {
+  "line": 513
+ },
  "reth:crates/net/network/src/fetch/mod.rs@/// This type is hooked into the staged sync pipeline and delegates download request to available": {
   "line": 45
  },
  "reth:crates/net/network/src/lib.rs@//!    - `Discovery Task`: is a spawned [`Discv4`](reth_discv4::Discv4) future that handles peer": {
   "line": 28
  },
+ "reth:crates/net/network/src/manager.rs@// reject message in POS": {
+  "line": 639
+ },
  "reth:crates/net/network/src/swarm.rs@/// The [`ConnectionListener`] yields incoming [`TcpStream`]s from peers that are spawned as session": {
   "line": 37
  },
  "reth:crates/net/network/src/transactions/config.rs@Self::Sqrt => (peer_count as f64).sqrt().round() as usize,": {
   "line": 90
+ },
+ "reth:crates/net/network/src/transactions/constants.rs@pub const DEFAULT_SOFT_LIMIT_BYTE_SIZE_TRANSACTIONS_BROADCAST_MESSAGE: usize = 128 * 1024;": {
+  "line": 9
  },
  "reth:crates/net/network/src/transactions/mod.rs@/// Disabled during initial sync.": {
   "line": 314
@@ -2456,6 +2621,9 @@
  "reth:crates/transaction-pool/src/config.rs@// This enforces that blob txs can only be replaced by blob txs": {
   "line": 261
  },
+ "reth:crates/transaction-pool/src/config.rs@minimal_protocol_basefee: MIN_PROTOCOL_BASE_FEE,": {
+  "line": 137
+ },
  "reth:crates/transaction-pool/src/config.rs@pub const DEFAULT_PRICE_BUMP: u128 = 10;": {
   "line": 24
  },
@@ -2483,6 +2651,9 @@
  "reth:crates/transaction-pool/src/lib.rs@//! The pool maintains four distinct subpools, each serving a specific purpose": {
   "line": 106
  },
+ "reth:crates/transaction-pool/src/maintain.rs@// keeps track of mined blob transaction so we can clean finalized transactions": {
+  "line": 161
+ },
  "reth:crates/transaction-pool/src/maintain.rs@pub const MAX_QUEUED_TRANSACTION_LIFETIME: Duration = Duration::from_secs(3 * 60 * 60);": {
   "line": 45
  },
@@ -2491,6 +2662,9 @@
  },
  "reth:crates/transaction-pool/src/pool/txpool.rs@Eip4844PoolTransactionError::Eip4844NonceGap.into(),": {
   "line": 914
+ },
+ "reth:crates/transaction-pool/src/pool/txpool.rs@if fee_cap < self.minimal_protocol_basefee as u128 {": {
+  "line": 2171
  },
  "reth:crates/transaction-pool/src/pool/txpool.rs@pub(crate) fn add_transaction(": {
   "line": 787

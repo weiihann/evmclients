@@ -70,7 +70,7 @@
       <td data-client="reth">100 outbound + 30 inbound [[reth:crates/net/network-types/src/peers/config.rs@pub const DEFAULT_MAX_COUNT_PEERS_OUTBOUND: u32 = 100;|peers/config.rs]] [[reth:crates/net/network-types/src/peers/config.rs@pub const DEFAULT_MAX_COUNT_PEERS_INBOUND: u32 = 30;|inbound]]</td></tr>
     <tr><th>Inbound / outbound</th>
       <td data-client="geth">dials at most MaxPeers/3; the rest are inbound [[geth:p2p/server.go@defaultDialRatio       = 3|server.go]]</td>
-      <td data-client="nethermind"><span class="unsure">not traced</span></td>
+      <td data-client="nethermind">no fixed split: both directions share the 50 slots; inbound is cut off at 50 + 10 [[nethermind:src/Nethermind/Nethermind.Network/PeerManager.cs@private int MaxActivePeerMargin = 10;|PeerManager.cs]]</td>
       <td data-client="besu">up to 60% may be remote-initiated [[besu:ethereum/p2p/src/main/java/org/hyperledger/besu/ethereum/p2p/config/RlpxConfiguration.java@public static final float DEFAULT_FRACTION_REMOTE_CONNECTIONS_ALLOWED = 0.6f;|RlpxConfiguration.java]]</td>
       <td data-client="erigon">same dial ratio as Geth (fork of its p2p server) [[erigon:p2p/server.go@defaultDialRatio = 3|server.go]]</td>
       <td data-client="reth">separate caps, outbound-heavy</td></tr>
@@ -193,9 +193,9 @@
     <tr><th>Table</th>
       <td data-client="geth">bucket 16, α = 3 [[geth:p2p/discover/table.go@bucketSize      = 16 // Kademlia bucket size|table.go]]</td>
       <td data-client="nethermind">bucket 16, concurrency 3 [[nethermind:src/Nethermind/Nethermind.Network.Discovery/DiscoveryConfig.cs@public int BucketSize { get; set; } = 16;|DiscoveryConfig.cs]]</td>
-      <td data-client="besu"><span class="unsure">not traced</span></td>
-      <td data-client="erigon">Geth-derived</td>
-      <td data-client="reth"><span class="unsure">not traced</span></td></tr>
+      <td data-client="besu">bucket 16, 3 concurrent requests [[besu:ethereum/p2p/src/main/java/org/hyperledger/besu/ethereum/p2p/discovery/discv4/internal/PeerTable.java@private static final int DEFAULT_BUCKET_SIZE = 16;|PeerTable.java]] [[besu:ethereum/p2p/src/main/java/org/hyperledger/besu/ethereum/p2p/discovery/discv4/internal/RecursivePeerRefreshState.java@private static final int MAX_CONCURRENT_REQUESTS = 3;|α]]</td>
+      <td data-client="erigon">bucket 16, α = 3 (Geth-derived) [[erigon:p2p/discover/table.go@bucketSize      = 16 // Kademlia bucket size|table.go]]</td>
+      <td data-client="reth">bucket 16, α = 3 [[reth:crates/net/discv4/src/lib.rs@// Start a lookup context with the 16 (MAX_NODES_PER_BUCKET) closest nodes to which we have|discv4/lib.rs]] [[reth:crates/net/discv4/src/lib.rs@const ALPHA: usize = 3;|α]]</td></tr>
     <tr><th>DNS client</th>
       <td data-client="geth">dnsdisc, one tree for eth and one for snap [[geth:eth/backend.go@dnsclient := dnsdisc.NewClient(dnsdisc.Config{})|backend.go]]</td>
       <td data-client="nethermind">EnrTreeCrawler; verifies the root signature</td>
@@ -206,7 +206,7 @@
       <td data-client="geth">FairMix round-robins DNS, v4 and v5 into the dialer [[geth:p2p/server.go@srv.discmix = enode.NewFairMix(0)|server.go]]</td>
       <td data-client="nethermind">composite app runs v4 and v5 side by side [[nethermind:src/Nethermind/Nethermind.Network.Discovery/CompositeDiscoveryApp.cs@if ((discoveryConfig.DiscoveryVersion & DiscoveryVersion.V5) != 0)|CompositeDiscoveryApp.cs]]</td>
       <td data-client="besu">composite agent fans out to both</td>
-      <td data-client="erigon"><span class="unsure">not traced</span></td>
+      <td data-client="erigon">FairMix, as in Geth, over the protocols’ dial candidates [[erigon:p2p/server.go@srv.discmix = enode.NewFairMix(discmixTimeout)|server.go]]</td>
       <td data-client="reth">discovery task emits peers to the network manager [[reth:crates/net/network/src/lib.rs@//!    - `Discovery Task`: is a spawned [`Discv4`](reth_discv4::Discv4) future that handles peer|network/lib.rs]]</td></tr>
     </tbody>
   </table>
@@ -293,16 +293,16 @@
       <td data-client="reth">known, not in the advertised list (latest is eth/71) [[reth:crates/net/eth-wire-types/src/version.rs@pub const LATEST: Self = Self::Eth71;|version.rs]]</td></tr>
     <tr><th>Max message</th>
       <td data-client="geth">10 MB [[geth:eth/protocols/eth/protocol.go@const maxMessageSize = 10 * 1024 * 1024|protocol.go]]</td>
-      <td data-client="nethermind"><span class="unsure">not traced</span></td>
-      <td data-client="besu"><span class="unsure">not traced</span></td>
-      <td data-client="erigon"><span class="unsure">not traced</span></td>
-      <td data-client="reth"><span class="unsure">not traced</span></td></tr>
+      <td data-client="nethermind">16 MB per packet (snappy limit) [[nethermind:src/Nethermind/Nethermind.Network/Rlpx/SnappyParameters.cs@public const int MaxSnappyLength = 16 * MemorySizes.MiB;|SnappyParameters.cs]]</td>
+      <td data-client="besu">10 MB [[besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/EthProtocolConfiguration.java@int DEFAULT_MAX_MESSAGE_SIZE = 10 * ByteUnits.MEBIBYTE;|EthProtocolConfiguration.java]]</td>
+      <td data-client="erigon">10 MB [[erigon:p2p/protocols/eth/protocol.go@maxMessageSize     = 10 * 1024 * 1024|protocol.go]]</td>
+      <td data-client="reth">10 MB [[reth:crates/net/eth-wire-types/src/message.rs@pub const MAX_MESSAGE_SIZE: usize = 10 * 1024 * 1024;|message.rs]]</td></tr>
     <tr><th>Block gossip</th>
       <td data-client="geth">not in the eth/69+ handler tables</td>
-      <td data-client="nethermind"><span class="unsure">not traced</span></td>
-      <td data-client="besu"><span class="unsure">not traced</span></td>
+      <td data-client="nethermind">ignored after the merge; the sender is disconnected once a PoS block is finalized [[nethermind:src/Nethermind/Nethermind.Network/P2P/Subprotocols/Eth/V62/Eth62ProtocolHandler.cs@const string postFinalized = $"NewBlock message received after FIRST_FINALIZED_BLOCK PoS block. Disconnecting Peer.";|Eth62ProtocolHandler.cs]]</td>
+      <td data-client="besu">message still known; its handler is stopped when sync is finalized [[besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/sync/DefaultSynchronizer.java@LOG.info("Stopping block propagation.");|DefaultSynchronizer.java]]</td>
       <td data-client="erigon">ignored: "Block download is handled by the execution layer (engine API), not over devp2p" [[erigon:p2p/sentry/sentry_multi_client/sentry_multi_client.go@// Block download is handled by the execution layer (engine API), not over devp2p.|sentry_multi_client.go]]</td>
-      <td data-client="reth"><span class="unsure">not traced</span></td></tr>
+      <td data-client="reth">a NewBlock or NewBlockHashes in PoS mode disconnects the peer [[reth:crates/net/network/src/manager.rs@// reject message in POS|manager.rs]]</td></tr>
     </tbody>
   </table>
   </div></figure>
@@ -337,7 +337,7 @@
     <tr><th>Tied to eth</th>
       <td data-client="geth">yes: eth owns the snap peer lifecycle [[geth:eth/handler.go@// starts handling inbound messages. As `snap` is only a satellite protocol to|handler.go]]</td>
       <td data-client="nethermind"><span class="unsure">not traced</span></td>
-      <td data-client="besu"><span class="unsure">not traced</span></td>
+      <td data-client="besu">snap messages from a connection that is not a known eth peer are ignored [[besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/manager/snap/SnapProtocolManager.java@"Ignoring message received from unknown peer connection: {}", message.getConnection());|SnapProtocolManager.java]]</td>
       <td data-client="erigon">—</td>
       <td data-client="reth">described as a satellite protocol [[reth:crates/net/network/src/config.rs@/// Whether to advertise the `snap/2` satellite protocol (EIP-8189) in the handshake.|network/config.rs]]</td></tr>
     <tr><th>Serving</th>
@@ -345,11 +345,11 @@
       <td data-client="nethermind">on by default for the halfpath layout [[nethermind:src/Nethermind/Nethermind.Blockchain/Synchronization/ISyncConfig.cs@[ConfigItem(Description = "_Technical._ Whether to enable snap serving. WARNING: Very slow on hash db layout. Default is to enable on halfpath layout.", DefaultValue = "null", HiddenFromDocs = true)]|ISyncConfig.cs]]</td>
       <td data-client="besu"><b>off</b> by default [[besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/manager/snap/SnapServer.java@class SnapServer implements BesuEvents.InitialSyncCompletionListener {|SnapServer.java]]</td>
       <td data-client="erigon">does not serve</td>
-      <td data-client="reth"><span class="unsure">not traced</span></td></tr>
+      <td data-client="reth">when enabled: ranges from retained canonical roots, on blocking tasks [[reth:crates/net/network/src/eth_requests.rs@/// `GetAccountRange`/`GetStorageRanges` are hash-native throughout and served from retained|eth_requests.rs]]</td></tr>
     <tr><th>Advertised when</th>
       <td data-client="geth">snap/2 advertised when snap-syncing with snap/2, or when not snap-syncing at all [[geth:eth/backend.go@protos = append(protos, snap.MakeProtocols((*snapHandler)(s.handler), advertiseV2)...)|backend.go]]</td>
       <td data-client="nethermind">while serving or still snap-syncing; recomputed per session [[nethermind:src/Nethermind/Nethermind.Network/SnapP2PCapabilityResolver.cs@/// Advertises snap while the node serves snap data or still needs to snap-sync its own state; snap/2 is|SnapP2PCapabilityResolver.cs]]</td>
-      <td data-client="besu"><span class="unsure">not traced</span></td>
+      <td data-client="besu">snap/1 always; snap/2 only in SNAP2 sync mode [[besu:app/src/main/java/org/hyperledger/besu/controller/BesuControllerBuilder.java@// snap/2 drops the trie node requests the SNAP sync heals with|BesuControllerBuilder.java]]</td>
       <td data-client="erigon">—</td>
       <td data-client="reth">only when enabled [[reth:crates/net/network/src/config.rs@snap_enabled: false,|network/config.rs]]</td></tr>
     </tbody>
@@ -405,8 +405,8 @@
       <td data-client="reth">TransactionsManager imports into the pool [[reth:crates/net/network/src/transactions/mod.rs@let res = pool.add_external_transactions(new_txs).await;|transactions/mod.rs]]</td></tr>
     <tr><th>Txs while syncing</th>
       <td data-client="geth">dropped until synced [[geth:eth/handler_eth.go@return h.synced.Load()|handler_eth.go]]</td>
-      <td data-client="nethermind"><span class="unsure">not traced</span></td>
-      <td data-client="besu"><span class="unsure">not traced</span></td>
+      <td data-client="nethermind">refused with Syncing unless AcceptTxWhenNotSynced (default false) [[nethermind:src/Nethermind/Nethermind.TxPool/TxPool.cs@if (!AcceptTxWhenNotSynced &&|TxPool.cs]]</td>
+      <td data-client="besu">pool and tx handlers disabled until the initial sync is done [[besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/transactions/TransactionPoolFactory.java@LOG.info("Transaction pool disabled while initial sync in progress");|TransactionPoolFactory.java]]</td>
       <td data-client="erigon"><span class="unsure">not traced</span></td>
       <td data-client="reth">ignored during initial sync [[reth:crates/net/network/src/transactions/mod.rs@if self.network.is_initially_syncing() {|transactions/mod.rs]]</td></tr>
     <tr><th>Requests served by</th>
@@ -429,5 +429,5 @@
     <li><b>snap.</b> Geth and Nethermind serve snap by default. Besu serves it only when enabled, Reth implements only snap/2 behind a flag, and Erigon has no snap at all.</li>
     <li><b>Architecture.</b> Erigon puts devp2p behind a gRPC "sentry", one per eth version, which can run as a separate process. The other four run networking in-process. Reth splits it into async tasks (transactions, eth requests, discovery, network manager).</li>
   </ul></div>
-  <div class="callout"><b>Not traced yet</b>Nethermind's inbound/outbound split; Besu, Erigon and Reth max message sizes; discovery table parameters for Besu and Reth; block-gossip handling in Nethermind, Besu and Reth; whether Reth serves snap/2; how Nethermind, Besu and Erigon treat incoming txs while syncing; NAT and port-mapping behaviour.</div>
+  <div class="callout"><b>Not traced yet</b>whether Nethermind ties snap sessions to eth; whether Erigon’s txpool drops gossip while the node is still syncing (its fetcher only waits for the pool to load); NAT and port-mapping behaviour.</div>
 </section>

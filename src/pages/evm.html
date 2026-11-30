@@ -96,7 +96,7 @@
       <td data-client="geth">on; <code>--cache.noprecompile</code> disables [[geth:cmd/utils/flags.go@Name:     "cache.noprecompile",|flags.go]]</td>
       <td data-client="nethermind">on, 32 MB budget [[nethermind:src/Nethermind/Nethermind.Config/IBlocksConfig.cs@DefaultValue = "32768", HiddenFromDocs = true|IBlocksConfig.cs]]</td>
       <td data-client="besu"><b>off</b>; <code>--cache-precompiles</code> [[besu:app/src/main/java/org/hyperledger/besu/cli/BesuCommand.java@names = {"--cache-precompiles"},|BesuCommand.java]]</td>
-      <td data-client="erigon"><span class="unsure">not traced</span></td>
+      <td data-client="erigon"><span class="unsure">none found</span></td>
       <td data-client="reth">on [[reth:crates/node/core/src/args/engine.rs@precompile_cache_disabled: false,|args/engine.rs]]</td></tr>
     </tbody>
   </table>
@@ -254,7 +254,7 @@
         <li class="t-mem"><span class="k">objects</span> Per-account state objects, as Geth [[erigon:execution/state/intra_block_state.go@stateObjects      map[accounts.Address]*stateObject|intra_block_state.go]]</li>
         <li class="t-mem"><span class="k">versions</span> In parallel mode reads go through a shared version map and are recorded for validation [[erigon:execution/state/intra_block_state.go@versionMap      *VersionMap|intra_block_state.go]]</li>
       </ol>
-      <p class="note">Cross-block caches in Erigon: <span class="unsure">not traced</span>.</p>
+      <p class="note">Across blocks, a process-wide state cache (150 MB accounts, 1 GB storage, 256 MB code) is on by default [[erigon:common/dbg/experiments.go@UseStateCache                 = EnvBool("USE_STATE_CACHE", true)|experiments.go]] [[erigon:execution/cache/state_cache.go@DefaultStorageCacheBytes = 1 * datasize.GB|state_cache.go]].</p>
     </div>
     <div class="col c-reth" data-client="reth"><h4>Reth</h4><div class="sub">evm2 host + Reth caches</div>
       <ol class="steps">
@@ -321,7 +321,7 @@
       <td data-client="geth">Go standard library [[geth:crypto/secp256r1/verifier.go@"crypto/ecdsa"|verifier.go]]</td>
       <td data-client="nethermind">Nethermind.<wbr>Crypto.<wbr>SecP256r1 package [[nethermind:Directory.Packages.props@<PackageVersion Include="Nethermind.Crypto.SecP256r1" Version="1.1.0" />|Packages.props]]</td>
       <td data-client="besu">BoringSSL when available [[besu:evm/src/main/java/org/hyperledger/besu/evm/precompile/P256VerifyPrecompiledContract.java@useNativeBoringSSL = BoringSSLPrecompiles.ENABLED;|P256Verify…java]]</td>
-      <td data-client="erigon"><span class="unsure">not traced</span></td>
+      <td data-client="erigon">Go standard library [[erigon:common/crypto/secp256r1/verifier.go@return ecdsa.Verify(publicKey, hash, r, s)|verifier.go]]</td>
       <td data-client="reth">AWS-LC [[rethevm:crates/evm2/src/precompiles/secp256r1.rs@use aws_lc_rs::{|secp256r1.rs]]</td></tr>
     </tbody>
   </table>
@@ -353,12 +353,12 @@
       <td data-client="geth">yes [[geth:core/state_prefetcher.go@workers.SetLimit(max(1, 4*runtime.NumCPU()/5)) // Aggressively run the prefetching|state_prefetcher.go]]</td>
       <td data-client="nethermind">yes, block + mempool [[nethermind:src/Nethermind/Nethermind.Config/IBlocksConfig.cs@DefaultValue = "BlockAndMempool")]|IBlocksConfig.cs]]</td>
       <td data-client="besu">no speculative warm-up; prefetches accounts and slots named in a BAL [[besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/mainnet/parallelization/prefetch/BalPrefetcher.java@ * Mechanism for prefetching world state data based on Block Access List (BAL).|BalPrefetcher.java]]</td>
-      <td data-client="erigon"><span class="unsure">not traced</span></td>
+      <td data-client="erigon">no speculative execution; a read-ahead loads the state of upcoming blocks into the shared cache [[erigon:execution/exec/blocks_read_ahead.go@// stateCache is the process-global state cache that SharedDomains.GetLatest|blocks_read_ahead.go]]</td>
       <td data-client="reth">yes [[reth:crates/engine/tree/src/tree/payload_processor/prewarm.rs@//! Prewarming executes transactions in parallel before the actual block execution|prewarm.rs]]</td></tr>
     <tr><th>Optimistic (no BAL)</th>
       <td data-client="geth">no</td>
       <td data-client="nethermind">no</td>
-      <td data-client="besu"><b>on by default</b> for Bonsai: run in parallel, check each result for collisions with earlier txs, keep it only if clean [[besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/mainnet/parallelization/OptimisticConcurrentTransactionProcessor.java@ * Optimizes transaction processing by executing transactions in parallel within a given block.|OptimisticConcurrent…java]] [[besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/worldstate/ExtraStorageConfiguration.java@boolean DEFAULT_PARALLEL_TX_PROCESSING = true;|default]] [[besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/mainnet/parallelization/TransactionCollisionDetector.java@TransactionCollisionDetector|collisions]] [[besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/mainnet/parallelization/OptimisticConcurrentTransactionProcessor.java@&& !transactionCollisionDetector.hasCollision(|check]]</td>
+      <td data-client="besu"><b>on by default</b> for Bonsai: run in parallel, check each result for collisions with earlier txs, keep it only if clean, else re-run it in order [[besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/mainnet/parallelization/MainnetParallelBlockProcessor.java@// No usable parallel result (a conflict, or nothing ran in parallel): process it|re-run]] [[besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/mainnet/parallelization/OptimisticConcurrentTransactionProcessor.java@ * Optimizes transaction processing by executing transactions in parallel within a given block.|OptimisticConcurrent…java]] [[besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/worldstate/ExtraStorageConfiguration.java@boolean DEFAULT_PARALLEL_TX_PROCESSING = true;|default]] [[besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/mainnet/parallelization/TransactionCollisionDetector.java@TransactionCollisionDetector|collisions]] [[besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/mainnet/parallelization/OptimisticConcurrentTransactionProcessor.java@&& !transactionCollisionDetector.hasCollision(|check]]</td>
       <td data-client="erigon"><b>on by default</b>: multi-version map with done/estimate flags, aborts and re-validation (Block-STM style) [[erigon:common/dbg/experiments.go@Exec3Parallel        = EnvBool("EXEC3_PARALLEL", true)|experiments.go]] [[erigon:execution/state/versionmap.go@FlagEstimate statusFlag = 1|versionmap.go]] [[erigon:execution/stagedsync/exec3_parallel.go@pe.abortCount.Add(int64(be.cntAbort))|exec3_parallel.go]]</td>
       <td data-client="reth">reuse of prewarm results whose reads are still valid, <b>off</b> by default [[reth:crates/engine/tree/src/tree/payload_processor/reuse.rs@//! Reuse of speculative prewarm execution results.|reuse.rs]] [[reth:crates/node/core/src/args/engine.rs@long = "engine.prewarm-reuse",|flag]]</td></tr>
     <tr><th>BAL-driven</th>
@@ -370,9 +370,9 @@
     <tr><th>Workers</th>
       <td data-client="geth"><code>GOMAXPROCS</code>, capped at the tx count [[geth:core/state_processor_parallel.go@workers := runtime.GOMAXPROCS(0)|state_processor_parallel.go]]</td>
       <td data-client="nethermind">processor count [[nethermind:src/Nethermind/Nethermind.Consensus/Processing/BlockProcessor.ParallelBlockValidationTransactionsExecutor.cs@using ParallelUnbalancedWork.WorkerScope workers = ParallelUnbalancedWork.BeginWorkerScope(Environment.ProcessorCount);|ParallelBlockValidation…cs]]</td>
-      <td data-client="besu"><span class="unsure">not traced</span></td>
+      <td data-client="besu">CPU count (<code>besu.block.cpuThreads</code>) [[besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/mainnet/parallelization/BlockProcessingExecutors.java@private static final int CPU_THREADS = intProperty("besu.block.cpuThreads", NCPU);|BlockProcessingExecutors.java]]</td>
       <td data-client="erigon"><code>EXEC3_WORKERS</code>, default CPU count [[erigon:common/dbg/experiments.go@Exec3Workers         = EnvInt("EXEC3_WORKERS", numWorkers)|experiments.go]]</td>
-      <td data-client="reth"><span class="unsure">not traced</span></td></tr>
+      <td data-client="reth">the worker pool’s threads, capped at the tx count [[reth:crates/engine/tree/src/tree/payload_processor/bal/execute.rs@let worker_count = worker_pool.current_num_threads().max(1).min(transaction_count);|bal/execute.rs]]</td></tr>
     </tbody>
   </table>
   </div><figcaption>Before Amsterdam, only Besu and Erigon run transactions of one block in parallel by default.</figcaption></figure>
@@ -420,13 +420,13 @@
     <tr><th>Live tracing during sync</th>
       <td data-client="geth">yes, <code>eth/tracers/live</code> [[geth:eth/tracers/live/|live/]]</td>
       <td data-client="nethermind"><span class="unsure">not traced</span></td>
-      <td data-client="besu"><span class="unsure">not traced</span></td>
+      <td data-client="besu">through a plugin’s <code>BlockImportTracerProvider</code>; none by default [[besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/mainnet/AbstractBlockProcessor.java@// if block import tracer provider is not specified by plugin, default to no tracing|AbstractBlockProcessor.java]]</td>
       <td data-client="erigon"><span class="unsure">not traced</span></td>
       <td data-client="reth"><span class="unsure">not traced</span></td></tr>
     <tr><th>Parallel execution with a tracer</th>
       <td data-client="geth">disabled: falls back to sequential [[geth:core/state_processor_parallel.go@func supportsParallelExecution(|state_processor_parallel.go]]</td>
       <td data-client="nethermind"><span class="unsure">not traced</span></td>
-      <td data-client="besu"><span class="unsure">not traced</span></td>
+      <td data-client="besu">not switched off: workers run with <code>NO_TRACING</code>; the block’s tracer is passed only on the sequential path [[besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/mainnet/parallelization/OptimisticConcurrentTransactionProcessor.java@OperationTracer.NO_TRACING,|Optimistic…java]] [[besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/mainnet/AbstractBlockProcessor.java@blockProcessingContext.getOperationTracer(),|sequential]]</td>
       <td data-client="erigon"><span class="unsure">not traced</span></td>
       <td data-client="reth"><span class="unsure">not traced</span></td></tr>
     </tbody>
@@ -444,5 +444,5 @@
     <li><b>Libraries.</b> gnark-crypto covers BLS12-381 in three clients; c-kzg covers KZG in three. MODEXP backends vary most: patched Go <code>math/big</code> (Geth), GMP (Nethermind, Reth), besu-native (Besu), evmone (Erigon).</li>
     <li><b>Reth's EVM moved.</b> Reth v2.11.0 runs on evm2, not revm.</li>
   </ul></div>
-  <div class="callout"><b>Not traced yet</b>Erigon's cross-block caches, prewarming and precompile cache; Erigon's P256VERIFY library; Besu and Reth worker counts; which dispatch backend official Reth binaries are built with; what Besu does with a transaction whose parallel result collided (presumably sequential replay); native libraries inside the Nethermind.Crypto packages; live tracing in clients other than Geth.</div>
+  <div class="callout"><b>Not traced yet</b>whether Erigon schedules from the BAL; which dispatch backend official Reth binaries are built with; native libraries inside the Nethermind.Crypto packages; live tracing in Nethermind, Erigon and Reth; how Nethermind, Erigon and Reth treat a tracer during parallel execution.</div>
 </section>

@@ -81,15 +81,15 @@
       <td data-client="reth">in-memory tree of executed blocks, all forks [[reth:crates/engine/tree/src/tree/state.rs@/// __All__ unique executed blocks by block hash that are connected to the canonical chain.|state.rs]]</td></tr>
     <tr><th><code>ACCEPTED</code> when</th>
       <td data-client="geth">parent block known but its state is not [[geth:eth/catalyst/api.go@return engine.PayloadStatusV1{Status: engine.ACCEPTED}, nil|api.go]]</td>
-      <td data-client="nethermind"><span class="unsure">no ACCEPTED path found in the handler</span></td>
+      <td data-client="nethermind">never: the status is defined, but no handler returns it [[nethermind:src/Nethermind/Nethermind.Merge.Plugin/Data/PayloadStatusV1.cs@public static readonly PayloadStatusV1 Accepted = new() { Status = PayloadStatus.Accepted };|PayloadStatusV1.cs]]</td>
       <td data-client="besu">never; a known parent means full validation [[besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/jsonrpc/internal/methods/engine/EngineNewPayloadV1.java@// never responds with ACCEPTED|EngineNewPayloadV1.java]]</td>
       <td data-client="erigon">block 96+ blocks from the head (not executed) [[erigon:execution/engineapi/engine_server.go@if math.AbsoluteDifference(*currentHeadNumber, headerNumber) >= e.maxReorgDepth {|engine_server.go]] [[erigon:common/dbg/experiments.go@MaxReorgDepth = EnvUint("MAX_REORG_DEPTH", 96)|96]]</td>
-      <td data-client="reth"><span class="unsure">no ACCEPTED path found in the tree</span></td></tr>
+      <td data-client="reth">never: the tree’s insert result is Valid, Syncing or invalid [[reth:crates/engine/tree/src/tree/mod.rs@/// - `Syncing`: Parent missing, payload buffered for later|tree/mod.rs]]</td></tr>
     <tr><th>Time limit on newPayload</th>
       <td data-client="geth"><span class="unsure">none found</span></td>
       <td data-client="nethermind">7 s, then <code>Syncing</code> [[nethermind:src/Nethermind/Nethermind.Merge.Plugin/MergeConfig.cs@public const int DefaultNewPayloadBlockProcessingTimeout = 7000;|MergeConfig.cs]]</td>
       <td data-client="besu"><span class="unsure">none found</span></td>
-      <td data-client="erigon"><span class="unsure">none found</span></td>
+      <td data-client="erigon">no limit on execution; waits up to 500 ms for a busy execution module, else <code>SYNCING</code> [[erigon:execution/engineapi/engine_server.go@const defaultReadinessWait = 500 * time.Millisecond|engine_server.go]]</td>
       <td data-client="reth"><span class="unsure">none found</span></td></tr>
     <tr><th>forkchoiceUpdated moves the head by</th>
       <td data-client="geth"><code>SetCanonical</code>, reorg if parent ≠ head [[geth:core/blockchain.go@func (bc *BlockChain) SetCanonical(|blockchain.go]]</td>
@@ -215,13 +215,13 @@
       <td data-client="geth">[[geth:core/blockchain.go@bc.engine.VerifyHeaders(bc, headers)|VerifyHeaders]]</td>
       <td data-client="nethermind">[[nethermind:src/Nethermind/Nethermind.Consensus/Validators/BlockValidator.cs@public bool ValidateSuggestedBlock(Block block, BlockHeader parent, out string? errorMessage, bool validateHashes = true) =>|ValidateSuggestedBlock]]</td>
       <td data-client="besu"><code>HeaderValidationMode.FULL</code> [[besu:consensus/merge/src/main/java/org/hyperledger/besu/consensus/merge/blockcreation/MergeCoordinator.java@HeaderValidationMode.FULL,|MergeCoordinator.java]]</td>
-      <td data-client="erigon">at forkchoiceUpdated, for new canonical headers [[erigon:execution/execmodule/forkchoice.go@if err := e.engine.VerifyHeader(chainReader, h, true); err != nil {|forkchoice.go]] <span class="unsure">newPayload-time header check not traced</span></td>
+      <td data-client="erigon">at forkchoiceUpdated, for new canonical headers [[erigon:execution/execmodule/forkchoice.go@if err := e.engine.VerifyHeader(chainReader, h, true); err != nil {|forkchoice.go]]; at newPayload, during fork validation [[erigon:execution/stagedsync/stageloop/stageloop.go@if err := engine.VerifyHeader(chainReader, currentHeader, true); err != nil {|stageloop.go]]</td>
       <td data-client="reth">[[reth:crates/engine/tree/src/tree/payload_validator.rs@if let Err(e) = consensus.validate_header_against_parent(block.sealed_header(), &parent)|validate_header_against_parent]]</td></tr>
     <tr><th>Body</th>
       <td data-client="geth">[[geth:core/blockchain_insert.go@it.validator.ValidateBody(it.chain[it.index])|ValidateBody]]</td>
       <td data-client="nethermind">inside <code>ValidateSuggestedBlock</code></td>
       <td data-client="besu">[[besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/MainnetBlockValidator.java@if (!blockBodyValidator.validateBodyLight(|validateBodyLight]]</td>
-      <td data-client="erigon"><span class="unsure">not traced</span></td>
+      <td data-client="erigon">blob hashes and the BAL in the engine server [[erigon:execution/engineapi/engine_server.go@err := misc.ValidateBlobs(req.BlobGasUsed.Uint64(), e.config.GetMaxBlobGasPerBlock(header.Time), e.config.GetMaxBlobsPerBlock(header.Time), expectedBlobHashes, &transactions)|engine_server.go]]; uncles in fork validation [[erigon:execution/stagedsync/stageloop/stageloop.go@if err := engine.VerifyUncles(chainReader, currentHeader, currentBody.Uncles); err != nil {|stageloop.go]]</td>
       <td data-client="reth">[[reth:crates/engine/tree/src/tree/payload_validator.rs@consensus.validate_block_pre_execution_with_tx_root(&block, None)|pre-execution]]</td></tr>
     <tr><th>Post-state</th>
       <td data-client="geth">[[geth:core/block_validator.go@func (v *BlockValidator) ValidateState(|ValidateState]]: gas, bloom, receipts, requests, root</td>
@@ -231,7 +231,7 @@
       <td data-client="reth">[[reth:crates/engine/tree/src/tree/payload_validator.rs@self.consensus.validate_block_post_execution(|post-execution]] + [[reth:crates/engine/tree/src/tree/payload_validator.rs@ConsensusError::BodyStateRootDiff(|state root]]</td></tr>
     <tr><th>Bad-block memory</th>
       <td data-client="geth">[[geth:eth/catalyst/api.go@func (api *ConsensusAPI) checkInvalidAncestor(check common.Hash, head common.Hash) *engine.PayloadStatusV1 {|invalidTipsets]]</td>
-      <td data-client="nethermind"><span class="unsure">not traced</span></td>
+      <td data-client="nethermind">InvalidChainTracker, an LRU of 1,024 nodes [[nethermind:src/Nethermind/Nethermind.Merge.Plugin/InvalidChainTracker/InvalidChainTracker.cs@private readonly LruCache<ValueHash256, Node> _tree = new(1024, nameof(InvalidChainTracker));|InvalidChainTracker.cs]]</td>
       <td data-client="besu">[[besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/jsonrpc/internal/methods/engine/EngineNewPayloadV1.java@if (mergeCoordinator.isBadBlock(blockParam.getBlockHash())) {|isBadBlock]]</td>
       <td data-client="erigon">[[erigon:execution/engineapi/engine_server.go@e.blockDownloader.ReportBadHeader(block.Hash(), latestValidHash, common.Deref(validationErr))|ReportBadHeader]]</td>
       <td data-client="reth">[[reth:crates/engine/tree/src/tree/invalid_headers.rs@pub struct InvalidHeaderCache {|InvalidHeaderCache]]</td></tr>
@@ -358,7 +358,7 @@
       <td data-client="reth">a disk reorg removes persisted blocks above the fork [[reth:crates/engine/tree/src/tree/mod.rs@// Persistence can finish against a branch that the in-memory canonical chain has|tree/mod.rs]]</td></tr>
     <tr><th>Limit</th>
       <td data-client="geth">32 blocks for rewinding the head via forkchoiceUpdated [[geth:eth/ethconfig/config.go@EngineMaxReorgDepth:     32,|config.go]]</td>
-      <td data-client="nethermind"><span class="unsure">not traced</span></td>
+      <td data-client="nethermind">the unpersisted snapshot window (Flat keeps at least 128 blocks above its persisted base) [[nethermind:src/Nethermind/Nethermind.Db/FlatDbConfig.cs@public ulong MinReorgDepth { get; set; } = 128;|FlatDbConfig.cs]]</td>
       <td data-client="besu">trie-log retention (<code>--bonsai-historical-block-limit</code>) [[besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/trie/pathbased/bonsai/provider/PathBasedWorldStateProvider.java@"Exceeded the limit of historical blocks that can be loaded ({}). If you need to make older historical queries, configure your `--bonsai-historical-block-limit`.",|PathBasedWorldStateProvider.java]]</td>
       <td data-client="erigon">below the minimum unwindable block: <code>ReorgTooDeep</code> [[erigon:execution/execmodule/forkchoice.go@Status:          ExecutionStatusReorgTooDeep,|forkchoice.go]]</td>
       <td data-client="reth"><span class="unsure">not traced</span></td></tr>
@@ -442,5 +442,5 @@
     <li><b>When newPayload says ACCEPTED.</b> Geth when the parent's state is missing; Erigon when the block is 96+ from the head; Besu never.</li>
     <li><b>Catch-up.</b> Erigon and Reth switch to staged pipelines; Geth, Nethermind and Besu batch through the per-block path.</li>
   </ul></div>
-  <div class="callout"><b>Not traced yet</b>Erigon's newPayload-time header and body checks; Nethermind's bad-block cache and reorg depth limit; Reth's reorg depth limit; payload building after forkchoiceUpdated; the initial-sync modes themselves (snap, fast, torrent snapshots), which are the next deep dive.</div>
+  <div class="callout"><b>Not traced yet</b>Reth's reorg depth limit; Geth's, Besu's and Reth's newPayload time limits (none found); payload building after forkchoiceUpdated; the initial-sync modes themselves (snap, fast, torrent snapshots), which are the next deep dive.</div>
 </section>

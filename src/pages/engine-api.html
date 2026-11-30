@@ -79,11 +79,11 @@
       <td data-client="geth">one mutex per method: newPayload and forkchoiceUpdated each run one at a time [[geth:eth/catalyst/api.go@newPayloadLock sync.Mutex // Lock for the NewPayload method|api.go]]</td>
       <td data-client="nethermind">one semaphore shared by newPayload and forkchoiceUpdated, 8 s wait [[nethermind:src/Nethermind/Nethermind.Merge.Plugin/EngineRpcModule.Paris.cs@private readonly SemaphoreSlim _locker = new(1, 1);|EngineRpcModule.Paris.cs]] [[nethermind:src/Nethermind/Nethermind.Merge.Plugin/EngineRpcModule.Paris.cs@internal static readonly TimeSpan LockTimeout = TimeSpan.FromSeconds(8);|timeout]]</td>
       <td data-client="besu">newPayload and forkchoiceUpdated run in FIFO order; other methods run concurrently [[besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/jsonrpc/internal/methods/engine/README.md@- Engine methods execute concurrently by default. Engine methods that require ordering (FIFO)|README.md]]</td>
-      <td data-client="erigon"><span class="unsure">not traced</span></td>
+      <td data-client="erigon">one mutex shared by newPayload, forkchoiceUpdated and getPayload, taken after the quick checks [[erigon:execution/engineapi/engine_server.go@lock    sync.Mutex|engine_server.go]]</td>
       <td data-client="reth">calls become messages to a single engine thread [[reth:crates/engine/primitives/src/message.rs@/// A cloneable sender type that can be used to send engine API messages.|message.rs]] [[reth:crates/engine/tree/src/tree/mod.rs@spawn_os_thread("engine", |tree/mod.rs]]</td></tr>
     <tr><th>SSZ over REST</th>
       <td data-client="geth">no</td>
-      <td data-client="nethermind">implemented as middleware; default enablement <span class="unsure">not traced</span> [[nethermind:src/Nethermind/Nethermind.Merge.Plugin/SszRest/SszMiddleware.cs@/// ASP.NET Core middleware that routes binary SSZ-REST engine API calls to|SszMiddleware.cs]]</td>
+      <td data-client="nethermind">implemented as middleware, registered by the merge plugin with no on/off setting found [[nethermind:src/Nethermind/Nethermind.Merge.Plugin/MergePlugin.cs@.AddSingleton<IJsonRpcServiceConfigurer, SszMiddlewareConfigurer>()|MergePlugin.cs]] [[nethermind:src/Nethermind/Nethermind.Merge.Plugin/SszRest/SszMiddleware.cs@/// ASP.NET Core middleware that routes binary SSZ-REST engine API calls to|SszMiddleware.cs]]</td>
       <td data-client="besu">no</td>
       <td data-client="erigon">yes, on the authenticated engine server [[erigon:execution/engineapi/engine_server.go@cli.AuthenticatedEngineRESTHandler = e.SSZRESTHandler()|engine_server.go]]</td>
       <td data-client="reth">no</td></tr>
@@ -170,23 +170,23 @@
       <td data-client="geth">empty block [[geth:miner/payload_building.go@// Build the initial version with no transaction included. It should be fast|payload_building.go]]</td>
       <td data-client="nethermind">empty block [[nethermind:src/Nethermind/Nethermind.Merge.Plugin/BlockProduction/PayloadPreparationService.cs@Block? emptyBlock = ProduceEmptyBlock(payloadId, parentHeader, payloadAttributes);|PayloadPreparationService.cs]]</td>
       <td data-client="besu">empty block [[besu:consensus/merge/src/main/java/org/hyperledger/besu/consensus/merge/blockcreation/MergeCoordinator.java@// put the empty block in first|MergeCoordinator.java]]</td>
-      <td data-client="erigon"><span class="unsure">not traced</span></td>
-      <td data-client="reth"><span class="unsure">not traced</span></td></tr>
+      <td data-client="erigon">no empty block: one build starts filling at once [[erigon:execution/execmodule/block_building.go@builder: builder.NewBlockBuilder(e.backgroundCtx, e.builderFunc, ownedParams,|block_building.go]]</td>
+      <td data-client="reth">no empty block up front; if getPayload arrives before any build is done, an empty payload is raced [[reth:crates/ethereum/payload/src/lib.rs@if self.builder_config.await_payload_on_missing {|payload/lib.rs]]</td></tr>
     <tr><th>Rebuild cadence</th>
       <td data-client="geth">every 2 s (<code>Recommit</code>) [[geth:miner/miner.go@Recommit: 2 * time.Second,|miner.go]]</td>
       <td data-client="nethermind">dynamic: sparse early in the slot, more frequent near the end (cubic curve) [[nethermind:src/Nethermind/Nethermind.Merge.Plugin/BlockProduction/PayloadPreparationService.cs@// We use a cubic curve (progress^3) so that improvement builds|PayloadPreparationService.cs]]</td>
       <td data-client="besu">repeat with at least 500 ms between attempts [[besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/core/MiningConfiguration.java@long DEFAULT_POS_BLOCK_CREATION_REPETITION_MIN_DURATION = Duration.ofMillis(500).toMillis();|MiningConfiguration.java]]</td>
-      <td data-client="erigon"><span class="unsure">not traced</span></td>
+      <td data-client="erigon">no rebuild: the same build keeps adding txs, polling the pool every 50 ms when it runs dry [[erigon:execution/builder/exec.go@// if we are in interrupt mode, then keep on poking the txpool until we get interrupted|exec.go]]</td>
       <td data-client="reth">every 1 s [[reth:crates/node/core/src/args/payload_builder.rs@interval: "1".to_string(),|args/payload_builder.rs]]</td></tr>
     <tr><th>Build deadline</th>
       <td data-client="geth">12 s after the slot timestamp [[geth:miner/payload_building.go@// Setup the timer for terminating the process if SECONDS_PER_SLOT (12s in|payload_building.go]]</td>
       <td data-client="nethermind">one slot [[nethermind:src/Nethermind/Nethermind.Merge.Plugin/BlockProduction/PayloadPreparationService.cs@TimeSpan timeout = timePerSlot;|PayloadPreparationService.cs]]</td>
       <td data-client="besu">12 s [[besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/core/MiningConfiguration.java@long DEFAULT_POS_BLOCK_CREATION_MAX_TIME = Duration.ofSeconds(12).toMillis();|MiningConfiguration.java]]</td>
-      <td data-client="erigon"><span class="unsure">not traced</span></td>
+      <td data-client="erigon">a third of a slot past the payload timestamp (between ¼ slot and 2 slots from now) [[erigon:execution/execmodule/block_building.go@return min(max(d, slot/4), 2*slot)|block_building.go]]</td>
       <td data-client="reth">12 s [[reth:crates/node/core/src/args/payload_builder.rs@deadline: "12".to_string(),|args/payload_builder.rs]]</td></tr>
     </tbody>
   </table>
-  </div><figcaption>Empty-first in Erigon and Reth: not traced at these releases.</figcaption></figure>
+  </div><figcaption>Only Geth, Nethermind and Besu put an empty block in place first.</figcaption></figure>
 </section>
 <section id="methods">
   <div class="eyebrow">05 · Method versions and newer methods</div>
@@ -241,12 +241,12 @@
   <div class="eyebrow">06 · What actually differs</div>
   <h2>Summary</h2>
   <div class="prose"><ul>
-    <li><b>When to give up.</b> Geth and Besu wait for execution to finish. Nethermind answers SYNCING after 7 s and keeps going. Erigon turns forkchoiceUpdated async after 1 s.</li>
-    <li><b>ACCEPTED.</b> Geth uses it when the parent's state is missing. Besu never does.</li>
-    <li><b>Ordering.</b> Nethermind and Besu serialise newPayload and forkchoiceUpdated together; Geth locks each method separately; Reth funnels everything to one engine thread.</li>
-    <li><b>Building.</b> Geth rebuilds every 2 s and Reth every 1 s; Besu waits at least 500 ms between attempts; Nethermind spaces rebuilds out early in the slot and speeds up near the end.</li>
+    <li><b>When to give up.</b> Geth and Besu wait for execution to finish. Nethermind answers SYNCING after 7 s and keeps going. Erigon answers SYNCING if its execution module stays busy for 500 ms, and turns forkchoiceUpdated async after 1 s.</li>
+    <li><b>ACCEPTED.</b> Geth uses it when the parent’s state is missing, Erigon for blocks 96+ away from its head. Nethermind, Besu and Reth never return it.</li>
+    <li><b>Ordering.</b> Nethermind and Besu serialise newPayload and forkchoiceUpdated together; Erigon takes one lock for newPayload, forkchoiceUpdated and getPayload; Geth locks each method separately; Reth funnels everything to one engine thread.</li>
+    <li><b>Building.</b> Geth rebuilds every 2 s and Reth every 1 s; Erigon runs one build that keeps adding transactions; Besu waits at least 500 ms between attempts; Nethermind spaces rebuilds out early in the slot and speeds up near the end.</li>
     <li><b>Shape of the deployment.</b> Erigon ships its own consensus client and uses it by default. Nethermind and Erigon also speak SSZ over REST.</li>
     <li><b>Next forks.</b> Nethermind implements the FOCIL methods; Erigon and Reth have part of them; Geth and Besu none.</li>
   </ul></div>
-  <div class="callout"><b>Not traced yet</b>Reth's JWT iat window (lives in an external alloy crate); Erigon's call ordering; empty-first building and rebuild cadence in Erigon; whether Reth builds an empty payload first; Besu's newPayload timeout behaviour, if any; how each client handles <code>safe</code> and <code>finalized</code> beyond storing them.</div>
+  <div class="callout"><b>Not traced yet</b>Reth's JWT iat window (lives in an external alloy crate); Besu's newPayload timeout behaviour, if any; how each client handles <code>safe</code> and <code>finalized</code> beyond storing them.</div>
 </section>

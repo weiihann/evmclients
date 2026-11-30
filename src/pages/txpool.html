@@ -131,17 +131,17 @@
       <td data-client="geth">128 KB [[geth:core/txpool/legacypool/legacypool.go@txMaxSize = 4 * txSlotSize // 128KB|legacypool.go]]</td>
       <td data-client="nethermind">128 KB; blob tx 1 MB [[nethermind:src/Nethermind/Nethermind.TxPool/TxPoolConfig.cs@public long? MaxTxSize { get; set; } = 128.KiB;|TxPoolConfig.cs]] [[nethermind:src/Nethermind/Nethermind.TxPool/TxPoolConfig.cs@public long? MaxBlobTxSize { get; set; } = 1.MiB;|blob]]</td>
       <td data-client="besu">128 KB [[besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/transactions/TransactionPoolConfiguration.java@DEFAULT_TX_POOL_MAX_TX_BYTES = 128 * 1024|config]]</td>
-      <td data-client="erigon"><span class="unsure">not traced</span></td>
+      <td data-client="erigon">128 KB; blob tx 1 MB [[erigon:txnprovider/txpool/pool.go@txnMaxSize = 4 * txnSlotSize // 128KB|pool.go]] [[erigon:txnprovider/txpool/pool.go@blobTxnMaxSize = 1024 * 1024|blob]]</td>
       <td data-client="reth">128 KB input [[reth:crates/transaction-pool/src/validate/constants.rs@pub const DEFAULT_MAX_TX_INPUT_BYTES: usize = 4 * TX_SLOT_BYTE_SIZE; // 128KB|constants.rs]]</td></tr>
     <tr><th>Minimum price</th>
       <td data-client="geth">1 wei tip [[geth:core/txpool/legacypool/legacypool.go@PriceLimit: 1,|legacypool.go]]</td>
-      <td data-client="nethermind"><span class="unsure">not traced</span></td>
+      <td data-client="nethermind">no fixed floor: a zero effective price is refused, and a full pool needs a price above its worst tx [[nethermind:src/Nethermind/Nethermind.TxPool/Filters/FeeTooLowFilter.cs@// Don't accept zero fee txns even if pool is empty as will never run|FeeTooLowFilter.cs]]</td>
       <td data-client="besu">1000 wei [[besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/transactions/TransactionPoolConfiguration.java@DEFAULT_TX_POOL_MIN_GAS_PRICE = Wei.of(1000)|config]]</td>
       <td data-client="erigon">fee cap ≥ 1 [[erigon:txnprovider/txpool/txpoolcfg/txpoolcfg.go@MinFeeCap:          1,|txpoolcfg.go]]</td>
-      <td data-client="reth"><span class="unsure">not traced</span></td></tr>
+      <td data-client="reth">fee cap ≥ the protocol’s minimum base fee; no tip floor unless set [[reth:crates/transaction-pool/src/config.rs@minimal_protocol_basefee: MIN_PROTOCOL_BASE_FEE,|config.rs]] [[reth:crates/transaction-pool/src/pool/txpool.rs@if fee_cap < self.minimal_protocol_basefee as u128 {|txpool.rs]]</td></tr>
     <tr><th>Age limit</th>
       <td data-client="geth">3 h for queued txs [[geth:core/txpool/legacypool/legacypool.go@Lifetime: 3 * time.Hour,|legacypool.go]]</td>
-      <td data-client="nethermind"><span class="unsure">not traced</span></td>
+      <td data-client="nethermind">none found in the pool config; only EIP-8141 frame txs carry an expiry [[nethermind:src/Nethermind/Nethermind.TxPool/TxPoolConfig.cs@public class TxPoolConfig : ITxPoolConfig|TxPoolConfig.cs]]</td>
       <td data-client="besu">13 h, but only for the legacy pool; the layered pool's hook is empty [[besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/transactions/TransactionPoolConfiguration.java@DEFAULT_TX_RETENTION_HOURS = 13|config]] [[besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/transactions/layered/LayeredPendingTransactions.java@public void evictOldTransactions() {}|layered]]</td>
       <td data-client="erigon">queued senders idle 3 h [[erigon:txnprovider/txpool/txpoolcfg/txpoolcfg.go@QueuedDormancyDuration: 3 * time.Hour,|txpoolcfg.go]]</td>
       <td data-client="reth">3 h for queued txs [[reth:crates/transaction-pool/src/maintain.rs@pub const MAX_QUEUED_TRANSACTION_LIFETIME: Duration = Duration::from_secs(3 * 60 * 60);|maintain.rs]]</td></tr>
@@ -256,8 +256,8 @@
       <td data-client="reth">state changes move txs between subpools [[reth:crates/transaction-pool/src/lib.rs@//! **Promotions**: Nonce gaps filled, balance/fee improvements|lib.rs]]</td></tr>
     <tr><th>Demotion</th>
       <td data-client="geth">[[geth:core/txpool/legacypool/legacypool.go@func (pool *LegacyPool) demoteUnexecutables(|demoteUnexecutables]]</td>
-      <td data-client="nethermind"><span class="unsure">not traced</span></td>
-      <td data-client="besu"><span class="unsure">not traced</span></td>
+      <td data-client="nethermind">no move: a tx behind a gap (or under the blob fee) gets bottleneck 0 and sinks to the bottom [[nethermind:src/Nethermind/Nethermind.TxPool/TxPool.cs@else if (tx.Nonce == currentNonce + (ulong)i)|TxPool.cs]]</td>
+      <td data-client="besu">on each block, a Prioritized tx that fails the promotion filter moves to Ready with all its later nonces [[besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/transactions/layered/BaseFeePrioritizedTransactions.java@// demote all txs after the first demoted to the next layer, because none of them is|BaseFeePrioritizedTransactions.java]]</td>
       <td data-client="erigon">same promote() loop, downward [[erigon:txnprovider/txpool/pool.go@for worst := p.baseFee.Worst(); p.baseFee.Len() > 0 && worst.subPool < BaseFeePoolBits; worst = p.baseFee.Worst() {|pool.go]]</td>
       <td data-client="reth">[[reth:crates/transaction-pool/src/lib.rs@//! **Demotions**: Nonce gaps created, balance/fee degradation|lib.rs]]</td></tr>
     </tbody>
@@ -299,7 +299,7 @@
       <td data-client="reth">fee cap, tip and blob fee all ×2 [[reth:crates/transaction-pool/src/config.rs@// Check max blob fee per gas|config.rs]]</td></tr>
     <tr><th>Blob ↔ normal</th>
       <td data-client="geth">blocked: one account holds either kind [[geth:core/txpool/reserver.go@// ReservationTracker is a struct shared between different subpools. It is used to reserve|reserver.go]]</td>
-      <td data-client="nethermind"><span class="unsure">not traced</span></td>
+      <td data-client="nethermind">separate pools; a replacement is only looked up in the tx’s own pool (cross-type outcome <span class="unsure">not traced</span>) [[nethermind:src/Nethermind/Nethermind.TxPool/Filters/PendingReplacement.cs@TxDistinctSortedPool pool = tx.CarriesBlobs ? blobPool : standardPool;|PendingReplacement.cs]]</td>
       <td data-client="besu">blob only replaces blob [[besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/transactions/TransactionReplacementByFeeMarketRule.java@// blob tx can only replace and be replaced by blob tx|TransactionReplacementByFeeMarketRule.java]]</td>
       <td data-client="erigon">normal cannot replace blob [[erigon:txnprovider/txpool/pool.go@return txpoolcfg.BlobTxReplace|pool.go]]</td>
       <td data-client="reth">a blob tx can only be replaced by a blob tx [[reth:crates/transaction-pool/src/config.rs@// This enforces that blob txs can only be replaced by blob txs|config.rs]]</td></tr>
@@ -331,7 +331,7 @@
         <li class="t-mem"><span class="k">rank</span> each tx ranked by its gas bottleneck, the lowest effective price across it and its sender's earlier txs [[nethermind:src/Nethermind/Nethermind.TxPool/TxPool.cs@private int UpdateGasBottleneckAndMarkForEviction(|TxPool.cs]]</li>
         <li class="t-mem"><span class="k">full</span> the worst-ranked tx is evicted when the 2048 limit is hit [[nethermind:src/Nethermind/Nethermind.TxPool/TxPoolConfig.cs@public int Size { get; set; } = 2048;|TxPoolConfig.cs]]</li>
       </ol>
-      <p class="note">How gapped txs are ranked against executable ones: <span class="unsure">not traced</span></p>
+      <p class="note">Gapped txs get a bottleneck of 0, so they rank last and are evicted first [[nethermind:src/Nethermind/Nethermind.TxPool/TxPool.cs@else if (tx.Nonce == currentNonce + (ulong)i)|TxPool.cs]].</p>
     </div>
     <div class="col c-besu" data-client="besu"><h4>Besu</h4><div class="sub">layers</div>
       <ol class="steps">
@@ -392,15 +392,15 @@
     <tr><th>Nonce gaps</th>
       <td data-client="geth">disallowed [[geth:core/txpool/blobpool/blobpool.go@//     already propagated (future) blob txs (cumulative fee); b) nonce-gapped blob|blobpool.go]]</td>
       <td data-client="nethermind">disallowed [[nethermind:src/Nethermind/Nethermind.TxPool/Filters/GapNonceFilter.cs@if (nonceGapsAllowed && !tx.CarriesBlobs)|GapNonceFilter.cs]]</td>
-      <td data-client="besu"><span class="unsure">not traced</span></td>
-      <td data-client="erigon"><span class="unsure">not traced</span></td>
+      <td data-client="besu">no blob-specific rule found; blob txs share the layers’ gap rules</td>
+      <td data-client="erigon">gapped blob txs discarded [[erigon:txnprovider/txpool/pool.go@case mt.TxnSlot.Nonce != noGapsNonce && mt.TxnSlot.TxType() == BlobTxnType: // Discard nonce-gapped blob txns|pool.go]]</td>
       <td data-client="reth">rejected with Eip4844NonceGap [[reth:crates/transaction-pool/src/pool/txpool.rs@Eip4844PoolTransactionError::Eip4844NonceGap.into(),|txpool.rs]]</td></tr>
     <tr><th>After inclusion</th>
       <td data-client="geth">kept in limbo until finalised [[geth:core/txpool/blobpool/limbo.go@// limbo is a light, indexed database to temporarily store recently included|limbo.go]]</td>
       <td data-client="nethermind">kept in db so reorged blob txs can return [[nethermind:src/Nethermind/Nethermind.TxPool/BlobsSupportMode.cs@/// Blob transactions stored in db with support for restoring reorganized blob transactions to blob pool.|BlobsSupportMode.cs]]</td>
       <td data-client="besu">BlobCache keeps recent blobs for 3 epochs [[besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/transactions/BlobCache.java@3 * 32 * 12L, TimeUnit.SECONDS) // 3 epochs of 32 slots which take 12 seconds each.|BlobCache.java]]</td>
       <td data-client="erigon">recently mined blob txs cached by block [[erigon:txnprovider/txpool/pool.go@minedBlobTxnsByBlock    map[uint64][]*metaTxn            // (blockNum => slice): cache of recently mined blobs|pool.go]]</td>
-      <td data-client="reth"><span class="unsure">not traced</span></td></tr>
+      <td data-client="reth">sidecars stay in the blob store until the block is finalized [[reth:crates/transaction-pool/src/maintain.rs@// keeps track of mined blob transaction so we can clean finalized transactions|maintain.rs]]</td></tr>
     </tbody>
   </table>
   </div></figure>
@@ -455,9 +455,9 @@
     <tr><th>Announce-only</th>
       <td data-client="geth">blob txs, and txs over 4 KB [[geth:eth/handler.go@txMaxBroadcastSize = 4096|handler.go]]</td>
       <td data-client="nethermind">blob txs, and txs over 4 KB [[nethermind:src/Nethermind/Nethermind.TxPool/TransactionExtensions.cs@public static bool CanBeBroadcast(this Transaction tx) => !tx.CarriesBlobs && tx.GetLength() <= MaxSizeOfTxForBroadcast;|TransactionExtensions.cs]]</td>
-      <td data-client="besu">blob txs (size cutoff <span class="unsure">not traced</span>) [[besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/transactions/TransactionBroadcaster.java@ANNOUNCE_HASH_ONLY_TX_TYPES = EnumSet.of(BLOB);|TransactionBroadcaster.java]]</td>
+      <td data-client="besu">blob txs only, chosen by type; no size cutoff [[besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/transactions/TransactionBroadcaster.java@ANNOUNCE_HASH_ONLY_TX_TYPES = EnumSet.of(BLOB);|TransactionBroadcaster.java]]</td>
       <td data-client="erigon">blob txs; remote txs of 4 KB or more [[erigon:txnprovider/txpool/pool.go@if t != BlobTxnType && len(slotRlp) < txMaxBroadcastSize {|pool.go]]</td>
-      <td data-client="reth">blob txs (size cutoff <span class="unsure">not traced</span>) [[reth:crates/net/network/src/transactions/mod.rs@/// Note: EIP-4844 are disallowed from being broadcast in full and are only ever sent as hashes|transactions/mod.rs]]</td></tr>
+      <td data-client="reth">blob txs, plus any tx that would push a full broadcast past 128 KB [[reth:crates/net/network/src/transactions/constants.rs@pub const DEFAULT_SOFT_LIMIT_BYTE_SIZE_TRANSACTIONS_BROADCAST_MESSAGE: usize = 128 * 1024;|constants.rs]] [[reth:crates/net/network/src/transactions/mod.rs@/// Note: EIP-4844 are disallowed from being broadcast in full and are only ever sent as hashes|transactions/mod.rs]]</td></tr>
     <tr><th>Other rules</th>
       <td data-client="geth">blob txs far from includable are not announced yet [[geth:core/txpool/blobpool/blobpool.go@//     includable is suppressed. The pool will only announce blob transactions that|blobpool.go]]</td>
       <td data-client="nethermind">pauses gossip while a block is being processed [[nethermind:src/Nethermind/Nethermind.TxPool/TxBroadcaster.cs@// Don't broadcast txs while producing a block as it|TxBroadcaster.cs]] and re-announces a share of local txs each head [[nethermind:src/Nethermind/Nethermind.TxPool/ITxPoolConfig.cs@[ConfigItem(DefaultValue = "5", Description = "The average percentage of transaction hashes from persistent broadcast sent to a peer together with hashes of the last added transactions.")]|5%]]</td>
@@ -513,10 +513,10 @@
   <h2>Summary</h2>
   <div class="prose"><ul>
     <li><b>Shape.</b> Geth splits by type (legacy vs blob subpool), Besu by layers that overflow downwards, Erigon and Reth by executability (pending / base fee / queued, plus a blob subpool in Reth), and Nethermind keeps one ranked set plus a blob set.</li>
-    <li><b>Nonce gaps.</b> All keep gapped transactions somewhere, but the bound differs: 64 queued per account (Geth), 64-nonce zombie cutoff (Erigon), 200 nonces (Besu), only while not full (Nethermind), 16 slots (Reth). Blob transactions may not have gaps in Geth, Nethermind and Reth.</li>
+    <li><b>Nonce gaps.</b> All keep gapped transactions somewhere, but the bound differs: 64 queued per account (Geth), 64-nonce zombie cutoff (Erigon), 200 nonces (Besu), only while not full (Nethermind), 16 slots (Reth). Blob transactions may not have gaps in Geth, Nethermind, Erigon and Reth; no blob-specific gap rule was found in Besu.</li>
     <li><b>Replacement.</b> All use 10% and 100%. Besu applies the 100% only to the blob fee. The others double every fee field for a blob replacement.</li>
     <li><b>Blob storage.</b> Geth, Nethermind and Reth keep blob data on disk. Besu keeps blob txs in its layers with a cap in Prioritized and a short post-inclusion cache. Erigon's blob lookup map is in memory; whether it also persists bundles was not traced.</li>
     <li><b>Gossip.</b> Geth, Besu and Reth send full bodies to √peers. Erigon uses fixed counts (10 local, 3 remote). Nethermind announces remote transactions to everyone as hashes. All announce blob txs only.</li>
   </ul></div>
-  <div class="callout"><b>Not traced yet</b>Nethermind minimum price and age limit; how Nethermind ranks gapped txs; Besu and Erigon blob nonce-gap rules; Besu and Reth size cutoffs for full broadcast; Erigon maximum tx size; Reth post-inclusion blob retention; Geth's local-tx tracker and journal on restart.</div>
+  <div class="callout"><b>Not traced yet</b>whether Erigon persists blob bundles; what Nethermind does with a normal tx at a nonce held by a blob tx; Geth's local-tx tracker and journal on restart.</div>
 </section>

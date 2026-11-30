@@ -89,7 +89,7 @@
       <td data-client="reth">Merkle stage; snap/2 rebuilds the trie at handoff</td></tr>
     <tr><th>Serves snap to peers</th>
       <td data-client="geth">yes, when the snapshot cache is on [[geth:eth/backend.go@protos = append(protos, snap.MakeProtocols((*snapHandler)(s.handler), advertiseV2)...)|backend.go]]</td>
-      <td data-client="nethermind">automatic on the halfpath layout [[nethermind:src/Nethermind/Nethermind.Blockchain/Synchronization/ISyncConfig.cs@Default is to enable on halfpath layout.|ISyncConfig.cs]]</td>
+      <td data-client="nethermind">on by default with Flat state (default for new nodes) or the halfpath trie [[nethermind:src/Nethermind/Nethermind.Init/Modules/WorldStateDbDeciderModule.cs@// Flat state can always serve snap requests; set before InitializeNetwork registers capabilities.|WorldStateDbDeciderModule.cs]] [[nethermind:src/Nethermind/Nethermind.Blockchain/Synchronization/ISyncConfig.cs@Default is to enable on halfpath layout.|ISyncConfig.cs]]</td>
       <td data-client="besu">off by default [[besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/sync/snapsync/SnapSyncConfiguration.java@public static final Boolean DEFAULT_SNAP_SERVER_ENABLED = Boolean.FALSE;|SnapSyncConfiguration.java]]</td>
       <td data-client="erigon"><span class="unsure">no snap protocol found</span></td>
       <td data-client="reth">snap/2 only, with <code>--snap.v2</code> [[reth:crates/node/core/src/args/network.rs@/// Advertise and serve experimental snap/2.|network.rs]]</td></tr>
@@ -163,7 +163,7 @@
     <tr><th>Old bodies and receipts</th>
       <td data-client="geth">kept in full by default [[geth:eth/ethconfig/config.go@HistoryMode:             history.HistoryPolicy{Mode: history.KeepAll},|config.go]]</td>
       <td data-client="nethermind">down to a barrier set in the network config [[nethermind:src/Nethermind/Nethermind.Runner/configs/mainnet.json@"AncientBodiesBarrier": 24600000|mainnet.json]]</td>
-      <td data-client="besu"><span class="unsure">not traced</span></td>
+      <td data-client="besu">may start at a body checkpoint (on mainnet, the merge block) instead of genesis [[besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/sync/snapsync/SnapSyncChainDownloader.java@   * but from a checkpoint block, e.g. for mainnet from the merge block.|SnapSyncChainDownloader.java]]</td>
       <td data-client="erigon">filtered by prune mode; headers, bodies and state files always kept [[erigon:db/snapshotsync/snapshotsync.go@// Blocks window, or pre-merge under chain history-expiry. Bodies, headers and|snapshotsync.go]]</td>
       <td data-client="reth"><span class="unsure">not traced for snap/2</span></td></tr>
     </tbody>
@@ -374,8 +374,8 @@
       <td data-client="reth">Headers stage [[reth:crates/stages/stages/src/stages/headers.rs@/// NOTE: This stage downloads headers in reverse and pushes them to the ETL [`Collector`]. It then|headers.rs]]</td></tr>
     <tr><th>Resumes after restart</th>
       <td data-client="geth">yes; keeps disjoint subchains [[geth:eth/downloader/skeleton.go@// skeletonProgress is a database entry to allow suspending and resuming a chain|skeleton.go]]</td>
-      <td data-client="nethermind"><span class="unsure">not traced</span></td>
-      <td data-client="besu"><span class="unsure">not traced</span></td>
+      <td data-client="nethermind">the beacon pivot is saved in the metadata db and reloaded [[nethermind:src/Nethermind/Nethermind.Merge.Plugin/Synchronization/BeaconPivot.cs@private void LoadBeaconPivot()|BeaconPivot.cs]]</td>
+      <td data-client="besu">yes; the backward-sync session is stored to resume after a restart [[besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/sync/backwardsync/BackwardChain.java@// the backward sync from where it was left before the restart|BackwardChain.java]]</td>
       <td data-client="erigon"><span class="unsure">not traced</span></td>
       <td data-client="reth">stage checkpoint only set when done [[reth:crates/stages/stages/src/stages/headers.rs@/// proceeds to push them sequentially to static files. The stage checkpoint is not updated until|headers.rs]]</td></tr>
     <tr><th>Then</th>
@@ -416,7 +416,7 @@
       <td data-client="erigon">none: the file set fixes the starting block</td>
       <td data-client="reth">a pivot under the head; resumes while it stays canonical [[reth:crates/ethereum/node/src/snap/mod.rs@//! 2. Selects a pivot under the head, or resumes the recorded attempt while its pivot is canonical.|snap/mod.rs]]</td></tr>
     <tr><th>When it moves</th>
-      <td data-client="geth"><span class="unsure">not traced</span></td>
+      <td data-client="geth">once the head is 120 blocks past it (2 × 64 − 8), to head − 64 [[geth:eth/downloader/downloader.go@if head.Number.Uint64() <= d.pivotHeader.Number.Uint64()+2*uint64(fsMinFullBlocks)-8 {|downloader.go]]</td>
       <td data-client="nethermind">on forkchoiceUpdated</td>
       <td data-client="besu">after the head is 120 blocks past it (128-block window minus a buffer) [[besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/sync/snapsync/SnapSyncConfiguration.java@public static final int DEFAULT_PIVOT_BLOCK_WINDOW_VALIDITY = 120;|SnapSyncConfiguration.java]]</td>
       <td data-client="erigon">—</td>
@@ -435,5 +435,5 @@
     <li><b>snap/2</b> replaces trie-node healing with block access list catch-up. Geth turns it on automatically once Amsterdam is old enough. Nethermind's BAL healing is on by default for the flat layout. Besu and Reth make it opt-in. None of it applies on mainnet until Glamsterdam ships.</li>
     <li><b>Headers</b> are fetched backwards from the consensus client's head in all five clients.</li>
   </ul></div>
-  <div class="callout"><b>Not traced yet</b>Era-file import paths (Geth, Reth's EraStage); Besu's history download limits; how often Geth moves its pivot; restart behaviour of Nethermind, Besu and Erigon header sync; sync speed numbers, which this page does not attempt.</div>
+  <div class="callout"><b>Not traced yet</b>Era-file import paths (Geth, Reth's EraStage); Besu's history download limits; restart behaviour of Erigon header sync; what Besu does for snap/2 before the fork; old bodies and receipts under Reth snap/2; sync speed numbers, which this page does not attempt.</div>
 </section>
