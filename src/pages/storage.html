@@ -85,7 +85,7 @@
         <td data-client="geth">128 diff layers + a write buffer (64 MiB default)</td>
         <td data-client="nethermind">per-block snapshots, at least 128 blocks</td>
         <td data-client="besu">none for the head; each block is persisted</td>
-        <td data-client="erigon">an in-memory batch until flush</td>
+        <td data-client="erigon">the current block's batch, flushed on each forkchoiceUpdated</td>
         <td data-client="reth">executed blocks not yet persisted (5–50)</td></tr>
       <tr><th>Old state comes from</th>
         <td data-client="geth">diff layers; state history index in archive mode</td>
@@ -207,8 +207,8 @@
     <div class="col c-erigon" data-client="erigon"><h4>Erigon</h4><div class="sub">mem batch → MDBX → files</div>
       <ol class="steps">
         <li class="t-mem"><span class="k">Buffer in memory.</span> Execution writes go to the shared domains' in-memory batch. [[erigon:db/state/execctx/domain_shared.go@mem               kv.TemporalMemBatch|domain_shared.go]]</li>
-        <li class="t-mem"><span class="k">Commitment per block.</span> The serial executor computes the state root at the end of each block. [[erigon:execution/stagedsync/exec3_serial.go@rh, err := se.doms.ComputeCommitment(|exec3_serial.go]]</li>
-        <li class="t-disk"><span class="k">Flush to MDBX.</span> The batch is written into MDBX tables inside a read-write transaction. [[erigon:db/state/execctx/domain_shared.go@return sd.mem.Flush(ctx, tx, opts...)|domain_shared.go]] <span class="unsure">flush cadence at the tip not traced</span></li>
+        <li class="t-mem"><span class="k">Commitment per block near the head.</span> Within the reorg window of the batch end, the state root is computed after every block so each block gets its own changeset. Further back, during catch-up, roots are batched across many blocks. [[erigon:execution/stagedsync/exec3_serial.go@if !dbg.BatchCommitments|exec3_serial.go]] [[erigon:execution/stagedsync/exec3.go@return blockNum+cfg.syncCfg.MaxReorgDepth >= maxBlockNum|reorg window]]</li>
+        <li class="t-disk"><span class="k">Flush to MDBX.</span> At the head, every successful forkchoiceUpdated flushes the in-memory state and commits one MDBX transaction. By default this can run in the background so the next block is not blocked. During catch-up, a flush happens whenever the batch outgrows <code>--batchSize</code>. [[erigon:execution/execmodule/forkchoice.go@commitTimings, err := e.runForkchoiceFlushCommit(currentContext, roTx)|forkchoice.go]] [[erigon:node/ethconfig/config.go@ParallelStateFlushing:    true,|ParallelStateFlushing]] [[erigon:execution/stagedsync/exec3_serial.go@isBatchFull := se.isApplyingBlocks|batch full]]</li>
         <li class="t-file"><span class="k">Build files.</span> Once MDBX holds more than one step past the newest files, the step is collated into immutable files in the background. A step is 390,625 transactions. [[erigon:db/state/aggregator.go@if (txNum + 1) <= visMin+a.stepSize.Load() {|aggregator.go]] [[erigon:db/config3/config3.go@const DefaultStepSize = LegacyStepSize / 4 // 390_625|config3.go]]</li>
         <li class="t-file"><span class="k">Merge.</span> Small files are merged into larger ones, up to 256 steps per file. [[erigon:db/state/aggregator.go@func (a *Aggregator) MergeLoop(|MergeLoop]] [[erigon:db/config3/config3.go@const DefaultStepsInFrozenFile = LegacyStepsInFrozenFile * 4 // 256|256 steps]]</li>
         <li class="t-disk"><span class="k">Prune MDBX.</span> Data already frozen into files is pruned from MDBX in small batches. [[erigon:db/state/aggregator.go@func (at *AggregatorRoTx) PruneSmallBatches(|PruneSmallBatches]]</li>
@@ -236,10 +236,10 @@
       <div class="lagrow c-geth" data-client="geth"><span><span class="dot"></span>Geth</span><div class="lagbar"><em>disk layer</em><i style="width:80%"><em>128 diff layers + up to 64 MiB buffer</em></i></div></div>
       <div class="lagrow c-nethermind" data-client="nethermind"><span><span class="dot"></span>Nethermind</span><div class="lagbar"><em>RocksDB</em><i style="width:86%"><em>≥128 blocks; persisted in 32-block chunks after finality</em></i></div></div>
       <div class="lagrow c-besu" data-client="besu"><span><span class="dot"></span>Besu</span><div class="lagbar"><em>RocksDB is at the head</em><i style="width:0.6%"></i></div></div>
-      <div class="lagrow c-erigon" data-client="erigon"><span><span class="dot"></span>Erigon</span><div class="lagbar"><em>MDBX · in-memory batch until flush (cadence not traced)</em></div></div>
+      <div class="lagrow c-erigon" data-client="erigon"><span><span class="dot"></span>Erigon</span><div class="lagbar"><em>MDBX is flushed on every forkchoiceUpdated</em><i style="width:0.6%"></i></div></div>
       <div class="lagrow c-reth" data-client="reth"><span><span class="dot"></span>Reth</span><div class="lagbar"><em>MDBX</em><i style="width:31%"><em>5–50 blocks</em></i></div></div>
     </div>
-  </div><figcaption>Bar lengths are drawn from the defaults cited in the write-path section. Geth also journals its diff layers on shutdown. Nethermind's exact depth depends on when finality arrives. Erigon is left unfilled because this run did not trace its flush cadence.</figcaption></figure>
+  </div><figcaption>Bar lengths are drawn from the defaults cited in the write-path section. Geth also journals its diff layers on shutdown. Nethermind's exact depth depends on when finality arrives. Erigon commits to MDBX on each forkchoiceUpdated, so it sits next to Besu.</figcaption></figure>
   <div class="callout warn"><b>Why it matters</b>The longer the window, the cheaper a reorg and the fewer writes per block, because a key that changes in many blocks hits disk once. The cost is memory and recovery work after a crash. Besu takes the opposite trade: every block is durable, and it uses trie logs to move state backward and forward instead.</div>
 </section>
 
@@ -308,7 +308,7 @@
   <h2>Five bets, summarized</h2>
   <div class="prose">
     <ol>
-      <li><b>Where recent state lives.</b> Geth, Nethermind and Reth hold a window of recent blocks in memory and write them in bulk. Besu writes every block. Erigon buffers in a batch and later moves data into files.</li>
+      <li><b>Where recent state lives.</b> Geth, Nethermind and Reth hold a window of recent blocks in memory and write them in bulk. Besu and Erigon write every block at the head; Erigon later moves data into files.</li>
       <li><b>What is authoritative.</b> In Geth, Nethermind, Besu and Reth, flat state is a fast copy and trie data is also stored on disk. Erigon stores no trie nodes at all; its commitment domain stores branch data for computing the root. Reth's trie tables likewise hold only branch nodes.</li>
       <li><b>Hashed or plain keys.</b> Erigon is the only client that keys state by plain address. Reth moved from plain to hashed keys with storage v2, which is now the default.</li>
       <li><b>How old state is served.</b> Reverse diffs (Geth, Besu), changesets plus indexes (Reth, Erigon, opt-in in Nethermind), and file-based inverted indexes (Erigon).</li>
@@ -316,8 +316,7 @@
     </ol>
     <h3>Not traced in this run</h3>
     <ul>
-      <li>When Erigon flushes its in-memory batch to MDBX while following the chain tip.</li>
-      <li>How the state root is computed in each client. This is the next deep dive.</li>
+      <li>How the state root is computed: see <a href="state-root.html">the state root deep dive</a>.</li>
       <li>Nethermind's legacy trie backend (<code>Pruning.Mode</code>, half-path keys), still used by nodes that synced before the flat DB.</li>
     </ul>
   </div>

@@ -100,7 +100,7 @@
         <td data-client="nethermind">Snap sync (mainnet config) [[nethermind:src/Nethermind/Nethermind.Runner/configs/mainnet.json@"SnapSync": true|mainnet.json]]</td>
         <td data-client="besu">Snap when a <code>--network</code> is given [[besu:app/src/main/java/org/hyperledger/besu/cli/BesuCommand.java@default: SNAP if a --network is supplied|BesuCommand.java]]</td>
         <td data-client="erigon">Download snapshot files (BitTorrent), then execute [[erigon:db/agents.md@Downloaded via BitTorrent with WebSeed fallback|db/agents.md]]</td>
-        <td data-client="reth">Staged pipeline, then the live engine tree [[reth:crates/stages/|crates/stages]] <span class="d">a snap/2 crate exists; node wiring not traced yet <span class="unsure">unverified</span></span></td></tr>
+        <td data-client="reth">Staged pipeline, then the live engine tree [[reth:crates/stages/|crates/stages]] <span class="d">experimental snap/2 bootstrap behind <code>--snap.v2</code>, off by default</span> [[reth:crates/node/core/src/args/network.rs@#[arg(long = "snap.v2")]|network.rs]]</td></tr>
       <tr><th>Consensus client</th>
         <td data-client="geth">External</td><td data-client="nethermind">External</td><td data-client="besu">External</td>
         <td data-client="erigon">Embedded Caplin by default [[erigon:cl/]]</td><td data-client="reth">External</td></tr>
@@ -207,8 +207,8 @@
   <h2>One component at a time</h2>
   <div class="cards">
     <a class="card" href="storage.html"><div class="k">01 · ready</div><h3>Storage: read and write paths</h3><p>From <code>eth_getBalance</code> down to disk, and from block execution to a flushed write, in all five clients.</p></a>
-    <div class="card soon"><div class="k">02 · next</div><h3>State root computation</h3><p>Trie hashing, prefetching, sparse tries and HexPatriciaHashed.</p></div>
-    <div class="card soon"><div class="k">03 · planned</div><h3>Block import pipeline</h3><p>newPayload to canonical head, and staged sync.</p></div>
+    <a class="card" href="state-root.html"><div class="k">02 · ready</div><h3>State root computation</h3><p>When hashing runs, how the trie is split across cores, and how the trie relates to flat state.</p></a>
+    <div class="card soon"><div class="k">03 · next</div><h3>Block import pipeline</h3><p>newPayload to canonical head, and staged sync.</p></div>
     <div class="card soon"><div class="k">04 · planned</div><h3>Sync</h3><p>Snap sync, healing, torrent snapshots and snap/2.</p></div>
     <div class="card soon"><div class="k">05 · planned</div><h3>Transaction pool</h3><p>Legacy, blob and layered pools.</p></div>
     <div class="card soon"><div class="k">06 · planned</div><h3>Networking</h3><p>devp2p, discovery and the eth and snap protocols.</p></div>
