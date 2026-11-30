@@ -11,14 +11,23 @@
  "besu:app/src/main/java/org/hyperledger/besu/cli/BesuCommand.java@names = {\"--cache-precompiles\"},": {
   "line": 708
  },
+ "besu:app/src/main/java/org/hyperledger/besu/cli/BesuCommand.java@private final Boolean autoLogBloomCachingEnabled = true;": {
+  "line": 639
+ },
  "besu:app/src/main/java/org/hyperledger/besu/cli/DefaultCommandValues.java@int DEFAULT_MAX_PEERS = 25;": {
   "line": 96
+ },
+ "besu:app/src/main/java/org/hyperledger/besu/cli/options/ApiConfigurationOptions.java@private final Double estimateGasToleranceRatio = 0.015;": {
+  "line": 53
  },
  "besu:app/src/main/java/org/hyperledger/besu/cli/options/EvmOptions.java@private boolean enableEvmV2 = false;": {
   "line": 84
  },
  "besu:app/src/main/java/org/hyperledger/besu/cli/options/EvmOptions.java@private boolean enableOptimizedOpcodes = true;": {
   "line": 76
+ },
+ "besu:app/src/main/java/org/hyperledger/besu/cli/options/JsonRpcHttpOptions.java@private final Boolean isRpcHttpEnabled = false;": {
+  "line": 61
  },
  "besu:app/src/main/java/org/hyperledger/besu/cli/options/storage/DataStorageOptions.java@private DataStorageFormat dataStorageFormat = DataStorageFormat.BONSAI;": {
   "line": 44
@@ -68,8 +77,35 @@
  "besu:docs/trie/parallel-merkle-trie.md@1. The group has more than 1 update, AND": {
   "line": 175
  },
+ "besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/ApiConfiguration.java@DEFAULT_FILTER_TIMEOUT = Duration.ofMinutes(2);": {
+  "line": 51
+ },
+ "besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/ApiConfiguration.java@DEFAULT_GAS_CAP = 100_000_000L;": {
+  "line": 45
+ },
+ "besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/ApiConfiguration.java@DEFAULT_MAX_LOGS_RANGE = 5000L;": {
+  "line": 61
+ },
+ "besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/handlers/TimeoutOptions.java@DEFAULT_TIMEOUT_SECONDS = Duration.ofSeconds(30).toSeconds();": {
+  "line": 24
+ },
+ "besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/jsonrpc/JsonRpcConfiguration.java@DEFAULT_JSON_RPC_PORT = 8545;": {
+  "line": 36
+ },
+ "besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/jsonrpc/JsonRpcConfiguration.java@DEFAULT_MAX_BATCH_SIZE = 1024;": {
+  "line": 39
+ },
+ "besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/jsonrpc/JsonRpcConfiguration.java@DEFAULT_MAX_REQUEST_CONTENT_LENGTH = 10 * 1024 * 1024;": {
+  "line": 43
+ },
  "besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/jsonrpc/JsonRpcConfiguration.java@public static final int DEFAULT_ENGINE_JSON_RPC_PORT = 8551;": {
   "line": 37
+ },
+ "besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/jsonrpc/JsonRpcHttpService.java@private final Map<String, JsonRpcMethod> rpcMethods;": {
+  "line": 123
+ },
+ "besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/jsonrpc/RpcApis.java@DEFAULT_RPC_APIS = Arrays.asList(\"ETH\", \"NET\", \"WEB3\");": {
+  "line": 38
  },
  "besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/jsonrpc/authentication/EngineAuthService.java@private static final int JWT_EXPIRATION_TIME_IN_SECONDS = 60;": {
   "line": 49
@@ -110,8 +146,17 @@
  "besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/jsonrpc/internal/methods/engine/README.md@`org.hyperledger.besu.ethereum.api.jsonrpc.methods.ExecutionEngineJsonRpcMethods` declares, per": {
   "line": 43
  },
+ "besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/query/BlockchainQueries.java@.filter(header -> query.couldMatch(header.getLogsBloom()))": {
+  "line": 944
+ },
  "besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/query/BlockchainQueries.java@.getWorldState(withBlockHeaderAndNoUpdateNodeHead(blockHeader))": {
   "line": 1093
+ },
+ "besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/query/BlockchainQueries.java@.map(path -> path.resolve(\"logBloom-\" + thisSegment + \".cache\"))": {
+  "line": 900
+ },
+ "besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/query/cache/TransactionLogBloomCacher.java@BLOCKS_PER_BLOOM_CACHE = 100_000;": {
+  "line": 59
  },
  "besu:ethereum/blockcreation/src/main/java/org/hyperledger/besu/ethereum/blockcreation/txselection/BlockTransactionSelector.java@blockSelectionContext.transactionPool().selectTransactions(this::timeLimitedSelection);": {
   "line": 226
@@ -530,11 +575,26 @@
  "besu:evm/src/main/java/org/hyperledger/besu/evm/tracing/OperationTracer.java@default void tracePreExecution(final MessageFrame frame) {}": {
   "line": 49
  },
+ "erigon:cmd/rpcdaemon/cli/config.go@func EmbeddedServices(": {
+  "line": 306
+ },
+ "erigon:cmd/rpcdaemon/cli/config.go@rootCmd.PersistentFlags().StringVar(&cfg.PrivateApiAddr, \"private.api.addr\"": {
+  "line": 106
+ },
  "erigon:cmd/txpool/main.go@Short: \"Launch external Transaction Pool instance - same as built-into Erigon, but as independent Process\",": {
   "line": 111
  },
  "erigon:cmd/utils/flags.go@Name:  \"externalcl\",": {
   "line": 177
+ },
+ "erigon:cmd/utils/flags.go@Name:  \"rpc.batch.limit\",": {
+  "line": 434
+ },
+ "erigon:cmd/utils/flags.go@Name:  \"rpc.blockrange.limit\",": {
+  "line": 483
+ },
+ "erigon:cmd/utils/flags.go@Name:  \"rpc.logs.maxresults\",": {
+  "line": 488
  },
  "erigon:cmd/utils/flags.go@Usage:   \"Enables the V4 discovery mechanism\",": {
   "line": 684
@@ -544,6 +604,12 @@
  },
  "erigon:cmd/utils/flags.go@Usage: \"FCU timeout before it switches to being process async (use 0 to disable)\",": {
   "line": 1207
+ },
+ "erigon:cmd/utils/flags.go@Usage: \"JSON-RPC server (enabled by default). Use --http=false to disable it\",": {
+  "line": 314
+ },
+ "erigon:cmd/utils/flags.go@Value: \"eth,erigon,engine\",": {
+  "line": 422
  },
  "erigon:cmd/utils/flags.go@cfg.InternalCL = !ctx.Bool(ExternalConsensusFlag.Name)": {
   "line": 2185
@@ -893,8 +959,14 @@
  "erigon:node/ethconfig/config.go@ParallelStateFlushing:    true,": {
   "line": 87
  },
+ "erigon:node/ethconfig/config.go@RPCGasCap:": {
+  "line": 103
+ },
  "erigon:node/nodecfg/defaults.go@DefaultAuthRpcPort = 8551": {
   "line": 32
+ },
+ "erigon:node/nodecfg/defaults.go@DefaultHTTPHost    = \"localhost\"": {
+  "line": 30
  },
  "erigon:node/nodecfg/defaults.go@DiscoveryV4:     false,": {
   "line": 55
@@ -947,8 +1019,29 @@
  "erigon:rpc/http.go@jwtTokenExpiry          = 60 * time.Second": {
   "line": 50
  },
+ "erigon:rpc/http.go@maxRequestContentLength = 1024 * 1024 * 32": {
+  "line": 48
+ },
  "erigon:rpc/jsonrpc/eth_accounts.go@func (api *APIImpl) GetBalance(": {
   "line": 74
+ },
+ "erigon:rpc/jsonrpc/eth_call.go@estimateGasErrorRatio = 0.015": {
+  "line": 93
+ },
+ "erigon:rpc/jsonrpc/eth_receipts.go@func (api *BaseAPI) getLogsV3(": {
+  "line": 340
+ },
+ "erigon:rpc/jsonrpc/eth_receipts.go@if rangeLimit != 0 && (end-begin) > uint64(rangeLimit) {": {
+  "line": 344
+ },
+ "erigon:rpc/jsonrpc/eth_receipts.go@it, err := tx.IndexRange(kv.LogAddrIdx, addr[:], int(from), int(to), asc, kv.Unlim)": {
+  "line": 484
+ },
+ "erigon:rpc/rpccfg/rpccfg.go@WriteTimeout: 30 * time.Minute,": {
+  "line": 56
+ },
+ "erigon:rpc/rpchelper/config.go@const DefaultFilterTimeout = 5 * time.Minute": {
+  "line": 28
  },
  "erigon:rpc/rpchelper/helper.go@cacheView, err := stateCache.View(ctx, tx)": {
   "line": 170
@@ -958,6 +1051,9 @@
  },
  "erigon:rpc/rpchelper/helper.go@return state.NewHistoryReaderV3(tx, txNum), nil": {
   "line": 197
+ },
+ "erigon:rpc/service.go@func suitableCallbacks(": {
+  "line": 141
  },
  "erigon:txnprovider/txpool/README.md@only transactions from pending pool should be relayed": {
   "line": 65
@@ -1061,11 +1157,20 @@
  "erigon:txnprovider/txpool/txpoolcfg/txpoolcfg.go@TotalBlobPoolLimit: 5400,": {
   "line": 83
  },
+ "geth:cmd/geth/config.go@cfg.HTTPModules = append(cfg.HTTPModules, \"eth\")": {
+  "line": 137
+ },
+ "geth:cmd/utils/flags.go@HTTPEnabledFlag = &cli.BoolFlag{": {
+  "line": 763
+ },
  "geth:cmd/utils/flags.go@Name:     \"cache.noprecompile\",": {
   "line": 539
  },
  "geth:cmd/utils/flags.go@Number of recent blocks to retain state history for, only relevant in state.scheme=path": {
   "line": 310
+ },
+ "geth:cmd/utils/flags.go@cfg.HTTPHost = \"127.0.0.1\"": {
+  "line": 1352
  },
  "geth:core/block_validator.go@func (v *BlockValidator) ValidateState(": {
   "line": 148
@@ -1421,11 +1526,35 @@
  "geth:eth/ethconfig/config.go@HistoryMode:             history.HistoryPolicy{Mode: history.KeepAll},": {
   "line": 54
  },
+ "geth:eth/ethconfig/config.go@LogHistory:": {
+  "line": 59
+ },
+ "geth:eth/ethconfig/config.go@LogQueryLimit:": {
+  "line": 70
+ },
+ "geth:eth/ethconfig/config.go@RPCEVMTimeout:": {
+  "line": 75
+ },
+ "geth:eth/ethconfig/config.go@RPCGasCap:": {
+  "line": 74
+ },
+ "geth:eth/ethconfig/config.go@RangeLimit:": {
+  "line": 82
+ },
  "geth:eth/ethconfig/config.go@SyncMode:                SnapSync,": {
   "line": 55
  },
  "geth:eth/ethconfig/syncmode.go@FullSync SyncMode = iota // Synchronise the entire blockchain history from full blocks": {
   "line": 26
+ },
+ "geth:eth/filters/filter.go@func (f *Filter) indexedLogs(": {
+  "line": 419
+ },
+ "geth:eth/filters/filter.go@func (f *Filter) unindexedLogs(": {
+  "line": 429
+ },
+ "geth:eth/filters/filter_system.go@cfg.Timeout = 5 * time.Minute": {
+  "line": 53
  },
  "geth:eth/handler.go@// - To a square root of all peers for non-blob transactions": {
   "line": 550
@@ -1508,6 +1637,9 @@
  "geth:eth/protocols/snap/syncv2.go@maxCatchUpBlocks = params.FullImmutabilityThreshold": {
   "line": 66
  },
+ "geth:internal/ethapi/api.go@const estimateGasErrorRatio = 0.015": {
+  "line": 54
+ },
  "geth:internal/ethapi/api.go@func (api *BlockChainAPI) GetBalance(": {
   "line": 347
  },
@@ -1535,11 +1667,20 @@
  "geth:node/database.go@Defaulting to pebble as the backing database": {
   "line": 100
  },
+ "geth:node/defaults.go@BatchRequestLimit:": {
+  "line": 68
+ },
  "geth:node/defaults.go@DefaultAuthPort = 8551": {
   "line": 37
  },
+ "geth:node/defaults.go@DefaultHTTPPort = 8545": {
+  "line": 33
+ },
  "geth:node/defaults.go@DiscoveryV5: true,": {
   "line": 77
+ },
+ "geth:node/defaults.go@HTTPModules:": {
+  "line": 63
  },
  "geth:node/defaults.go@MaxPeers:    50,": {
   "line": 74
@@ -1582,6 +1723,15 @@
  },
  "geth:params/network_params.go@FullImmutabilityThreshold = 90000": {
   "line": 27
+ },
+ "geth:rpc/http.go@WriteTimeout:      30 * time.Second,": {
+  "line": 128
+ },
+ "geth:rpc/http.go@defaultBodyLimit = 5 * 1024 * 1024": {
+  "line": 40
+ },
+ "geth:rpc/service.go@func suitableCallbacks(": {
+  "line": 119
  },
  "geth:trie/hasher.go@if h.parallel {": {
   "line": 141
@@ -1633,6 +1783,9 @@
  },
  "nethermind:Directory.Packages.props@<PackageVersion Include=\"Nethermind.Crypto.SecP256r1\" Version=\"1.1.0\" />": {
   "line": 61
+ },
+ "nethermind:src/Nethermind/Nethermind.Blockchain/Receipts/IReceiptConfig.cs@int MaxBlockDepth": {
+  "line": 47
  },
  "nethermind:src/Nethermind/Nethermind.Blockchain/Synchronization/ISyncConfig.cs@Default is to enable on halfpath layout.": {
   "line": 169
@@ -1730,6 +1883,9 @@
  "nethermind:src/Nethermind/Nethermind.Db/IFlatDbConfig.cs@A node that already has a patricia-trie state DB keeps using it regardless of this setting": {
   "line": 19
  },
+ "nethermind:src/Nethermind/Nethermind.Db/LogIndex/ILogIndexConfig.cs@Description = \"Whether log index should be enabled.\",": {
+  "line": 12
+ },
  "nethermind:src/Nethermind/Nethermind.Evm.Precompiles/BN254.cs@using Nethermind.MclBindings;": {
   "line": 10
  },
@@ -1775,14 +1931,53 @@
  "nethermind:src/Nethermind/Nethermind.Evm/VirtualMachine.cs@_stateStack.Push(_currentState);": {
   "line": 1044
  },
+ "nethermind:src/Nethermind/Nethermind.Facade/Find/LogFinder.cs@bool canRunParallel = Interlocked.CompareExchange(ref ParallelLock, 1, 0) == 0;": {
+  "line": 124
+ },
+ "nethermind:src/Nethermind/Nethermind.Facade/Find/LogFinder.cs@private readonly int _rpcConfigGetLogsThreads = Math.Max(1, Environment.ProcessorCount / 4);": {
+  "line": 43
+ },
+ "nethermind:src/Nethermind/Nethermind.Init/Modules/BlockTreeModule.cs@.AddSingleton<ILogFinder, IndexedLogFinder>();": {
+  "line": 82
+ },
  "nethermind:src/Nethermind/Nethermind.Init/Modules/DiscoveryModule.cs@networkConfig.DiscoveryDns = $\"enrtree://{EthDiscoTreeSigner}@all.{chainName}.ethdisco.net\";": {
   "line": 80
  },
  "nethermind:src/Nethermind/Nethermind.Init/Modules/WorldStateDbDeciderModule.cs@// Flat state can always serve snap requests; set before InitializeNetwork registers capabilities.": {
   "line": 45
  },
+ "nethermind:src/Nethermind/Nethermind.JsonRpc/IJsonRpcConfig.cs@DefaultValue = \"100000000\")]": {
+  "line": 101
+ },
+ "nethermind:src/Nethermind/Nethermind.JsonRpc/IJsonRpcConfig.cs@DefaultValue = \"[Eth,Subscribe,Trace,TxPool,Web3,Proof,Net,Parity,Health,Rpc]\")]": {
+  "line": 93
+ },
+ "nethermind:src/Nethermind/Nethermind.JsonRpc/IJsonRpcConfig.cs@Description = \"Whether to enable the JSON-RPC service.\",": {
+  "line": 11
+ },
+ "nethermind:src/Nethermind/Nethermind.JsonRpc/IJsonRpcConfig.cs@The error margin used in the": {
+  "line": 218
+ },
+ "nethermind:src/Nethermind/Nethermind.JsonRpc/IJsonRpcConfig.cs@The eth_filters timeout, in milliseconds.": {
+  "line": 239
+ },
+ "nethermind:src/Nethermind/Nethermind.JsonRpc/IJsonRpcConfig.cs@The max length of HTTP request body, in bytes.": {
+  "line": 119
+ },
+ "nethermind:src/Nethermind/Nethermind.JsonRpc/IJsonRpcConfig.cs@The max number of JSON-RPC requests in a batch.": {
+  "line": 206
+ },
+ "nethermind:src/Nethermind/Nethermind.JsonRpc/IJsonRpcConfig.cs@The max number of logs per response for the": {
+  "line": 123
+ },
+ "nethermind:src/Nethermind/Nethermind.JsonRpc/IJsonRpcConfig.cs@The request timeout, in milliseconds.": {
+  "line": 18
+ },
  "nethermind:src/Nethermind/Nethermind.JsonRpc/IJsonRpcConfig.cs@int? EnginePort { get; set; }": {
   "line": 199
+ },
+ "nethermind:src/Nethermind/Nethermind.JsonRpc/JsonRpcService.cs@IRpcModule rpcModule = await _rpcModuleProvider.Rent(method);": {
+  "line": 128
  },
  "nethermind:src/Nethermind/Nethermind.JsonRpc/Modules/Eth/EthRpcModule.cs@public Task<ResultWrapper<UInt256?>> eth_getBalance(": {
   "line": 188
@@ -1969,6 +2164,12 @@
  },
  "nethermind:src/Nethermind/Nethermind.Runner/configs/mainnet.json@\"DiscoveryVersion\": \"All\"": {
   "line": 42
+ },
+ "nethermind:src/Nethermind/Nethermind.Runner/configs/mainnet.json@\"Enabled\": true,": {
+  "line": 30
+ },
+ "nethermind:src/Nethermind/Nethermind.Runner/configs/mainnet.json@\"Host\": \"127.0.0.1\",": {
+  "line": 32
  },
  "nethermind:src/Nethermind/Nethermind.Runner/configs/mainnet.json@\"PivotNumber\": 26014000,": {
   "line": 13
@@ -2191,6 +2392,9 @@
  },
  "reth:Cargo.toml@evm2 = { git = \"https://github.com/alloy-rs/evm2\", rev = \"66687c18b34d3bdbb899f5eb7605070615c03475\", default-features = false }": {
   "line": 437
+ },
+ "reth:Cargo.toml@jsonrpsee = \"0.26.0\"": {
+  "line": 571
  },
  "reth:bin/reth/Cargo.toml@\"gmp\",": {
   "line": 97
@@ -2525,6 +2729,12 @@
  "reth:crates/node/core/src/args/pruning.rs@account_history: Some(PruneMode::Distance(MINIMUM_UNWIND_SAFE_DISTANCE)),": {
   "line": 74
  },
+ "reth:crates/node/core/src/args/rpc_server.rs@RPC_DEFAULT_MAX_REQUEST_SIZE_MB: u32 = 15;": {
+  "line": 38
+ },
+ "reth:crates/node/core/src/args/rpc_server.rs@http: false,": {
+  "line": 395
+ },
  "reth:crates/prune/types/src/target.rs@pub const MINIMUM_UNWIND_SAFE_DISTANCE: u64 = 32 * 2 + 10_000;": {
   "line": 12
  },
@@ -2549,8 +2759,35 @@
  "reth:crates/rpc/rpc-eth-api/src/helpers/state.rs@self.spawn_blocking_io_with_state(block_id.unwrap_or_default(), ": {
   "line": 84
  },
+ "reth:crates/rpc/rpc-eth-types/src/builder/config.rs@pub const DEFAULT_STALE_FILTER_TTL: Duration = Duration::from_secs(5 * 60);": {
+  "line": 19
+ },
+ "reth:crates/rpc/rpc-server-types/src/constants.rs@DEFAULT_MAX_BLOCKS_PER_FILTER: u64 = 100_000;": {
+  "line": 13
+ },
+ "reth:crates/rpc/rpc-server-types/src/constants.rs@DEFAULT_MAX_LOGS_PER_RESPONSE: usize = 20_000;": {
+  "line": 16
+ },
  "reth:crates/rpc/rpc-server-types/src/constants.rs@pub const DEFAULT_AUTH_PORT: u16 = 8551;": {
   "line": 10
+ },
+ "reth:crates/rpc/rpc-server-types/src/constants.rs@pub const DEFAULT_HTTP_RPC_PORT: u16 = 8545;": {
+  "line": 4
+ },
+ "reth:crates/rpc/rpc-server-types/src/constants.rs@pub const ESTIMATE_GAS_ERROR_RATIO: f64 = 0.015;": {
+  "line": 125
+ },
+ "reth:crates/rpc/rpc-server-types/src/constants.rs@pub const RPC_DEFAULT_GAS_CAP: u64 = 50_000_000;": {
+  "line": 120
+ },
+ "reth:crates/rpc/rpc-server-types/src/module.rs@pub const STANDARD_MODULES: [RethRpcModule; 3] =": {
+  "line": 31
+ },
+ "reth:crates/rpc/rpc/src/eth/filter.rs@const MAX_HEADERS_RANGE: u64 = 1_000;": {
+  "line": 79
+ },
+ "reth:crates/rpc/rpc/src/eth/filter.rs@if !filter.matches_bloom(header.logs_bloom()) {": {
+  "line": 530
  },
  "reth:crates/stages/stages/src/stages/headers.rs@/// NOTE: This stage downloads headers in reverse and pushes them to the ETL [`Collector`]. It then": {
   "line": 41

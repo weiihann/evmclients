@@ -1,0 +1,271 @@
+<!-- {"title":"JSON-RPC: how five Ethereum execution clients serve eth_call, eth_getLogs and friends","description":"Default ports and namespaces, request limits, eth_call gas caps, eth_estimateGas search, eth_getLogs indexes and range limits, and filter timeouts in Geth, Nethermind, Besu, Erigon and Reth. Pinned source links.","nav":"JSON-RPC","order":10} -->
+<div class="hero">
+  <div class="kicker">Deep dive 09 · JSON-RPC</div>
+  <h1>Answering wallets, explorers and indexers</h1>
+  <p class="lede">Everything outside the node that is not another node or the consensus client talks to it over JSON-RPC: wallets ask for balances, dapps simulate calls, indexers pull logs. The method names come from a shared spec, so a request looks the same to all five clients. What differs is whether the server is on at all, how much one request may ask for, and, most of all, how <code>eth_getLogs</code> finds matching logs.</p>
+  <ul class="toc">
+    <li><a href="#path">01 · The request path</a></li>
+    <li><a href="#glance">02 · At a glance</a></li>
+    <li><a href="#call">03 · eth_call and eth_estimateGas</a></li>
+    <li><a href="#logs">04 · eth_getLogs</a></li>
+    <li><a href="#filters">05 · Filters and subscriptions</a></li>
+    <li><a href="#differ">06 · What actually differs</a></li>
+  </ul>
+</div>
+<section id="path">
+  <div class="eyebrow">01 · The request path</div>
+  <h2>From a POST to a handler</h2>
+  <div class="prose"><p>A request arrives over HTTP, a WebSocket or a local IPC socket. The server first applies its limits: how big the body may be, how many calls a batch may hold, and which namespaces (<code>eth</code>, <code>debug</code>, <code>trace</code>…) are switched on. It then maps the method name to a handler. Most handlers read one of three things: state at some block, receipts and logs, or the transaction pool.</p>
+  <p>The dispatch layer is where the codebases look most alike. Geth and Erigon register Go methods by reflection (Erigon’s server started as a fork of Geth’s) [[geth:rpc/service.go@func suitableCallbacks(|geth service.go]] [[erigon:rpc/service.go@func suitableCallbacks(|erigon service.go]]. Nethermind rents a module instance from a pool for each call [[nethermind:src/Nethermind/Nethermind.JsonRpc/JsonRpcService.cs@IRpcModule rpcModule = await _rpcModuleProvider.Rent(method);|JsonRpcService.cs]]. Besu keeps a map from method name to handler object [[besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/jsonrpc/JsonRpcHttpService.java@private final Map<String, JsonRpcMethod> rpcMethods;|JsonRpcHttpService.java]]. Reth builds on the jsonrpsee library [[reth:Cargo.toml@jsonrpsee = "0.26.0"|Cargo.toml]].</p>
+  <p>Erigon has one twist: its RPC server can also run as a separate <code>rpcdaemon</code> process that reads the database over an internal gRPC API [[erigon:cmd/rpcdaemon/cli/config.go@rootCmd.PersistentFlags().StringVar(&cfg.PrivateApiAddr, "private.api.addr"|rpcdaemon config.go]]. By default it runs inside the node [[erigon:cmd/rpcdaemon/cli/config.go@func EmbeddedServices(|EmbeddedServices]].</p></div>
+  <figure><div class="fig">
+    <svg class="arch wide" viewBox="0 0 960 330" role="img" aria-label="Path of a JSON-RPC request from a wallet through transport, limits and dispatch to a handler and the data it reads">
+      <defs><marker id="ah22" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
+      <rect class="bx ext" x="20" y="40" width="150" height="70" rx="10"/><text x="95" y="70" text-anchor="middle">wallet, dapp,</text><text x="95" y="90" text-anchor="middle">indexer</text>
+      <rect class="bx" x="210" y="20" width="170" height="110" rx="10"/><text x="295" y="44" text-anchor="middle">transport</text><text class="s" x="295" y="66" text-anchor="middle">HTTP :8545</text><text class="s" x="295" y="84" text-anchor="middle">WebSocket</text><text class="s" x="295" y="102" text-anchor="middle">IPC socket</text>
+      <rect class="bx" x="420" y="20" width="200" height="110" rx="10"/><text x="520" y="44" text-anchor="middle">server limits</text><text class="s" x="520" y="66" text-anchor="middle">body size · batch size</text><text class="s" x="520" y="84" text-anchor="middle">timeouts · connections</text><text class="s" x="520" y="102" text-anchor="middle">enabled namespaces</text>
+      <rect class="bx hl" x="660" y="20" width="280" height="110" rx="10"/><text x="800" y="44" text-anchor="middle">dispatch</text><text class="s" x="800" y="66" text-anchor="middle">"eth_call" → namespace + method</text><text class="s" x="800" y="84" text-anchor="middle">→ handler, then JSON encode</text>
+      <path class="ar" d="M170 75H208" style="marker-end:url(#ah22)"/><path class="ar" d="M380 75H418" style="marker-end:url(#ah22)"/><path class="ar" d="M620 75H658" style="marker-end:url(#ah22)"/>
+      <rect class="bx mem" x="100" y="190" width="230" height="64" rx="9"/><text x="215" y="215" text-anchor="middle">state at a block tag</text><text class="s" x="215" y="236" text-anchor="middle">eth_call · getBalance · estimate</text>
+      <rect class="bx mem" x="365" y="190" width="230" height="64" rx="9"/><text x="480" y="215" text-anchor="middle">receipts and log index</text><text class="s" x="480" y="236" text-anchor="middle">getLogs · filters</text>
+      <rect class="bx mem" x="630" y="190" width="230" height="64" rx="9"/><text x="745" y="215" text-anchor="middle">transaction pool</text><text class="s" x="745" y="236" text-anchor="middle">sendRawTransaction</text>
+      <path class="ar d" d="M760 130L240 188" style="marker-end:url(#ah22)"/><path class="ar d" d="M790 130L500 188" style="marker-end:url(#ah22)"/><path class="ar d" d="M820 130L750 188" style="marker-end:url(#ah22)"/>
+      <rect class="bx disk" x="100" y="276" width="495" height="40" rx="8"/><text x="347" y="301" text-anchor="middle">database (see the storage page)</text>
+      <path class="ar" d="M215 254V274" style="marker-end:url(#ah22)"/><path class="ar" d="M480 254V274" style="marker-end:url(#ah22)"/>
+    </svg>
+    <svg class="arch narrow" viewBox="0 0 360 560" role="img" aria-label="Path of a JSON-RPC request, stacked for small screens">
+      <defs><marker id="ah23" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
+      <rect class="bx ext" x="60" y="10" width="240" height="40" rx="10"/><text x="180" y="35" text-anchor="middle">wallet, dapp, indexer</text>
+      <rect class="bx" x="10" y="70" width="340" height="56" rx="10"/><text x="180" y="93" text-anchor="middle">transport</text><text class="s" x="180" y="113" text-anchor="middle">HTTP :8545 · WebSocket · IPC</text>
+      <rect class="bx" x="10" y="146" width="340" height="72" rx="10"/><text x="180" y="169" text-anchor="middle">server limits</text><text class="s" x="180" y="189" text-anchor="middle">body size · batch size · timeouts</text><text class="s" x="180" y="205" text-anchor="middle">enabled namespaces</text>
+      <rect class="bx hl" x="10" y="238" width="340" height="72" rx="10"/><text x="180" y="261" text-anchor="middle">dispatch</text><text class="s" x="180" y="281" text-anchor="middle">"eth_call" → namespace + method</text><text class="s" x="180" y="297" text-anchor="middle">→ handler, then JSON encode</text>
+      <path class="ar" d="M180 50V68" style="marker-end:url(#ah23)"/><path class="ar" d="M180 126V144" style="marker-end:url(#ah23)"/><path class="ar" d="M180 218V236" style="marker-end:url(#ah23)"/>
+      <rect class="bx mem" x="10" y="340" width="340" height="44" rx="9"/><text x="110" y="367" text-anchor="middle">state at a block tag</text><text class="s" x="300" y="367" text-anchor="middle">eth_call</text>
+      <rect class="bx mem" x="10" y="400" width="340" height="44" rx="9"/><text x="110" y="427" text-anchor="middle">receipts, log index</text><text class="s" x="300" y="427" text-anchor="middle">getLogs</text>
+      <rect class="bx mem" x="10" y="460" width="340" height="44" rx="9"/><text x="110" y="487" text-anchor="middle">transaction pool</text><text class="s" x="300" y="487" text-anchor="middle">sendRawTx</text>
+      <path class="ar d" d="M180 310V338" style="marker-end:url(#ah23)"/>
+      <rect class="bx disk" x="10" y="516" width="340" height="38" rx="8"/><text x="180" y="540" text-anchor="middle">database (storage page)</text>
+    </svg>
+  </div><figcaption>The shared shape. Arrows from dispatch show the three kinds of data handlers read.</figcaption></figure>
+</section>
+<section id="glance">
+  <div class="eyebrow">02 · At a glance</div>
+  <h2>What you get with no flags</h2>
+  <div class="prose"><p>Start each client on mainnet without RPC flags. Is the HTTP server listening, and what will it accept? All five use port 8545, and every bind address traced here is local-only. They differ on whether the server starts and which namespaces it offers.</p></div>
+  <div class="chips">
+    <button class="chip" data-focus-client="all" aria-pressed="true">all</button>
+    <button class="chip c-geth" data-focus-client="geth">geth</button>
+    <button class="chip c-nethermind" data-focus-client="nethermind">nethermind</button>
+    <button class="chip c-besu" data-focus-client="besu">besu</button>
+    <button class="chip c-erigon" data-focus-client="erigon">erigon</button>
+    <button class="chip c-reth" data-focus-client="reth">reth</button>
+  </div>
+  <figure><div class="fig">
+  <table class="tbl">
+    <thead><tr><th></th>
+      <th class="c-geth" data-client="geth"><span class="dot"></span>Geth</th>
+      <th class="c-nethermind" data-client="nethermind"><span class="dot"></span>Nethermind</th>
+      <th class="c-besu" data-client="besu"><span class="dot"></span>Besu</th>
+      <th class="c-erigon" data-client="erigon"><span class="dot"></span>Erigon</th>
+      <th class="c-reth" data-client="reth"><span class="dot"></span>Reth</th></tr></thead>
+    <tbody>
+    <tr><th>HTTP server on by default?</th>
+      <td data-client="geth">no; <code>--http</code> turns it on [[geth:cmd/utils/flags.go@HTTPEnabledFlag = &cli.BoolFlag{|flags.go]]</td>
+      <td data-client="nethermind">yes in the mainnet config (the generic default is off) [[nethermind:src/Nethermind/Nethermind.Runner/configs/mainnet.json@"Enabled": true,|mainnet.json]] [[nethermind:src/Nethermind/Nethermind.JsonRpc/IJsonRpcConfig.cs@Description = "Whether to enable the JSON-RPC service.",|IJsonRpcConfig.cs]]</td>
+      <td data-client="besu">no; <code>--rpc-http-enabled</code> [[besu:app/src/main/java/org/hyperledger/besu/cli/options/JsonRpcHttpOptions.java@private final Boolean isRpcHttpEnabled = false;|JsonRpcHttpOptions.java]]</td>
+      <td data-client="erigon">yes [[erigon:cmd/utils/flags.go@Usage: "JSON-RPC server (enabled by default). Use --http=false to disable it",|flags.go]]</td>
+      <td data-client="reth">no; <code>--http</code> [[reth:crates/node/core/src/args/rpc_server.rs@http: false,|rpc_server.rs]]</td></tr>
+    <tr><th>Listens on</th>
+      <td data-client="geth">127.0.0.1:8545 [[geth:cmd/utils/flags.go@cfg.HTTPHost = "127.0.0.1"|flags.go]] [[geth:node/defaults.go@DefaultHTTPPort = 8545|defaults.go]]</td>
+      <td data-client="nethermind">127.0.0.1:8545 [[nethermind:src/Nethermind/Nethermind.Runner/configs/mainnet.json@"Host": "127.0.0.1",|mainnet.json]]</td>
+      <td data-client="besu">127.0.0.1:8545 [[besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/jsonrpc/JsonRpcConfiguration.java@DEFAULT_JSON_RPC_PORT = 8545;|JsonRpcConfiguration.java]]</td>
+      <td data-client="erigon">localhost:8545 [[erigon:node/nodecfg/defaults.go@DefaultHTTPHost    = "localhost"|defaults.go]]</td>
+      <td data-client="reth">port 8545 [[reth:crates/rpc/rpc-server-types/src/constants.rs@pub const DEFAULT_HTTP_RPC_PORT: u16 = 8545;|constants.rs]]; address <span class="unsure">not traced</span></td></tr>
+    <tr><th>Namespaces on HTTP</th>
+      <td data-client="geth">eth, net, web3 [[geth:node/defaults.go@HTTPModules:|defaults.go]] [[geth:cmd/geth/config.go@cfg.HTTPModules = append(cfg.HTTPModules, "eth")|config.go]]</td>
+      <td data-client="nethermind">Eth, Subscribe, Trace, TxPool, Web3, Proof, Net, Parity, Health, Rpc [[nethermind:src/Nethermind/Nethermind.JsonRpc/IJsonRpcConfig.cs@DefaultValue = "[Eth,Subscribe,Trace,TxPool,Web3,Proof,Net,Parity,Health,Rpc]")]|IJsonRpcConfig.cs]]</td>
+      <td data-client="besu">ETH, NET, WEB3 [[besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/jsonrpc/RpcApis.java@DEFAULT_RPC_APIS = Arrays.asList("ETH", "NET", "WEB3");|RpcApis.java]]</td>
+      <td data-client="erigon">eth, erigon, engine [[erigon:cmd/utils/flags.go@Value: "eth,erigon,engine",|flags.go]]</td>
+      <td data-client="reth">eth, net, web3 [[reth:crates/rpc/rpc-server-types/src/module.rs@pub const STANDARD_MODULES: [RethRpcModule; 3] =|module.rs]]</td></tr>
+    <tr><th>Max calls in a batch</th>
+      <td data-client="geth">1000 [[geth:node/defaults.go@BatchRequestLimit:|defaults.go]]</td>
+      <td data-client="nethermind">1024 [[nethermind:src/Nethermind/Nethermind.JsonRpc/IJsonRpcConfig.cs@The max number of JSON-RPC requests in a batch.|IJsonRpcConfig.cs]]</td>
+      <td data-client="besu">1024 [[besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/jsonrpc/JsonRpcConfiguration.java@DEFAULT_MAX_BATCH_SIZE = 1024;|JsonRpcConfiguration.java]]</td>
+      <td data-client="erigon">100 [[erigon:cmd/utils/flags.go@Name:  "rpc.batch.limit",|flags.go]]</td>
+      <td data-client="reth"><span class="unsure">none found</span></td></tr>
+    <tr><th>Max request body</th>
+      <td data-client="geth">5 MiB [[geth:rpc/http.go@defaultBodyLimit = 5 * 1024 * 1024|http.go]]</td>
+      <td data-client="nethermind">30 MB [[nethermind:src/Nethermind/Nethermind.JsonRpc/IJsonRpcConfig.cs@The max length of HTTP request body, in bytes.|IJsonRpcConfig.cs]]</td>
+      <td data-client="besu">10 MiB [[besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/jsonrpc/JsonRpcConfiguration.java@DEFAULT_MAX_REQUEST_CONTENT_LENGTH = 10 * 1024 * 1024;|JsonRpcConfiguration.java]]</td>
+      <td data-client="erigon">32 MiB [[erigon:rpc/http.go@maxRequestContentLength = 1024 * 1024 * 32|http.go]]</td>
+      <td data-client="reth">15 MB [[reth:crates/node/core/src/args/rpc_server.rs@RPC_DEFAULT_MAX_REQUEST_SIZE_MB: u32 = 15;|rpc_server.rs]]</td></tr>
+    <tr><th>Request timeout</th>
+      <td data-client="geth">30 s write [[geth:rpc/http.go@WriteTimeout:      30 * time.Second,|http.go]]</td>
+      <td data-client="nethermind">20 s [[nethermind:src/Nethermind/Nethermind.JsonRpc/IJsonRpcConfig.cs@The request timeout, in milliseconds.|IJsonRpcConfig.cs]]</td>
+      <td data-client="besu">30 s [[besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/handlers/TimeoutOptions.java@DEFAULT_TIMEOUT_SECONDS = Duration.ofSeconds(30).toSeconds();|TimeoutOptions.java]]</td>
+      <td data-client="erigon">30 s read, 30 min write [[erigon:rpc/rpccfg/rpccfg.go@WriteTimeout: 30 * time.Minute,|rpccfg.go]]</td>
+      <td data-client="reth"><span class="unsure">not traced</span></td></tr>
+    </tbody>
+  </table>
+  </div><figcaption>Mainnet defaults read from the pinned source. "none found" means no default limit was found in the pinned code, not that none can be configured.</figcaption></figure>
+</section>
+<section id="call">
+  <div class="eyebrow">03 · eth_call and eth_estimateGas</div>
+  <h2>Simulating a transaction without sending it</h2>
+  <div class="prose"><p><code>eth_call</code> runs a transaction against the state at some block and throws the result away. Because the caller picks the gas limit, every client caps it. <code>eth_estimateGas</code> runs the same simulation many times: it searches between a gas amount that fails and one that succeeds, halving the gap each round, and stops once the gap is small enough.</p></div>
+  <figure><div class="fig">
+    <svg class="arch wide" viewBox="0 0 640 230" role="img" aria-label="Binary search for eth_estimateGas, stopping when the gap is under 1.5 percent">
+      <defs><marker id="ah24" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
+      <text class="s" x="20" y="24">fails</text><text class="s" x="620" y="24" text-anchor="end">succeeds (gas cap)</text>
+      <rect class="bx" x="20" y="34" width="600" height="26" rx="6"/><text class="s" x="320" y="52" text-anchor="middle">try the middle</text>
+      <rect class="bx" x="20" y="78" width="300" height="26" rx="6"/><text class="s" x="170" y="96" text-anchor="middle">succeeded: it becomes the new high</text>
+      <rect class="bx" x="170" y="122" width="150" height="26" rx="6"/><text class="s" x="245" y="140" text-anchor="middle">failed: new low</text>
+      <rect class="bx hl" x="240" y="166" width="20" height="26" rx="4"/><text class="s" x="272" y="184">gap / high &lt; 1.5% → answer “high”</text>
+      <path class="ar d" d="M320 60V76" style="marker-end:url(#ah24)"/><path class="ar d" d="M170 104V120" style="marker-end:url(#ah24)"/><path class="ar d" d="M245 148V164" style="marker-end:url(#ah24)"/>
+      <text class="s" x="20" y="218">Illustrative; not drawn to scale.</text>
+    </svg>
+    <svg class="arch narrow" viewBox="0 0 360 250" role="img" aria-label="Binary search for eth_estimateGas, stacked for small screens">
+      <defs><marker id="ah25" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
+      <text class="s" x="10" y="18">fails</text><text class="s" x="350" y="18" text-anchor="end">succeeds (gas cap)</text>
+      <rect class="bx" x="10" y="26" width="340" height="30" rx="6"/><text class="s" x="180" y="46" text-anchor="middle">try the middle</text>
+      <rect class="bx" x="10" y="78" width="170" height="30" rx="6"/><text class="s" x="95" y="98" text-anchor="middle">ok: new high</text>
+      <rect class="bx" x="70" y="130" width="110" height="30" rx="6"/><text class="s" x="125" y="150" text-anchor="middle">fail: new low</text>
+      <rect class="bx hl" x="130" y="182" width="14" height="30" rx="4"/><text class="s" x="154" y="202">gap/high &lt; 1.5% → “high”</text>
+      <path class="ar d" d="M180 56V76" style="marker-end:url(#ah25)"/><path class="ar d" d="M120 108V128" style="marker-end:url(#ah25)"/><path class="ar d" d="M137 160V180" style="marker-end:url(#ah25)"/>
+      <text class="s" x="10" y="240">Illustrative; not drawn to scale.</text>
+    </svg>
+  </div><figcaption>The search ends early, at a slight overestimate, rather than finding the exact minimum.</figcaption></figure>
+  <div class="prose"><p>Here the five agree: all of them stop the search at a 1.5% gap. The gas caps differ by a factor of two.</p></div>
+  <div class="chips">
+    <button class="chip" data-focus-client="all" aria-pressed="true">all</button>
+    <button class="chip c-geth" data-focus-client="geth">geth</button>
+    <button class="chip c-nethermind" data-focus-client="nethermind">nethermind</button>
+    <button class="chip c-besu" data-focus-client="besu">besu</button>
+    <button class="chip c-erigon" data-focus-client="erigon">erigon</button>
+    <button class="chip c-reth" data-focus-client="reth">reth</button>
+  </div>
+  <figure><div class="fig">
+  <table class="tbl">
+    <thead><tr><th></th>
+      <th class="c-geth" data-client="geth"><span class="dot"></span>Geth</th>
+      <th class="c-nethermind" data-client="nethermind"><span class="dot"></span>Nethermind</th>
+      <th class="c-besu" data-client="besu"><span class="dot"></span>Besu</th>
+      <th class="c-erigon" data-client="erigon"><span class="dot"></span>Erigon</th>
+      <th class="c-reth" data-client="reth"><span class="dot"></span>Reth</th></tr></thead>
+    <tbody>
+    <tr><th>eth_call gas cap</th>
+      <td data-client="geth">50M [[geth:eth/ethconfig/config.go@RPCGasCap:|ethconfig]]; also a 5 s EVM timeout [[geth:eth/ethconfig/config.go@RPCEVMTimeout:|ethconfig]]</td>
+      <td data-client="nethermind">100M [[nethermind:src/Nethermind/Nethermind.JsonRpc/IJsonRpcConfig.cs@DefaultValue = "100000000")]|IJsonRpcConfig.cs]]</td>
+      <td data-client="besu">100M [[besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/ApiConfiguration.java@DEFAULT_GAS_CAP = 100_000_000L;|ApiConfiguration.java]]</td>
+      <td data-client="erigon">50M [[erigon:node/ethconfig/config.go@RPCGasCap:|ethconfig]]</td>
+      <td data-client="reth">50M [[reth:crates/rpc/rpc-server-types/src/constants.rs@pub const RPC_DEFAULT_GAS_CAP: u64 = 50_000_000;|constants.rs]]</td></tr>
+    <tr><th>estimateGas stops at</th>
+      <td data-client="geth">1.5% [[geth:internal/ethapi/api.go@const estimateGasErrorRatio = 0.015|api.go]]</td>
+      <td data-client="nethermind">150 basis points (1.5%) [[nethermind:src/Nethermind/Nethermind.JsonRpc/IJsonRpcConfig.cs@The error margin used in the|IJsonRpcConfig.cs]]</td>
+      <td data-client="besu">1.5% [[besu:app/src/main/java/org/hyperledger/besu/cli/options/ApiConfigurationOptions.java@private final Double estimateGasToleranceRatio = 0.015;|ApiConfigurationOptions.java]]</td>
+      <td data-client="erigon">1.5% [[erigon:rpc/jsonrpc/eth_call.go@estimateGasErrorRatio = 0.015|eth_call.go]]</td>
+      <td data-client="reth">1.5% [[reth:crates/rpc/rpc-server-types/src/constants.rs@pub const ESTIMATE_GAS_ERROR_RATIO: f64 = 0.015;|constants.rs]]</td></tr>
+    </tbody>
+  </table>
+  </div></figure>
+</section>
+<section id="logs">
+  <div class="eyebrow">04 · eth_getLogs</div>
+  <h2>Finding logs: index or scan</h2>
+  <div class="prose"><p>Every block header carries a 2048-bit bloom filter of the addresses and topics its logs touch. The simplest way to answer <code>eth_getLogs</code> is to walk the range, test each header’s bloom, and read receipts only for blocks that might match. That costs one header read per block, so wide ranges are slow. The clients split on whether they keep something better.</p>
+  <p>Read each column top to bottom: it is the order in which that client narrows the range down.</p></div>
+  <div class="legend"><span class="lg-cache">index lookup</span><span class="lg-mem">bloom test</span><span class="lg-disk">read receipts</span><span class="lg-hist">limit</span></div>
+  <div class="chips">
+    <button class="chip" data-focus-client="all" aria-pressed="true">all</button>
+    <button class="chip c-geth" data-focus-client="geth">geth</button>
+    <button class="chip c-nethermind" data-focus-client="nethermind">nethermind</button>
+    <button class="chip c-besu" data-focus-client="besu">besu</button>
+    <button class="chip c-erigon" data-focus-client="erigon">erigon</button>
+    <button class="chip c-reth" data-focus-client="reth">reth</button>
+  </div>
+  <figure><div class="fig">
+  <div class="cols">
+    <div class="col c-geth" data-client="geth"><h4>Geth</h4><div class="sub">eth/filters</div>
+      <ol class="steps">
+        <li class="t-cache"><span class="k">index</span> Recent blocks: search the filter maps index, which is kept for the last 2,350,000 blocks by default [[geth:eth/ethconfig/config.go@LogHistory:|ethconfig]] [[geth:eth/filters/filter.go@func (f *Filter) indexedLogs(|indexedLogs]]</li>
+        <li class="t-mem"><span class="k">scan</span> Older or not yet indexed blocks: header bloom test per block [[geth:eth/filters/filter.go@func (f *Filter) unindexedLogs(|unindexedLogs]]</li>
+        <li class="t-disk"><span class="k">read</span> Receipts of candidate blocks, then an exact match on address and topics</li>
+        <li class="t-hist"><span class="k">limit</span> No block-range limit by default [[geth:eth/ethconfig/config.go@RangeLimit:|ethconfig]]; at most 1000 addresses or topics per position [[geth:eth/ethconfig/config.go@LogQueryLimit:|ethconfig]]</li>
+      </ol>
+    </div>
+    <div class="col c-nethermind" data-client="nethermind"><h4>Nethermind</h4><div class="sub">Nethermind.Facade/Find</div>
+      <ol class="steps">
+        <li class="t-mem"><span class="k">scan</span> Header bloom test per block, using ProcessorCount/4 threads [[nethermind:src/Nethermind/Nethermind.Facade/Find/LogFinder.cs@private readonly int _rpcConfigGetLogsThreads = Math.Max(1, Environment.ProcessorCount / 4);|LogFinder.cs]]; only one call runs in parallel at a time [[nethermind:src/Nethermind/Nethermind.Facade/Find/LogFinder.cs@bool canRunParallel = Interlocked.CompareExchange(ref ParallelLock, 1, 0) == 0;|LogFinder.cs]]</li>
+        <li class="t-disk"><span class="k">read</span> Receipts of matching blocks</li>
+        <li class="t-cache"><span class="k">index</span> Optional log index, off by default [[nethermind:src/Nethermind/Nethermind.Db/LogIndex/ILogIndexConfig.cs@Description = "Whether log index should be enabled.",|ILogIndexConfig.cs]] [[nethermind:src/Nethermind/Nethermind.Init/Modules/BlockTreeModule.cs@.AddSingleton<ILogFinder, IndexedLogFinder>();|IndexedLogFinder]]</li>
+        <li class="t-hist"><span class="k">limit</span> 10,000 blocks read without the index [[nethermind:src/Nethermind/Nethermind.Blockchain/Receipts/IReceiptConfig.cs@int MaxBlockDepth|IReceiptConfig.cs]]; 20,000 logs [[nethermind:src/Nethermind/Nethermind.JsonRpc/IJsonRpcConfig.cs@The max number of logs per response for the|IJsonRpcConfig.cs]]</li>
+      </ol>
+    </div>
+    <div class="col c-besu" data-client="besu"><h4>Besu</h4><div class="sub">ethereum/api/query</div>
+      <ol class="steps">
+        <li class="t-cache"><span class="k">index</span> Bloom cache files of 100,000 blocks each [[besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/query/cache/TransactionLogBloomCacher.java@BLOCKS_PER_BLOOM_CACHE = 100_000;|TransactionLogBloomCacher.java]], built automatically [[besu:app/src/main/java/org/hyperledger/besu/cli/BesuCommand.java@private final Boolean autoLogBloomCachingEnabled = true;|BesuCommand.java]]; a query reads them per segment [[besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/query/BlockchainQueries.java@.map(path -> path.resolve("logBloom-" + thisSegment + ".cache"))|BlockchainQueries.java]]</li>
+        <li class="t-mem"><span class="k">scan</span> Blocks not yet cached: header bloom test [[besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/query/BlockchainQueries.java@.filter(header -> query.couldMatch(header.getLogsBloom()))|BlockchainQueries.java]]</li>
+        <li class="t-disk"><span class="k">read</span> Receipts of matching blocks</li>
+        <li class="t-hist"><span class="k">limit</span> 5,000 blocks per query [[besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/ApiConfiguration.java@DEFAULT_MAX_LOGS_RANGE = 5000L;|ApiConfiguration.java]]; max log count <span class="unsure">none found</span></li>
+      </ol>
+    </div>
+    <div class="col c-erigon" data-client="erigon"><h4>Erigon</h4><div class="sub">rpc/jsonrpc</div>
+      <ol class="steps">
+        <li class="t-cache"><span class="k">index</span> When the filter names an address or topic: inverted indexes from each to transaction numbers [[erigon:rpc/jsonrpc/eth_receipts.go@it, err := tx.IndexRange(kv.LogAddrIdx, addr[:], int(from), int(to), asc, kv.Unlim)|eth_receipts.go]]</li>
+        <li class="t-disk"><span class="k">read</span> Logs of exactly those transactions [[erigon:rpc/jsonrpc/eth_receipts.go@func (api *BaseAPI) getLogsV3(|getLogsV3]]; no bloom pass</li>
+        <li class="t-hist"><span class="k">limit</span> 1,000 blocks [[erigon:cmd/utils/flags.go@Name:  "rpc.blockrange.limit",|flags.go]] [[erigon:rpc/jsonrpc/eth_receipts.go@if rangeLimit != 0 && (end-begin) > uint64(rangeLimit) {|check]]; 20,000 logs [[erigon:cmd/utils/flags.go@Name:  "rpc.logs.maxresults",|flags.go]]</li>
+      </ol>
+    </div>
+    <div class="col c-reth" data-client="reth"><h4>Reth</h4><div class="sub">crates/rpc/rpc/src/eth</div>
+      <ol class="steps">
+        <li class="t-mem"><span class="k">scan</span> Headers in chunks of 1,000 [[reth:crates/rpc/rpc/src/eth/filter.rs@const MAX_HEADERS_RANGE: u64 = 1_000;|filter.rs]], bloom test each [[reth:crates/rpc/rpc/src/eth/filter.rs@if !filter.matches_bloom(header.logs_bloom()) {|filter.rs]]</li>
+        <li class="t-disk"><span class="k">read</span> Receipts of matching blocks</li>
+        <li class="t-hist"><span class="k">limit</span> 100,000 blocks [[reth:crates/rpc/rpc-server-types/src/constants.rs@DEFAULT_MAX_BLOCKS_PER_FILTER: u64 = 100_000;|constants.rs]]; 20,000 logs [[reth:crates/rpc/rpc-server-types/src/constants.rs@DEFAULT_MAX_LOGS_PER_RESPONSE: usize = 20_000;|constants.rs]]</li>
+      </ol>
+    </div>
+  </div>
+  </div><figcaption>Erigon answers from inverted indexes by default; Geth indexes a recent window; Besu keeps a cache of header blooms; Nethermind and Reth scan headers unless Nethermind’s optional index is on.</figcaption></figure>
+</section>
+<section id="filters">
+  <div class="eyebrow">05 · Filters and subscriptions</div>
+  <h2>How long an idle filter lives</h2>
+  <div class="prose"><p><code>eth_newFilter</code> creates server-side state that the caller polls with <code>eth_getFilterChanges</code>. If nobody polls, the server drops it after a timeout. WebSocket subscriptions push instead and end with the connection.</p></div>
+  <div class="chips">
+    <button class="chip" data-focus-client="all" aria-pressed="true">all</button>
+    <button class="chip c-geth" data-focus-client="geth">geth</button>
+    <button class="chip c-nethermind" data-focus-client="nethermind">nethermind</button>
+    <button class="chip c-besu" data-focus-client="besu">besu</button>
+    <button class="chip c-erigon" data-focus-client="erigon">erigon</button>
+    <button class="chip c-reth" data-focus-client="reth">reth</button>
+  </div>
+  <figure><div class="fig">
+  <table class="tbl">
+    <thead><tr><th></th>
+      <th class="c-geth" data-client="geth"><span class="dot"></span>Geth</th>
+      <th class="c-nethermind" data-client="nethermind"><span class="dot"></span>Nethermind</th>
+      <th class="c-besu" data-client="besu"><span class="dot"></span>Besu</th>
+      <th class="c-erigon" data-client="erigon"><span class="dot"></span>Erigon</th>
+      <th class="c-reth" data-client="reth"><span class="dot"></span>Reth</th></tr></thead>
+    <tbody>
+    <tr><th>Idle filter timeout</th>
+      <td data-client="geth">5 min [[geth:eth/filters/filter_system.go@cfg.Timeout = 5 * time.Minute|filter_system.go]]</td>
+      <td data-client="nethermind">15 min [[nethermind:src/Nethermind/Nethermind.JsonRpc/IJsonRpcConfig.cs@The eth_filters timeout, in milliseconds.|IJsonRpcConfig.cs]]</td>
+      <td data-client="besu">2 min [[besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/ApiConfiguration.java@DEFAULT_FILTER_TIMEOUT = Duration.ofMinutes(2);|ApiConfiguration.java]]</td>
+      <td data-client="erigon">5 min [[erigon:rpc/rpchelper/config.go@const DefaultFilterTimeout = 5 * time.Minute|config.go]]</td>
+      <td data-client="reth">5 min [[reth:crates/rpc/rpc-eth-types/src/builder/config.rs@pub const DEFAULT_STALE_FILTER_TTL: Duration = Duration::from_secs(5 * 60);|config.rs]]</td></tr>
+    </tbody>
+  </table>
+  </div></figure>
+</section>
+<section id="differ">
+  <div class="eyebrow">06 · What actually differs</div>
+  <h2>Summary</h2>
+  <div class="prose"><ul>
+    <li><b>On or off.</b> Nethermind (in its mainnet config) and Erigon serve HTTP JSON-RPC out of the box; Geth, Besu and Reth need a flag. Every traced bind address is local-only.</li>
+    <li><b>Namespaces.</b> Most start with eth, net and web3. Nethermind turns on far more, including trace and txpool; Erigon adds its own erigon namespace.</li>
+    <li><b>Batches.</b> Erigon allows 100 calls per batch; Geth, Nethermind and Besu about 1000; no default limit was found for Reth.</li>
+    <li><b>Simulation.</b> Gas caps are 50M (Geth, Erigon, Reth) or 100M (Nethermind, Besu). Every client stops estimateGas at 1.5%.</li>
+    <li><b>Logs.</b> The biggest design difference. Erigon looks up an inverted index, Geth a recent-window index, Besu a bloom cache; Nethermind and Reth scan header blooms. Range limits follow: 1,000 blocks for Erigon, 5,000 for Besu, 10,000 for Nethermind without its index, 100,000 for Reth, none for Geth.</li>
+  </ul></div>
+  <div class="callout"><b>Not traced yet</b>Reth’s default HTTP bind address, batch limit and request timeout; Besu’s cap on logs per response; how each client resolves <code>safe</code>, <code>finalized</code> and <code>pending</code> block tags; the debug and trace namespaces.</div>
+</section>
