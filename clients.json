@@ -4,5 +4,7 @@
   "besu": {"name": "Besu", "lang": "Java", "repo": "hyperledger/besu", "tag": "26.11.3", "commit": "88978bb4849f97fc0413636d243bbbe0b90c47f1"},
   "erigon": {"name": "Erigon", "lang": "Go", "repo": "erigontech/erigon", "tag": "v3.8.2", "commit": "8a3f3b2c7a34429f101e9a9d05b861120c8e4d77"},
   "reth": {"name": "Reth", "lang": "Rust", "repo": "paradigmxyz/reth", "tag": "v2.11.0", "commit": "b9abbcc1b982755baa9021e6874e2e58936ca65f"},
-  "rethevm": {"name": "evm2 (Reth's EVM)", "lang": "Rust", "repo": "alloy-rs/evm2", "tag": "66687c1", "commit": "66687c18b34d3bdbb899f5eb7605070615c03475"}
+  "rethevm": {"name": "evm2 (Reth's EVM)", "lang": "Rust", "repo": "alloy-rs/evm2", "tag": "66687c1", "commit": "66687c18b34d3bdbb899f5eb7605070615c03475"},
+  "ethrex": {"name": "ethrex", "lang": "Rust", "repo": "lambdaclass/ethrex", "tag": "v32.0.0", "commit": "9a1184a9d94b4db0221ce7b980d9c71ac558aeb0"},
+  "nimbus": {"name": "Nimbus", "lang": "Nim", "repo": "status-im/nimbus-eth1", "tag": "v0.4.4", "commit": "721918411e26d0a73f33d69d4967be9b84bccf59"}
 }

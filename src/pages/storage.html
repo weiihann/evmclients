@@ -80,7 +80,7 @@
 
 <section id="glance">
   <div class="eyebrow">02 · At a glance</div>
-  <h2>Five storage designs on one table</h2>
+  <h2>Seven storage designs on one table</h2>
   <div class="prose"><p>A quick reference before the details: the database engine, how keys are laid out, what recent state sits in memory, and how much history is kept. Use it as a map; the diagrams below explain each row.</p></div>
   <div class="chips">
     <button class="chip" data-focus-client="all" aria-pressed="true">all</button>
@@ -89,6 +89,8 @@
     <button class="chip c-besu" data-focus-client="besu">besu</button>
     <button class="chip c-erigon" data-focus-client="erigon">erigon</button>
     <button class="chip c-reth" data-focus-client="reth">reth</button>
+    <button class="chip c-ethrex" data-focus-client="ethrex">ethrex</button>
+    <button class="chip c-nimbus" data-focus-client="nimbus">nimbus</button>
   </div>
   <figure><div class="fig">
   <table class="tbl">
@@ -97,47 +99,61 @@
       <th class="c-nethermind" data-client="nethermind"><span class="dot"></span>Nethermind</th>
       <th class="c-besu" data-client="besu"><span class="dot"></span>Besu</th>
       <th class="c-erigon" data-client="erigon"><span class="dot"></span>Erigon</th>
-      <th class="c-reth" data-client="reth"><span class="dot"></span>Reth</th></tr></thead>
+      <th class="c-reth" data-client="reth"><span class="dot"></span>Reth</th>
+      <th class="c-ethrex added" data-client="ethrex"><span class="dot"></span>ethrex</th>
+      <th class="c-nimbus added" data-client="nimbus"><span class="dot"></span>Nimbus</th></tr></thead>
     <tbody>
       <tr><th>Engine</th>
         <td data-client="geth">Pebble, plus an append-only <i>freezer</i> for old blocks and state history</td>
         <td data-client="nethermind">RocksDB, separate DBs for flat state, blocks, receipts, code…</td>
         <td data-client="besu">RocksDB with one column family per data kind</td>
         <td data-client="erigon">MDBX for recent data, immutable compressed files for the rest</td>
-        <td data-client="reth">MDBX for state, RocksDB for history indexes, static files for blocks and changesets</td></tr>
+        <td data-client="reth">MDBX for state, RocksDB for history indexes, static files for blocks and changesets</td>
+        <td data-client="ethrex">RocksDB, one column family per data kind [[ethrex:crates/storage/api/tables.rs@pub const ACCOUNT_TRIE_NODES: &str = "account_trie_nodes";|tables.rs]]</td>
+        <td data-client="nimbus">RocksDB: one column family for trie vertices, others for blocks and receipts [[nimbus:execution_chain/db/core_db/backend/aristo_rocksdb.nim@@[($AristoCFs.VtxCF, acfOpts)] & KvtCFs.items().toSeq().mapIt(($it, kcfOpts))|aristo_rocksdb.nim]]</td></tr>
       <tr><th>Flat account key</th>
         <td data-client="geth"><code>"a"</code> + keccak(address)</td>
         <td data-client="nethermind">first 20 bytes of keccak(address)</td>
         <td data-client="besu">keccak(address)</td>
         <td data-client="erigon">the plain 20-byte address</td>
-        <td data-client="reth">keccak(address) <span class="d">plain address on v1 datadirs</span></td></tr>
+        <td data-client="reth">keccak(address) <span class="d">plain address on v1 datadirs</span></td>
+        <td data-client="ethrex">keccak(address) as 64 nibbles, one byte each, plus a leaf terminator (65 bytes) [[ethrex:crates/storage/trie.rs@account leaf at 65 bytes, storage leaf at 131 bytes|trie.rs]]</td>
+        <td data-client="nimbus">none on disk; an in-memory cache maps the account path to its leaf [[nimbus:execution_chain/db/aristo/aristo_desc.nim@accLeaves*: ConcurrentLruCache[Hash32, CachedAccLeaf]|aristo_desc.nim]]</td></tr>
       <tr><th>Trie nodes keyed by</th>
         <td data-client="geth">path in the trie</td>
         <td data-client="nethermind">path in the trie, packed into 3, 8 or 28 bytes</td>
         <td data-client="besu">path ("location") in the trie</td>
         <td data-client="erigon">no trie nodes; a commitment domain stores branch data</td>
-        <td data-client="reth">nibble path; branch nodes only</td></tr>
+        <td data-client="reth">nibble path; branch nodes only</td>
+        <td data-client="ethrex">path in the trie; storage tries prefixed by the account hash [[ethrex:crates/storage/layering.rs@pub fn apply_prefix(prefix: Option<H256>, path: Nibbles) -> Nibbles {|layering.rs]]</td>
+        <td data-client="nimbus">(root vertex ID, vertex ID), not by hash or path [[nimbus:execution_chain/db/aristo/aristo_desc/desc_identifiers.nim@RootedVertexID* = tuple[root, vid: VertexID]|desc_identifiers.nim]] [[nimbus:execution_chain/db/aristo/aristo_init/rocks_db/rdb_put.nim@dsc.put(rvid.blobify().data(), vtxBuf.data(), rdb.vtxCol.handle()).isOkOr:|rdb_put.nim]]</td></tr>
       <tr><th>Recent state in memory</th>
         <td data-client="geth">128 diff layers + a write buffer (64 MiB default)</td>
         <td data-client="nethermind">per-block snapshots, at least 128 blocks</td>
         <td data-client="besu">none for the head; disk state is rolled to each new head at forkchoiceUpdated</td>
         <td data-client="erigon">the current block's batch, flushed on each forkchoiceUpdated</td>
-        <td data-client="reth">executed blocks not yet persisted (5–50)</td></tr>
+        <td data-client="reth">executed blocks not yet persisted (5–50)</td>
+        <td data-client="ethrex">one diff layer per block, written to disk 128 blocks behind the head [[ethrex:crates/storage/store.rs@pub const DB_COMMIT_THRESHOLD: usize = 128;|store.rs]] [[ethrex:crates/storage/layering.rs@pub struct TrieLayerCache {|TrieLayerCache]]</td>
+        <td data-client="nimbus">per-block frames above a base kept at least 128 blocks behind the head, persisted in batches [[nimbus:execution_chain/core/chain/forked_chain.nim@BaseDistance = 128'u64|forked_chain.nim]]</td></tr>
       <tr><th>Old state comes from</th>
         <td data-client="geth">diff layers; state history index in archive mode</td>
         <td data-client="nethermind">snapshots in the reorg window; flat history if enabled</td>
         <td data-client="besu">trie logs, rolled back up to 512 blocks</td>
         <td data-client="erigon">history files + inverted indexes, by transaction number</td>
-        <td data-client="reth">history index → changesets → current state</td></tr>
+        <td data-client="reth">history index → changesets → current state</td>
+        <td data-client="ethrex">in-memory layers, then a reverse-diff journal back to finality [[ethrex:crates/storage/api/tables.rs@pub const STATE_HISTORY: &str = "state_history";|tables.rs]]; older: <span class="unsure">not traced</span></td>
+        <td data-client="nimbus">the in-memory frames above the base [[nimbus:execution_chain/core/chain/forked_chain.nim@# so we can answer state queries about history that deep.|forked_chain.nim]]; older: <span class="unsure">not traced</span></td></tr>
       <tr><th>Default retention</th>
         <td data-client="geth">full node; state history for 90,000 blocks</td>
         <td data-client="nethermind">full node; flat history off</td>
         <td data-client="besu">full node; 512 blocks of trie logs</td>
         <td data-client="erigon"><code>--prune.mode=full</code></td>
-        <td data-client="reth">archive unless <code>--full</code> or <code>--minimal</code></td></tr>
+        <td data-client="reth">archive unless <code>--full</code> or <code>--minimal</code></td>
+        <td data-client="ethrex"><span class="unsure">not traced</span></td>
+        <td data-client="nimbus"><span class="unsure">not traced</span></td></tr>
     </tbody>
   </table>
-  </div><figcaption>Summary only. Every cell is sourced in the sections below.</figcaption></figure>
+  </div><figcaption>Summary only. Geth to Reth cells are sourced in the sections below; ethrex and Nimbus cells link their sources here, as the rest of the page covers only the first five.</figcaption></figure>
 </section>
 
 <section id="read">

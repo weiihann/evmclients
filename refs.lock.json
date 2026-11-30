@@ -1190,6 +1190,30 @@
  "erigon:txnprovider/txpool/txpoolcfg/txpoolcfg.go@TotalBlobPoolLimit: 5400,": {
   "line": 83
  },
+ "ethrex:cmd/ethrex/cli.rs@#[arg(long = \"syncmode\", default_value = \"snap\"": {
+  "line": 129
+ },
+ "ethrex:cmd/ethrex/initializers.rs@let engine_type = EngineType::RocksDB;": {
+  "line": 284
+ },
+ "ethrex:crates/storage/api/tables.rs@pub const ACCOUNT_TRIE_NODES: &str = \"account_trie_nodes\";": {
+  "line": 69
+ },
+ "ethrex:crates/storage/api/tables.rs@pub const STATE_HISTORY: &str = \"state_history\";": {
+  "line": 109
+ },
+ "ethrex:crates/storage/layering.rs@pub fn apply_prefix(prefix: Option<H256>, path: Nibbles) -> Nibbles {": {
+  "line": 569
+ },
+ "ethrex:crates/storage/layering.rs@pub struct TrieLayerCache {": {
+  "line": 127
+ },
+ "ethrex:crates/storage/store.rs@pub const DB_COMMIT_THRESHOLD: usize = 128;": {
+  "line": 72
+ },
+ "ethrex:crates/storage/trie.rs@account leaf at 65 bytes, storage leaf at 131 bytes": {
+  "line": 128
+ },
  "geth:cmd/geth/config.go@cfg.HTTPModules = append(cfg.HTTPModules, \"eth\")": {
   "line": 137
  },
@@ -2449,6 +2473,30 @@
  },
  "nethermind:src/Nethermind/Nethermind.TxPool/TxPoolConfig.cs@public long? MaxTxSize { get; set; } = 128.KiB;": {
   "line": 35
+ },
+ "nimbus:execution_chain/conf.nim@name: \"debug-snap-sync\" .}: bool": {
+  "line": 560
+ },
+ "nimbus:execution_chain/core/chain/forked_chain.nim@# so we can answer state queries about history that deep.": {
+  "line": 180
+ },
+ "nimbus:execution_chain/core/chain/forked_chain.nim@BaseDistance = 128'u64": {
+  "line": 70
+ },
+ "nimbus:execution_chain/db/aristo/aristo_desc.nim@accLeaves*: ConcurrentLruCache[Hash32, CachedAccLeaf]": {
+  "line": 134
+ },
+ "nimbus:execution_chain/db/aristo/aristo_desc/desc_identifiers.nim@RootedVertexID* = tuple[root, vid: VertexID]": {
+  "line": 51
+ },
+ "nimbus:execution_chain/db/aristo/aristo_init/rocks_db/rdb_put.nim@dsc.put(rvid.blobify().data(), vtxBuf.data(), rdb.vtxCol.handle()).isOkOr:": {
+  "line": 95
+ },
+ "nimbus:execution_chain/db/core_db/backend/aristo_rocksdb.nim@@[($AristoCFs.VtxCF, acfOpts)] & KvtCFs.items().toSeq().mapIt(($it, kcfOpts))": {
+  "line": 197
+ },
+ "nimbus:execution_chain/nimbus.nim@proc runBeaconNode(p: BeaconThreadConfig) {.thread.} =": {
+  "line": 262
  },
  "reth:Cargo.toml@evm2 = { git = \"https://github.com/alloy-rs/evm2\"": {
   "line": 437
