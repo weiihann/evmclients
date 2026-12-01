@@ -9,9 +9,9 @@ Live: https://weiihann.github.io/evmclients/
 | Page | Covers |
 |---|---|
 | Overview | the eight parts every client has, as clickable blocks. Follow a block down the core. State & Storage opens; the rest are next. Where each part lives in each codebase sits in a drawer at the bottom |
-| State & Storage | a 26-step walk: two copies, the trie, a read, a write, keys, the state root, old state, five decisions. Set a client in the top bar, then press play or step with the arrows |
+| State & Storage | the execution path of a storage slot in 12 steps: SLOAD and SSTORE through this block's memory, the cross-block cache and the database, then through the state root, commit and flush. Pick two clients, then press play or step with the arrows. The first and last steps show both whole paths as a map |
 
-Every step is one interactive figure built from a shared data model, so the seven clients (Geth, Nethermind, Besu, Erigon, Reth, ethrex, Nimbus) stay consistent. Picking a client leaves only that client's row or column on stage. Citations sit in a Sources drawer under each figure. Their earlier text-heavy deep dives on the other components remain in the git history.
+One figure, built from a shared data model, renders every step. Each client's path is a trace file of hops, and every hop's symbol links to its line in the pinned source. The earlier text-heavy deep dives remain in the git history.
 
 ## Pinned versions
 
@@ -32,12 +32,15 @@ To bump a client, change its `tag` and `commit`, re-clone it, run `npm run refs`
 
 ## Layout
 
-- `src/pages/*.html`: one page per component. The first line is a JSON meta comment (title, nav label, order, `clients` for the client chips, `deck` for a step walk).
-- `src/data/state.mjs`: every fact per client, with its citation. Figures render from it, so nothing is written twice. `src/data/steps.mjs` is the walk: per step the figure, the state to put it in, and one line of narration.
-- `src/figs/<name>.mjs`: a figure's build-time HTML, default export, auto-registered. `src/assets/fig-<name>.js` is its browser runtime and `src/assets/fig-<name>.css` its styles. Both are auto-linked. A runtime registers a `set(state)` in `src/assets/ctrl.js`, and `src/assets/deck.js` drives the walk through it.
-- `src/assets/keccak.js`: keccak-256 for in-browser hashes, checked against published vectors by the tests. `src/assets/fonts/`: Inter and JetBrains Mono, SIL Open Font License.
+- `src/pages/*.html`: one page per component. The first line is a JSON meta comment (title, nav label, order, `deck` for a step walk).
+- `src/data/path.mjs`: the seven stages of the execution path (opcode, this block, cross-block cache, database, root, commit, flush). Each stage has the question it answers, what every client does there, and what varies.
+- `src/data/trace-<client>.mjs`: one client's path through the stages. A hop names the symbol, the file, a needle that pins the line, and a note of at most 14 words. `src/data/trace-template.mjs` shows the shape.
+- `src/data/steps.mjs` is the walk: per step the figure, the state to put it in, and one line of narration.
+- `src/figs/<name>.mjs`: a figure's build-time HTML, default export, auto-registered. `src/assets/fig-<name>.js` is its browser runtime and `src/assets/fig-<name>.css` its styles. Both are auto-linked. A runtime registers a `set(state)` in `src/assets/ctrl.js`, and `src/assets/deck.js` drives the walk through it. The pair of clients on a State & Storage step lives in the URL as `#step:A:B`.
+- `src/assets/fonts/`: Inter and JetBrains Mono, SIL Open Font License.
 - Citations are written as `[[client:path@needle|label]]` (first line containing `needle`), `[[client:path#L10-L20]]` or `[[client:dir/]]`.
   `npm run refs` resolves needles to line numbers against local clones and writes `refs.lock.json`. `node scripts/refs.mjs --prune` drops lock entries that no page or data file cites, without clones.
+- `scripts/fetch-sources.sh [dir] [id...]` shallow-fetches each client at its pinned commit into `<dir>/<id>`, default `$HOME/dev/evmclients-src`. `scripts/check-traces.mjs` prints the line every traced hop lands on and fails when the line does not carry the hop's symbol.
 - `npm run build` writes `_site/`. `.github/workflows/pages.yml` runs the tests, builds, and publishes `_site/` to the `gh-pages` branch on every push to `main`.
 
 ## Run it and test it
@@ -45,14 +48,17 @@ To bump a client, change its `tag` and `commit`, re-clone it, run `npm run refs`
 Needs Node 22 and Python 3 (for the local server).
 
 ```sh
-npm test            # citations locked, links and anchors resolve, ids unique, tags and CSS braces balanced, keccak vectors
+npm test            # citations locked, every traced hop's symbol on its locked line, links and anchors resolve, ids unique, tags and CSS braces balanced
 npm run serve       # build, then serve _site at http://localhost:8765
 ```
 
-`npm test` works without the client sources. To also re-verify every cited line against the source, clone each
-client at its pinned commit into `$EVMCLIENTS_SRC/<id>` (ids are the keys in `clients.json`) and run:
+`npm test` works without the client sources. To resolve new citations and re-verify every cited line against the source, fetch each client at its pinned commit and run:
 
 ```sh
-export EVMCLIENTS_SRC=/path/to/clones
-npm run refs && npm test   # "N re-verified against local clones" should equal the citation count
+sh scripts/fetch-sources.sh                 # into $HOME/dev/evmclients-src
+export EVMCLIENTS_SRC=$HOME/dev/evmclients-src
+npm run refs && npm test     # "N re-verified against local clones" equals the citation count
+node scripts/check-traces.mjs # every hop lands on a line that carries its symbol
 ```
+
+To add a client, copy `src/data/trace-template.mjs` to `src/data/trace-<client>.mjs`, add the client to `clients.json`, trace its paths in the source, and run the three commands above until both checks pass.

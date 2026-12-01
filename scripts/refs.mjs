@@ -29,6 +29,7 @@ for (const [id, c] of Object.entries(clients)) {
   const head = execFileSync('git', ['-C', dir, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
   if (head !== c.commit) errors.push(`${id}: clone at ${head}, clients.json pins ${c.commit}`);
 }
+if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
 const lock = {};
 for (const r of await cites()) {
   const file = r.file ?? 'src/data';
@@ -42,6 +43,7 @@ for (const r of await cites()) {
   if (idx < 0) { errors.push(`${file}: ${r.raw}: needle not found`); continue; }
   lock[refKey(r.client, r.path, r.needle)] = { line: idx + 1 };
 }
+if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
 const sorted = Object.fromEntries(Object.keys(lock).sort().map((k) => [k, lock[k]]));
 writeFileSync(join(ROOT, 'refs.lock.json'), JSON.stringify(sorted, null, 1) + '\n');
 console.log(`resolved ${Object.keys(sorted).length} citations`);

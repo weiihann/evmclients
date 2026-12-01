@@ -39,7 +39,7 @@ export default {
         { sym: 'commit', file: `${EVM_WORLD}StackedUpdater.java`, needle: 'public void commit() {', note: "On success pushes the frame's slot writes into the parent updater." },
         { sym: 'commitUpdatedAccount', file: `${ACC}PathBasedWorldStateUpdateAccumulator.java`, needle: 'private void commitUpdatedAccount(final UpdateTrackingAccount<ACCOUNT> tracked) {', note: 'At transaction end stores prior and updated values in the block accumulator.' },
       ],
-      take: "Per-frame StackedUpdaters journal writes; each transaction commits prior/updated slot values into the accumulator's storageToUpdate.",
+      take: "Per-frame StackedUpdaters buffer writes; each transaction commits prior/updated slot values into the accumulator's storageToUpdate.",
     },
     cache: {
       read: [

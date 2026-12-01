@@ -5,7 +5,7 @@ import { client, cites, esc, name, sources } from './ui.mjs';
 const LANE = { read: 'SLOAD', write: 'SSTORE' };
 const where = (h) => h.file.split('/').pop().replace(/\.[a-z]+$/, '');
 const hops = (list, lane) => (list?.length
-  ? list.map((h, i) => `<li class="hop${h.sym === list[i - 1]?.sym ? ' dup' : ''}" data-lane="${lane}">${h.ref}<span class="where">${esc(where(h))}</span><span class="note">${esc(h.note)}</span></li>`).join('')
+  ? list.map((h) => `<li class="hop" data-lane="${lane}">${h.ref}<span class="where">${esc(where(h))}</span><span class="note">${esc(h.note)}</span></li>`).join('')
   : `<li class="none" data-lane="${lane}">not on this path</li>`);
 const chain = (id, stage) => {
   const s = traces[id].stages[stage.id];
@@ -37,7 +37,6 @@ export default function path() {
   <div class="verdict" data-role="verdict"><p class="same"><b>Same</b><span></span></p><p class="vary"><b>Different</b><span></span></p></div>
 </div>
 <div class="fig-ft">
-  <p class="cap">Every symbol links to its line in the pinned source. The chain reads top down, outermost call first.</p>
-  ${sources(refs, `Sources · ${refs.length}`)}
+    ${sources(refs, `Sources · ${refs.length}`)}
 </div>`;
 }

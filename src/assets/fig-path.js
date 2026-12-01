@@ -6,6 +6,7 @@ if (fig) {
   const meta = JSON.parse($('[data-role="meta"]', fig).textContent);
   const byId = Object.fromEntries(meta.map((s) => [s.id, s]));
   const stops = $$('.pipe li', fig), chains = $$('[data-stage] .chain', fig), labels = $$('[data-role="label"]', fig);
+  const ids = new Set(labels.map((el) => el.dataset.client));
   const selA = $('[data-pick="A"]', fig), selB = $('[data-pick="B"]', fig);
   const cols = $('[data-role="cols"]', fig), pipe = $('[data-role="pipe"]', fig);
   const kick = $('[data-role="kick"]', fig), title = $('[data-role="title"]', fig), q = $('[data-role="q"]', fig);
@@ -35,7 +36,7 @@ if (fig) {
 
   register('path', {
     pair: () => pair,
-    setPair: (a, b) => { pair = [a, b]; place(); },
+    setPair: (a, b) => { if (!ids.has(a) || !ids.has(b) || a === b) return false; pair = [a, b]; place(); return true; },
     set(st) {
       const i = st.view === 'map' ? -1 : meta.findIndex((s) => s.id === st.stage);
       const s = byId[st.stage];
@@ -44,10 +45,7 @@ if (fig) {
       pipe.style.setProperty('--fill-read', lane === 'read' ? (Math.min(i, 3) + 0.5) / meta.length : 0);
       pipe.style.setProperty('--fill-write', lane === 'write' ? (i + 0.5) / meta.length : 0);
       pipe.toggleAttribute('data-dim', i >= 0);
-      stops.forEach((el, k) => {
-        el.classList.toggle('on', k === i);
-        el.classList.toggle('lit', i < 0 && (st.lit ?? []).includes(el.dataset.stop));
-      });
+      stops.forEach((el, k) => el.classList.toggle('on', k === i));
       $$('[data-stage]', fig).forEach((el) => { el.dataset.on = i >= 0 && el.dataset.stage === st.stage; });
       fig.toggleAttribute('data-dim', i < 0 && !!st.lit);
       chains.forEach((el) => el.classList.toggle('lit', i < 0 && (st.lit ?? []).includes(el.dataset.stage)));

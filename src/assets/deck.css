@@ -19,7 +19,6 @@ body:has(.deck) { display: flex; flex-direction: column; height: 100dvh; }
 .stage { position: relative; min-height: 0; display: grid; }
 .stage > [data-fig] { grid-area: 1 / 1; min-height: 0; height: 100%; overflow: auto; align-content: start; }
 .stage > [data-fig][hidden] { display: none; }
-.deck .fig-hd .t, .deck .fig-ft .cap { display: none; }
 .deck .fig-hd { padding-top: 0; }
 
 .transport { display: grid; grid-template-columns: auto auto auto minmax(0, 1fr) auto auto; gap: .5rem; align-items: center; padding-top: .4rem; border-top: 1px solid var(--line); }

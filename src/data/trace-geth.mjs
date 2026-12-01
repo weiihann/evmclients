@@ -6,7 +6,7 @@ export default {
   stages: {
     opcode: {
       read: [
-        { sym: 'opSload', file: 'core/vm/instructions.go', needle: 'func opSload(pc *uint64, evm *EVM, scope *ScopeContext) ([]byte, error) {', note: 'Pops the slot and asks StateDB for its value.' },
+        { sym: 'opSload', file: 'core/vm/instructions.go', needle: 'func opSload(pc *uint64, evm *EVM, scope *ScopeContext) ([]byte, error) {', note: 'Peeks the slot and asks StateDB for its value.' },
         { sym: 'GetState', file: 'core/state/statedb.go', needle: 'func (s *StateDB) GetState(addr common.Address, hash common.Hash) common.Hash {', note: 'Finds the account object, then asks it for the slot.' },
       ],
       write: [
