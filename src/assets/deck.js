@@ -1,5 +1,3 @@
-// The deck: one figure on stage at a time, walked with prev, next and play. Each step names a figure
-// and the state to put it in. Figures register their `set` in ctrl.js; this file only moves between steps.
 import { $, $$ } from './site.js';
 import { controllers } from './ctrl.js';
 
@@ -12,10 +10,6 @@ if (data) {
   const steps = data.flatMap((s, si) => s.steps.map((st) => ({ ...st, section: s.title, si })));
   const hash = () => `#${i + 1}${path ? ':' + path.pair().join(':') : ''}`;
   let i = 0, timer = 0;
-  // The deck fills what the top bar leaves, whatever height the bar takes once it wraps.
-  const fit = () => deck.style.setProperty('--vh', `${innerHeight - $('.top').offsetHeight}px`);
-  fit(); addEventListener('resize', fit); document.fonts?.ready.then(fit);
-
   const pause = () => { clearTimeout(timer); play.setAttribute('aria-pressed', 'false'); play.textContent = '▶ play'; };
   const show = (n, { auto = false } = {}) => {
     i = Math.max(0, Math.min(steps.length - 1, n));
@@ -42,7 +36,8 @@ if (data) {
   stage.addEventListener('pair', () => history.replaceState(null, '', hash()));
   stage.addEventListener('click', (e) => { const go = e.target.closest('[data-go]'); if (!go) return; pause(); show(steps.findIndex((st) => st.state.stage === go.dataset.go)); });
   addEventListener('keydown', (e) => {
-    if (e.target.closest('input, textarea, select, button, summary')) return;
+    // Arrows are free unless a field takes them; Space stays with a focused control, which activates it.
+    if (e.target.closest(e.key === ' ' ? 'button, input, textarea, select, summary, a' : 'input, textarea, select')) return;
     if (e.key === 'ArrowRight') { e.preventDefault(); pause(); show(i + 1); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); pause(); show(i - 1); }
     else if (e.key === ' ') { e.preventDefault(); play.getAttribute('aria-pressed') === 'true' ? pause() : start(); }

@@ -1,4 +1,3 @@
-// Resolve every [[client:path@needle|label]] citation against local pinned clones and write refs.lock.json.
 // Usage: EVMCLIENTS_SRC=/workspace/evmclients-src node scripts/refs.mjs
 //        node scripts/refs.mjs --prune   drops lock entries no current page cites, needs no clones
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';

@@ -1,10 +1,8 @@
-// Shared helpers for figure generators.
 import { clients } from '../../lib.mjs';
 
 export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 export const name = (id) => clients[id].name;
 
-// `<div class="c-geth" data-client="geth">`: the client's colour arrives as --c, its id as data-client.
 export const client = (id, cls = '') => `class="c-${id}${cls ? ' ' + cls : ''}" data-client="${id}"`;
 
 export const sources = (list, label = 'Sources') =>

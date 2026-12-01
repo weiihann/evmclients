@@ -1,5 +1,4 @@
 #!/bin/sh
-# Shallow-fetch each pinned client at its clients.json commit into $1/<id>.
 # Usage: sh scripts/fetch-sources.sh /path/to/src [id...]
 set -e
 DEST=${1:-$HOME/dev/evmclients-src}

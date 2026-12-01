@@ -1,5 +1,4 @@
-// Nimbus at v0.4.4: SLOAD and SSTORE down the block execution path, hop by hop.
-// Run scripts/check-traces.mjs to see where every needle lands.
+// Nimbus at v0.4.4.
 
 export default {
   id: 'nimbus',

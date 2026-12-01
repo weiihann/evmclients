@@ -1,5 +1,3 @@
-// Path figure runtime: keeps the chosen pair, puts a step's view, stage and lane on stage, and marks
-// how far each lane has travelled in the pipeline. The pair lives here; deck.js mirrors it into the URL.
 import { $, $$ } from './site.js';
 import { register } from './ctrl.js';
 
@@ -43,8 +41,8 @@ if (fig) {
       const s = byId[st.stage];
       fig.dataset.view = st.view; fig.dataset.lane = st.lane ?? '';
       const lane = i < 0 ? '' : st.lane;
-      pipe.style.setProperty('--pr', lane === 'read' ? (Math.min(i, 3) + 0.5) / meta.length : 0);
-      pipe.style.setProperty('--pw', lane === 'write' ? (i + 0.5) / meta.length : 0);
+      pipe.style.setProperty('--fill-read', lane === 'read' ? (Math.min(i, 3) + 0.5) / meta.length : 0);
+      pipe.style.setProperty('--fill-write', lane === 'write' ? (i + 0.5) / meta.length : 0);
       pipe.toggleAttribute('data-dim', i >= 0);
       stops.forEach((el, k) => {
         el.classList.toggle('on', k === i);

@@ -1,4 +1,3 @@
-// Resolve every hop of every src/data/trace-<client>.mjs against the pinned clone and print the line it lands on.
 // Usage: EVMCLIENTS_SRC=/path/to/clones node scripts/check-traces.mjs
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';

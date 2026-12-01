@@ -1,6 +1,5 @@
-// Nethermind's SLOAD and SSTORE paths down the block execution path, traced at the pinned commit.
 // Fresh syncs use the flat DB: the scope is a FlatWorldStateScope over a SnapshotBundle of in-memory
-// snapshots above a RocksDB persistence reader. Needles are checked by scripts/check-traces.mjs.
+// snapshots above a RocksDB persistence reader.
 
 export default {
   id: 'nethermind',

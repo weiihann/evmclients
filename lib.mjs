@@ -1,4 +1,3 @@
-// Shared helpers: citation parsing and rendering.
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
