@@ -35,11 +35,11 @@ export const sections = [
   ] },
   { title: 'The root', steps: [
     { fig: 'root', state: { panel: 'when' }, say: 'Reth and ethrex hash while the block executes. The other five hash after.' },
-    { fig: 'root', state: { panel: 'split' }, say: 'Six clients split the work at the root\'s children. Nimbus hashes on one thread by default. Lit cells are illustrative.' },
+    { fig: 'root', state: { panel: 'split' }, say: 'Five clients split the work at the root\'s 16 children, Reth two nibbles down. Nimbus hashes on one thread by default. Lit cells are illustrative.' },
     { fig: 'root', state: { panel: 'inputs' }, say: 'Geth, Nethermind and Besu read leaves from the trie. Erigon and Reth read flat state.' },
   ] },
   { title: 'Old state', steps: [
-    { fig: 'history', state: { v: 0 }, say: 'Read state one block back. Four clients answer from memory. Three from a history index.' },
+    { fig: 'history', state: { v: 0 }, say: 'Read state one block back. Four clients answer from memory. Three from history.' },
     { fig: 'history', state: { v: 31 }, say: '148 blocks back. ethrex and Nimbus are out.' },
     { fig: 'history', state: { v: 100 }, say: 'Ten million blocks back. Only archive tiers answer.' },
   ] },
