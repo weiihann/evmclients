@@ -44,6 +44,9 @@
  "geth:node/database.go@Defaulting to pebble as the backing database": {
   "line": 100
  },
+ "geth:trie/trie.go@h := newHasher(t.unhashed >= 100)": {
+  "line": 863
+ },
  "nethermind:src/Nethermind/Nethermind.Db/DbNames.cs@public const string Flat = \"flat\";": {
   "line": 10
  },
@@ -76,5 +79,8 @@
  },
  "reth:crates/storage/db-api/src/models/metadata.rs@pub const fn use_hashed_state(&self) -> bool": {
   "line": 86
+ },
+ "reth:crates/trie/sparse/src/arena/mod.rs@/// Nodes are lazily revealed from proof data via [`SparseTrie::reveal_nodes`]. Each node is": {
+  "line": 573
  }
 }

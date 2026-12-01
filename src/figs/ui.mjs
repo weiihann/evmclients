@@ -1,5 +1,6 @@
 // Shared helpers for figure generators.
 import { clients } from '../../lib.mjs';
+import { order } from '../data/state.mjs';
 
 export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 export const name = (id) => clients[id].name;
@@ -28,8 +29,7 @@ export const legend = (items) => `<div class="legend">${items.map(([k, t]) => `<
 
 // A chip group for the global client filter. Mirrors update together through body[data-focus].
 export const chips = (extra = '') => `<div class="chips" ${extra}>
-<button class="chip" data-focus-client="all" aria-pressed="true">all</button>
-${Object.keys(clients).map((id) => `<button class="chip c-${id}" data-focus-client="${id}" aria-pressed="false">${id}</button>`).join('')}
+${order.map((id) => `<button class="chip c-${id}" data-focus-client="${id}" aria-pressed="false">${id}</button>`).join('')}
 </div>`;
 
 export const hex = (n, w = 2) => n.toString(16).padStart(w, '0');

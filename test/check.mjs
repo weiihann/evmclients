@@ -1,9 +1,9 @@
 // Site checks: build, then verify citations, links, anchors and HTML tag balance.
-import { existsSync, readFileSync, mkdtempSync } from 'node:fs';
+import { existsSync, readFileSync, mkdtempSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { build } from '../build.mjs';
-import { pages, allRefs, readLock, refKey, clients } from '../lib.mjs';
+import { ROOT, pages, allRefs, readLock, refKey, clients } from '../lib.mjs';
 import { expand } from '../src/figs/index.mjs';
 
 const fails = [];
@@ -79,6 +79,13 @@ for (const [file, html] of Object.entries(outputs)) {
     if (got !== want) fail(`keccak256(${JSON.stringify(input)}) = ${got}`);
   }
   if (bytesToHex(keccak256(new Uint8Array(32))) !== '290decd9548b62a8d60345a988386fc84ba6bc95484008f6362f93160ef3e563') fail('keccak256(bytes32(0))');
+}
+
+// 5. every stylesheet's braces balance; one unclosed block silently drops every rule after it
+for (const f of readdirSync(join(ROOT, 'src/assets')).filter((f) => f.endsWith('.css'))) {
+  let depth = 0;
+  for (const c of readFileSync(join(ROOT, 'src/assets', f), 'utf8')) { if (c === '{') depth++; else if (c === '}') depth--; }
+  if (depth !== 0) fail(`${f}: braces unbalanced (depth ${depth} at end)`);
 }
 
 if (fails.length) { console.error(`FAIL (${fails.length})\n` + fails.join('\n')); process.exit(1); }

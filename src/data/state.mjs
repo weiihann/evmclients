@@ -97,7 +97,7 @@ export const read = {
   nimbus: {
     entry: { k: 'RPC: state from the forked chain', d: 'State queries read the per-block frames above the base.', src: '[[nimbus:execution_chain/core/chain/forked_chain.nim@# so we can answer state queries about history that deep.|forked_chain.nim]]' },
     layers: [
-      { kind: 'mem', k: 'Frames above the base', d: 'One frame per block above a base kept at least 128 blocks behind the head.', src: '[[nimbus:execution_chain/core/chain/forked_chain.nim@BaseDistance = 128'u64|forked_chain.nim]]', holds: [0, 127] },
+      { kind: 'mem', k: 'Frames above the base', d: 'One frame per block above a base kept at least 128 blocks behind the head.', src: '[[nimbus:execution_chain/core/chain/forked_chain.nim@BaseDistance = 128\'u64|forked_chain.nim]]', holds: [0, 127] },
       { kind: 'cache', k: 'Leaf cache', d: 'An in-memory cache maps account paths to leaves. No flat table on disk.', src: '[[nimbus:execution_chain/db/aristo/aristo_desc.nim@accLeaves*: ConcurrentLruCache[Hash32, CachedAccLeaf]|aristo_desc.nim]]' },
       { kind: 'hist', k: 'Below the base', d: 'The RPC answers "Historical data not available".', src: '[[nimbus:execution_chain/rpc/server_api.nim@return err("Historical data not available")|server_api.nim]]', stops: [128, Infinity] },
     ],
@@ -175,7 +175,7 @@ export const write = {
   },
   nimbus: {
     steps: [
-      { kind: 'mem', k: 'A frame per block.', d: 'Each block adds a frame above the base. The base stays at least 128 blocks behind the head.', src: '[[nimbus:execution_chain/core/chain/forked_chain.nim@BaseDistance = 128'u64|forked_chain.nim]]' },
+      { kind: 'mem', k: 'A frame per block.', d: 'Each block adds a frame above the base. The base stays at least 128 blocks behind the head.', src: '[[nimbus:execution_chain/core/chain/forked_chain.nim@BaseDistance = 128\'u64|forked_chain.nim]]' },
       { kind: 'disk', k: 'Persist in batches.', d: 'Frames below the base distance are persisted to the Aristo trie in batches.', src: '[[nimbus:execution_chain/core/chain/forked_chain.nim@# so we can answer state queries about history that deep.|forked_chain.nim]]' },
     ],
     sim: { rule: 'depth', depth: 128, keep: 0, crash: 'Frames above the base are lost and re-executed.' },
@@ -300,7 +300,7 @@ export const history = {
   nimbus: {
     default: 'state from the base up, no archive mode found',
     tiers: [
-      { kind: 'mem', k: 'Frames above the base', d: 'Per-block frames above a base kept at least 128 blocks behind the head.', src: '[[nimbus:execution_chain/core/chain/forked_chain.nim@BaseDistance = 128'u64|forked_chain.nim]]', range: [0, 127] },
+      { kind: 'mem', k: 'Frames above the base', d: 'Per-block frames above a base kept at least 128 blocks behind the head.', src: '[[nimbus:execution_chain/core/chain/forked_chain.nim@BaseDistance = 128\'u64|forked_chain.nim]]', range: [0, 127] },
       { kind: 'hist', k: 'Not available', d: 'Below the base the RPC answers "Historical data not available".', src: '[[nimbus:execution_chain/rpc/server_api.nim@return err("Historical data not available")|server_api.nim]]', range: [128, Infinity], none: true },
     ],
   },
@@ -316,6 +316,6 @@ export const bets = {
     erigon: { window: ['1 block, flushed on fcu', '[[erigon:execution/execmodule/forkchoice.go@commitTimings, err := e.runForkchoiceFlushCommit(currentContext, roTx)|forkchoice.go]]'], engines: ['MDBX + files', '[[erigon:db/agents.md@Erigon uses a temporal database architecture|db/agents.md]]'], keys: ['plain', '[[erigon:execution/state/rw_v3.go@func (r *ReaderV3) ReadAccountByPlainAddr(|rw_v3.go]]'], proof: ['branch data only', '[[erigon:execution/commitment/commitmentdb/commitment_context.go@return sdc.putter.DomainPut(kv.CommitmentDomain, prefix, data, sdc.txNum, prevData)|commitment_context.go]]'], history: ['inverted index in files', '[[erigon:db/agents.md@Enables time-travel queries via `GetAsOf(txNum)`|db/agents.md]]'] },
     reth: { window: ['5 to 50 blocks', '[[reth:crates/engine/primitives/src/config.rs@pub const DEFAULT_PERSISTENCE_THRESHOLD: u64 = 50;|threshold 50]] [[reth:crates/engine/primitives/src/config.rs@pub const DEFAULT_MEMORY_BLOCK_BUFFER_TARGET: u64 = 5;|buffer target 5]]'], engines: ['MDBX + RocksDB + files', '[[reth:crates/storage/db-api/src/models/metadata.rs@/// - Account and storage changesets in static files|metadata.rs]]'], keys: ['hashed, v2 default', '[[reth:crates/storage/db-api/src/models/metadata.rs@pub const fn use_hashed_state(&self) -> bool|metadata.rs]]'], proof: ['branch nodes only', '[[reth:crates/storage/db-api/src/tables/mod.rs@type Value = BranchNodeCompact;|BranchNodeCompact]]'], history: ['changesets + index, archive', '[[reth:crates/storage/db-api/src/tables/mod.rs@table AccountsHistory {|AccountsHistory]]'] },
     ethrex: { window: ['128 blocks', '[[ethrex:crates/storage/store.rs@pub const DB_COMMIT_THRESHOLD: usize = 128;|store.rs]]'], engines: ['RocksDB', '[[ethrex:cmd/ethrex/initializers.rs@let engine_type = EngineType::RocksDB;|initializers.rs]]'], keys: ['hashed, nibbles', '[[ethrex:crates/storage/trie.rs@account leaf at 65 bytes, storage leaf at 131 bytes|trie.rs]]'], proof: ['inner nodes only', '[[ethrex:crates/storage/api/tables.rs@pub const ACCOUNT_TRIE_NODES: &str = "account_trie_nodes";|tables.rs]]'], history: ['about 128 blocks', '[[ethrex:cmd/ethrex/cli.rs@It does not enable historical state queries (this is not an archive node).|cli.rs]]'] },
-    nimbus: { window: ['128 blocks', '[[nimbus:execution_chain/core/chain/forked_chain.nim@BaseDistance = 128'u64|forked_chain.nim]]'], engines: ['RocksDB', '[[nimbus:execution_chain/db/core_db/backend/aristo_rocksdb.nim|aristo_rocksdb.nim]]'], keys: ['none, vertices by ID', '[[nimbus:execution_chain/db/aristo/aristo_desc/desc_identifiers.nim@RootedVertexID* = tuple[root, vid: VertexID]|desc_identifiers.nim]]'], proof: ['full trie', '[[nimbus:execution_chain/db/aristo/aristo_init/rocks_db/rdb_put.nim@dsc.put(rvid.blobify().data(), vtxBuf.data(), rdb.vtxCol.handle()).isOkOr:|rdb_put.nim]]'], history: ['128 blocks', '[[nimbus:execution_chain/rpc/server_api.nim@return err("Historical data not available")|server_api.nim]]'] },
+    nimbus: { window: ['128 blocks', '[[nimbus:execution_chain/core/chain/forked_chain.nim@BaseDistance = 128\'u64|forked_chain.nim]]'], engines: ['RocksDB', '[[nimbus:execution_chain/db/core_db/backend/aristo_rocksdb.nim|aristo_rocksdb.nim]]'], keys: ['none, vertices by ID', '[[nimbus:execution_chain/db/aristo/aristo_desc/desc_identifiers.nim@RootedVertexID* = tuple[root, vid: VertexID]|desc_identifiers.nim]]'], proof: ['full trie', '[[nimbus:execution_chain/db/aristo/aristo_init/rocks_db/rdb_put.nim@dsc.put(rvid.blobify().data(), vtxBuf.data(), rdb.vtxCol.handle()).isOkOr:|rdb_put.nim]]'], history: ['128 blocks', '[[nimbus:execution_chain/rpc/server_api.nim@return err("Historical data not available")|server_api.nim]]'] },
   },
 };

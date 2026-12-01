@@ -1,6 +1,8 @@
 // Figure registry. A page declares <figure class="fig" data-fig="name"></figure> and the build fills it.
 // Every figure renders from src/data/state.mjs, so the seven clients stay consistent across the page.
-export const figs = {};
+import { trie } from './trie.mjs';
+
+export const figs = { trie };
 
 const RE = /<figure\b([^>]*\bdata-fig="([\w-]+)"[^>]*)>\s*<\/figure>/g;
 
