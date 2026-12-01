@@ -1,9 +1,26 @@
-// Resolve every [[client:path@needle]] citation against local pinned clones and write refs.lock.json.
+// Resolve every [[client:path@needle|label]] citation against local pinned clones and write refs.lock.json.
 // Usage: EVMCLIENTS_SRC=/workspace/evmclients-src node scripts/refs.mjs
+//        node scripts/refs.mjs --prune   drops lock entries no current page cites, needs no clones
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
-import { ROOT, clients, pages, allRefs, refKey } from '../lib.mjs';
+import { ROOT, clients, pages, allRefs, refKey, readLock } from '../lib.mjs';
+import { expand } from '../src/figs/index.mjs';
+
+const usedKeys = () => {
+  const used = new Set();
+  for (const { src } of pages()) for (const r of allRefs(expand(src))) if (r.needle) used.add(refKey(r.client, r.path, r.needle));
+  return used;
+};
+
+if (process.argv.includes('--prune')) {
+  const lock = readLock();
+  const used = usedKeys();
+  const kept = Object.fromEntries(Object.entries(lock).filter(([k]) => used.has(k)));
+  writeFileSync(join(ROOT, 'refs.lock.json'), JSON.stringify(kept, null, 1) + '\n');
+  console.log(`pruned ${Object.keys(lock).length - Object.keys(kept).length} stale entries, ${Object.keys(kept).length} kept`);
+  process.exit(0);
+}
 
 const SRC = process.env.EVMCLIENTS_SRC || '/workspace/evmclients-src';
 const errors = [];
@@ -15,7 +32,7 @@ for (const [id, c] of Object.entries(clients)) {
 }
 const lock = {};
 for (const { file, src } of pages()) {
-  for (const r of allRefs(src)) {
+  for (const r of allRefs(expand(src))) {
     const f = join(SRC, r.client, r.path);
     if (!existsSync(f)) { errors.push(`${file}: ${r.raw}: file not found`); continue; }
     if (r.path.endsWith("/")) continue;

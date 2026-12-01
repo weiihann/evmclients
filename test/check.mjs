@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { build } from '../build.mjs';
 import { pages, allRefs, readLock, refKey, clients } from '../lib.mjs';
+import { expand } from '../src/figs/index.mjs';
 
 const fails = [];
 const fail = (m) => fails.push(m);
@@ -14,7 +15,7 @@ const { outputs } = build(out);
 const lock = readLock();
 const used = new Set();
 for (const { file, src } of pages()) {
-  for (const r of allRefs(src)) {
+  for (const r of allRefs(expand(src))) {
     if (!clients[r.client]) fail(`${file}: unknown client ${r.client}`);
     if (r.label && r.label.includes('|')) fail(`${file}: citation label contains '|' (needle has a pipe?): ${r.raw}`);
     if (r.needle) {

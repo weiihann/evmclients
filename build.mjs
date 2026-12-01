@@ -1,8 +1,10 @@
-// Static build: src/pages/*.html -> _site/*.html, wrapping each page in src/layout.html
-// and expanding [[client:path@needle|label]] citations into commit-pinned GitHub links.
+// Static build: src/pages/*.html -> _site/*.html, wrapping each page in src/layout.html,
+// filling <figure data-fig="x"> from src/figs/ and expanding [[client:path@needle|label]] citations
+// into commit-pinned GitHub links.
 import { readFileSync, writeFileSync, mkdirSync, cpSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT, clients, pages, REF_RE, readLock, renderRef, allRefs } from './lib.mjs';
+import { expand } from './src/figs/index.mjs';
 
 export function build(out = join(ROOT, '_site')) {
   const lock = readLock();
@@ -21,7 +23,7 @@ export function build(out = join(ROOT, '_site')) {
   mkdirSync(out, { recursive: true });
   const outputs = {};
   for (const p of list) {
-    const body = p.body.replace(REF_RE, (raw) => renderRef(allRefs(raw)[0], lock));
+    const body = expand(p.body).replace(REF_RE, (raw) => renderRef(allRefs(raw)[0], lock));
     const html = layout
       .replaceAll('{{title}}', p.meta.title)
       .replaceAll('{{description}}', p.meta.description)
