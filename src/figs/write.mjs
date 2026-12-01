@@ -43,9 +43,9 @@ export default function write() {
   <div class="t">The block machine<small>Import blocks and watch each client's memory window fill, then flush</small></div>
   <div class="controls">
     <div class="seg" data-role="import">
-      <button class="btn" data-value="1">▶ block</button>
-      <button class="btn" data-value="10">▶▶ 10</button>
-      <button class="btn" data-value="100">▶▶▶ 100</button>
+      <button class="btn" data-value="1" aria-label="import 1 block">▶ block</button>
+      <button class="btn" data-value="10" aria-label="import 10 blocks">▶▶ 10</button>
+      <button class="btn" data-value="100" aria-label="import 100 blocks">▶▶▶ 100</button>
     </div>
     <button class="btn" data-value="reset" aria-label="reset">⟲</button>
     <button class="btn" data-value="crash" aria-pressed="false">⚡ crash</button>
