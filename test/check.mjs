@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { build } from '../build.mjs';
 import { ROOT, pages, allRefs, readLock, refKey, clients } from '../lib.mjs';
 import { expand } from '../src/figs/index.mjs';
+import { cites } from '../src/cites.mjs';
 
 const fails = [];
 const fail = (m) => fails.push(m);
@@ -14,15 +15,14 @@ const { outputs } = build(out);
 // 1. citations: every needle ref is locked, every lock entry is used, clients are known
 const lock = readLock();
 const used = new Set();
-for (const { file, src } of pages()) {
-  for (const r of allRefs(expand(src))) {
-    if (!clients[r.client]) fail(`${file}: unknown client ${r.client}`);
-    if (r.label && r.label.includes('|')) fail(`${file}: citation label contains '|' (needle has a pipe?): ${r.raw}`);
-    if (r.needle) {
-      const k = refKey(r.client, r.path, r.needle);
-      used.add(k);
-      if (!lock[k]) fail(`${file}: unresolved citation ${r.raw}`);
-    }
+for (const r of await cites()) {
+  const file = r.file ?? 'src/data';
+  if (!clients[r.client]) fail(`${file}: unknown client ${r.client}`);
+  if (r.label && r.label.includes('|')) fail(`${file}: citation label contains '|' (needle has a pipe?): ${r.raw}`);
+  if (r.needle) {
+    const k = refKey(r.client, r.path, r.needle);
+    used.add(k);
+    if (!lock[k]) fail(`${file}: unresolved citation ${r.raw}`);
   }
 }
 for (const k of Object.keys(lock)) if (!used.has(k)) fail(`refs.lock.json: stale entry ${k}`);

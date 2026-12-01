@@ -10,7 +10,7 @@ const root = hex(branchHash(slots)).slice(0, 8);
 const cellX = (i) => 280 + i * 25;
 const leafX = [30, 265, 500, 735];
 
-export function trie() {
+export default function trie() {
   const cells = Array.from({ length: 16 }, (_, i) => {
     const l = leaves.find((x) => x.nib === i);
     return `<g class="cell" data-cell="${i.toString(16)}"><rect x="${cellX(i)}" y="148" width="24" height="24" rx="5"/><text class="h" x="${cellX(i) + 12}" y="164" text-anchor="middle">${l ? l.h.slice(0, 2) : ''}</text><text class="n" x="${cellX(i) + 12}" y="186" text-anchor="middle">${i.toString(16)}</text></g>`;
