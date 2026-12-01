@@ -1,5 +1,6 @@
 // Figure 01 runtime: step buttons recompute the toy trie's hashes; the read toggle lights the path.
 import { $, $$, fig, pressed } from './site.js';
+import { register } from './ctrl.js';
 import { demo, nibbleOf, leafHash, branchHash, hex } from './trie-demo.js';
 
 const f = fig('trie');
@@ -41,5 +42,6 @@ if (f) {
   };
   steps.forEach((b) => b.addEventListener('click', () => { pressed(steps, b.dataset.value); render(+b.dataset.value, f.dataset.read || 'none'); }));
   reads.forEach((b) => b.addEventListener('click', () => { pressed(reads, b.dataset.value); render(+(f.dataset.step || 1), b.dataset.value); }));
+  register('trie', { set: ({ step = 1, read = 'none' } = {}) => { pressed(steps, String(step)); pressed(reads, read); render(step, read); } });
   f.dataset.step = 1; f.dataset.read = 'none'; cap.textContent = caps[1];
 }
