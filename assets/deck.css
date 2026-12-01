@@ -1,5 +1,5 @@
-/* the deck: one figure on stage, a track of steps, a transport bar. No scrolling page. */
-.deck { display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: .5rem 1.5rem; max-width: 88rem; margin: 0 auto; padding: .7rem 1.5rem .7rem; height: var(--vh, calc(100vh - 3.5rem)); }
+body:has(.deck) { display: flex; flex-direction: column; height: 100dvh; }
+.deck { display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: .5rem 1.5rem; flex: 1; min-height: 0; max-width: 88rem; margin: 0 auto; padding: .7rem 1.5rem .7rem; }
 .deck-hd { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .25rem 1.5rem; align-items: center; }
 .deck-hd h1 { font-size: clamp(1.4rem, 2.4vw, 1.9rem); letter-spacing: -.02em; margin: 0; line-height: 1.1; }
 .deck-hd .say { margin: 0; font-size: clamp(1.05rem, 1.6vw, 1.35rem); line-height: 1.4; color: var(--fg); max-width: 60rem; transition: opacity .25s; }
@@ -19,7 +19,6 @@
 .stage { position: relative; min-height: 0; display: grid; }
 .stage > [data-fig] { grid-area: 1 / 1; min-height: 0; height: 100%; overflow: auto; align-content: start; }
 .stage > [data-fig][hidden] { display: none; }
-.deck .fig-hd .t, .deck .fig-ft .cap { display: none; }
 .deck .fig-hd { padding-top: 0; }
 
 .transport { display: grid; grid-template-columns: auto auto auto minmax(0, 1fr) auto auto; gap: .5rem; align-items: center; padding-top: .4rem; border-top: 1px solid var(--line); }
@@ -28,63 +27,19 @@
 .transport .bar > i { display: block; height: 100%; width: 0; background: var(--fg); transition: width .4s var(--ease); }
 .transport .pos { font: 600 .78rem var(--mono); color: var(--muted); min-width: 4.5rem; text-align: right; }
 
-.deck[data-solo] [data-client][hidden] { display: none !important; }
-.deck[data-solo] [data-fig="read"] .ladders { grid-template-columns: minmax(0, 1fr); }
-.deck[data-solo] [data-fig="read"] .tier b { font-size: .95rem; }
-.deck[data-solo] [data-fig="read"] .tier .d { font-size: .85rem; }
-.deck[data-solo] [data-fig="read"] .col { max-width: 40rem; }
-
-.top-in .params { flex: 1; min-width: 0; display: flex; justify-content: center; overflow-x: auto; scrollbar-width: none; }
-.top-in .params::-webkit-scrollbar { display: none; }
 .transport .btn { white-space: nowrap; }
-.top-in .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
-.top-in .chips::-webkit-scrollbar { display: none; }
 
 @media (max-width: 900px) {
   .deck { padding: .7rem .9rem .7rem; }
   .deck-hd { grid-template-columns: 1fr; }
   .transport { grid-template-columns: auto auto auto minmax(0, 1fr) auto; }
   .top-in { flex-wrap: wrap; height: auto; padding: .5rem .9rem; gap: .4rem .75rem; }
-  .top-in .params { order: 3; flex-basis: 100%; justify-content: flex-start; }
 }
 
-/* stage fit: trim what the narration line already says */
-.deck [data-fig="write"] .path { display: none; }
-.deck [data-fig="write"] .row { grid-template-columns: 12rem minmax(0, 1fr) 10rem; }
-.deck [data-fig="write"] .badge { display: inline; margin-left: .5rem; white-space: nowrap; }
-.deck [data-fig="keys"] .row.dim { display: none; }
-.deck [data-fig="root"] [data-panel="when"] .d, .deck [data-fig="root"] [data-panel="inputs"] .d { display: none; }
-.deck [data-fig="root"] .row { row-gap: .3rem; }
-.deck [data-fig="root"] [data-panel="split"] .row { padding: .45rem 0; border-bottom: 1px solid var(--line); align-items: center; }
-.deck [data-fig="root"] [data-panel="split"] .row:last-child { border-bottom: 0; }
 .transport .pins { position: relative; justify-self: end; }
 .transport .pins summary { cursor: pointer; list-style: none; font: 500 .7rem var(--mono); color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: .3rem .6rem; background: var(--bg); white-space: nowrap; }
 .transport .pins summary::-webkit-details-marker { display: none; }
 .transport .pins > div { position: absolute; right: 0; bottom: calc(100% + .4rem); width: max-content; max-width: min(48rem, 90vw); background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: .7rem .9rem; font-size: .78rem; color: var(--muted); box-shadow: 0 10px 30px rgba(0,0,0,.12); z-index: 5; }
 
 .deck-hd h1 small { font: 500 .72rem var(--mono); color: var(--muted); letter-spacing: .04em; margin-left: .6rem; vertical-align: middle; }
-.deck [data-fig="copies"] .row { padding: .4rem .6rem; }
-.deck [data-fig="trie"] svg.trie { max-width: 980px; margin: 0 auto; }
-.deck [data-fig="write"] .rows { gap: .6rem; }
-.deck [data-fig="write"] .track { height: 18px; }
-.deck [data-fig="write"] .event { margin-top: .1rem; }
-.deck [data-fig="write"] .kinds { display: none; }
-.deck [data-fig="keys"] .note { display: none; }
-.deck [data-fig="keys"] .blk:has(.row.dim):not(:has(.row:not(.dim))) { display: none; }
-.deck [data-fig="root"] .box { padding: .2rem .4rem; }
-.deck [data-fig="root"] [data-panel="inputs"] .row { row-gap: .15rem; }
-.deck [data-fig="root"] .feeds { gap: .25rem; }
 .deck .fig-ft { margin-top: .3rem; }
-
-@media (max-width: 640px) {
-  .deck [data-fig="write"] .rows { min-width: 0; }
-  .deck [data-fig="write"] .row { grid-template-columns: 1fr; row-gap: .25rem; }
-  .deck [data-fig="write"] .track { height: 22px; }
-  .deck [data-fig="write"] .event { grid-column: 1; }
-}
-.deck [data-fig="root"] [data-panel="when"] .row, .deck [data-fig="root"] .axis, .deck [data-fig="root"] [data-panel="when"] .hd { grid-template-columns: 7rem minmax(0, 1fr); }
-.deck [data-fig="root"][data-panel="when"] .cap[data-cap="when"], .deck [data-fig="root"][data-panel="split"] .cap[data-cap="split"], .deck [data-fig="root"][data-panel="inputs"] .cap[data-cap="inputs"] { display: none; }
-.deck[data-solo] [data-fig="write"] .track { height: 44px; }
-.deck[data-solo] [data-fig="write"] .cell { max-width: 12px; }
-
-details.code > div { max-width: none; }
