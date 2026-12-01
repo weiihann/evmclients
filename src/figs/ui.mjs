@@ -1,11 +1,10 @@
 // Shared helpers for figure generators.
 import { clients } from '../../lib.mjs';
-import { order } from '../data/state.mjs';
 
 export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 export const name = (id) => clients[id].name;
 
-// `<div class="c-geth" data-client="geth">` so the global client filter can dim it.
+// `<div class="c-geth" data-client="geth">`: the client's colour arrives as --c, its id as data-client.
 export const client = (id, cls = '') => `class="c-${id}${cls ? ' ' + cls : ''}" data-client="${id}"`;
 
 export const sources = (list, label = 'Sources') =>
@@ -21,12 +20,3 @@ export const cites = (node) => {
   walk(node);
   return out;
 };
-
-export const legend = (items) => `<div class="legend">${items.map(([k, t]) => `<span class="lg-${k}">${t}</span>`).join('')}</div>`;
-
-// A chip group for the global client filter. Mirrors update together through body[data-focus].
-export const chips = (extra = '') => `<div class="chips" ${extra}>
-<button class="chip" data-focus-client="all" aria-pressed="true">all</button>
-${order.map((id) => `<button class="chip c-${id}" data-focus-client="${id}" aria-pressed="false">${id}</button>`).join('')}
-</div>`;
-
