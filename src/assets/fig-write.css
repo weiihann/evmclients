@@ -1,0 +1,45 @@
+/* Figure 04: seven block machines. Cells shrink to fit the track so the whole 160-block window
+   stays visible; the main column never fits 160 cells at 6px next to two fixed columns. */
+[data-fig="write"] .key { display: flex; justify-content: space-between; align-items: center; gap: .5rem 1rem; flex-wrap: wrap; margin-bottom: .8rem; }
+[data-fig="write"] .hint { font: .72rem var(--mono); color: var(--faint); }
+[data-fig="write"] .legend .lg-lost::before { background: repeating-linear-gradient(135deg, var(--muted) 0 1.5px, var(--soft) 1.5px 4px); border-color: var(--line) !important; }
+[data-fig="write"] .rows { display: grid; gap: 1.1rem; min-width: 48rem; }
+[data-fig="write"] .row { display: grid; grid-template-columns: 7rem minmax(0, 1fr) 9rem; column-gap: .8rem; align-items: start; }
+[data-fig="write"] .who b { display: flex; align-items: center; font-weight: 650; }
+[data-fig="write"] .badge { display: block; font: .68rem/1.35 var(--mono); color: var(--muted); margin-top: .2rem; }
+[data-fig="write"] [hidden] { display: none; }
+
+/* the track: 160 cells, newest on the right, each as wide as the row allows and never over 6px */
+[data-fig="write"] .track { display: flex; justify-content: flex-end; gap: 1px; min-width: 0; height: 22px; }
+[data-fig="write"] .cell { flex: 1 1 0; min-width: 0; max-width: 6px; border-radius: 1px; background-color: var(--soft); box-shadow: inset 0 0 0 1px transparent; transition: background-color .3s, box-shadow .3s; }
+[data-fig="write"] .cell.mem { background-color: var(--mem); box-shadow: inset 0 0 0 1px var(--mem-b); }
+[data-fig="write"] .cell.buffer { background-color: var(--cache); box-shadow: inset 0 0 0 1px var(--cache-b); }
+[data-fig="write"] .cell.disk { background-color: var(--disk); box-shadow: inset 0 0 0 1px var(--disk-b); }
+[data-fig="write"] .cell.lost { background-color: var(--soft); background-image: repeating-linear-gradient(135deg, var(--muted) 0 1.5px, transparent 1.5px 4px); box-shadow: inset 0 0 0 1px var(--line); }
+[data-fig="write"] .cell.flash { box-shadow: inset 0 0 0 2px var(--fg); }
+
+[data-fig="write"] .counters { display: grid; gap: .1rem; font: .72rem/1.4 var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+[data-fig="write"] .counters b { color: var(--fg); font-weight: 600; }
+[data-fig="write"] .bufline { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .4rem; align-items: center; }
+[data-fig="write"] .gauge { display: block; height: 4px; border-radius: 2px; background: var(--soft); overflow: hidden; }
+[data-fig="write"] .gauge > i { display: block; height: 100%; width: var(--p, 0%); border-radius: 2px; background: var(--cache-b); transition: width .3s; }
+[data-fig="write"] [data-role="lost"] { color: var(--fg); }
+[data-fig="write"] .event { grid-column: 2; margin: .25rem 0 0; min-height: 1.2em; font: .72rem/1.4 var(--mono); color: var(--muted); transition: color .3s; }
+[data-fig="write"] .event.crash { font: 400 .8rem/1.4 var(--sans); color: var(--fg); }
+
+/* the write path, one collapsible list per row */
+[data-fig="write"] .path { grid-column: 1 / -1; margin-top: .3rem; font-size: .8rem; }
+[data-fig="write"] .path summary { cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: .35rem; font: 500 .72rem var(--mono); color: var(--muted); transition: color .15s; }
+[data-fig="write"] .path summary::-webkit-details-marker { display: none; }
+[data-fig="write"] .path summary::before { content: "▸"; color: var(--faint); }
+[data-fig="write"] .path[open] summary::before { content: "▾"; }
+[data-fig="write"] .path summary:hover { color: var(--fg); }
+[data-fig="write"] .path ol { margin: .5rem 0 0; padding: 0; list-style: none; display: grid; gap: .4rem; max-width: 52rem; }
+[data-fig="write"] .path li { display: grid; grid-template-columns: 1.2rem 1fr; gap: .6rem; padding: .3rem 0 .3rem .7rem; border-left: 3px solid var(--kb, var(--line)); color: var(--muted); line-height: 1.45; transition: border-color .3s; }
+[data-fig="write"] .path li.note { border-left-style: dashed; }
+[data-fig="write"] .path .n { font: .72rem var(--mono); color: var(--faint); text-align: right; padding-top: .1rem; }
+[data-fig="write"] .path b { color: var(--fg); font-weight: 600; }
+[data-fig="write"] .kinds { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+@media (prefers-reduced-motion: reduce) {
+  [data-fig="write"] .cell, [data-fig="write"] .gauge > i, [data-fig="write"] .event { transition: none; }
+}
