@@ -18,28 +18,28 @@ export const sections = [
   ] },
   { title: 'A read', steps: [
     { fig: 'read', state: { stop: 0 }, say: 'eth_getBalance at the head. The account was written in this block. Memory answers.' },
-    { fig: 'read', state: { stop: 4 }, say: 'Written 127 blocks ago. Still inside the memory window of five clients.' },
+    { fig: 'read', state: { stop: 4 }, say: 'Written 127 blocks ago. Still inside the memory window of four clients.' },
     { fig: 'read', state: { stop: 5 }, say: 'Written 128 blocks ago. The window closes. Nimbus answers not available.' },
     { fig: 'read', state: { stop: 7 }, say: 'Written a million blocks ago. Disk, or Erigon\'s frozen files.' },
   ] },
   { title: 'A write', steps: [
     { fig: 'write', state: { head: 1 }, say: 'Import one block. Every client holds it in memory first.' },
-    { fig: 'write', state: { head: 128 }, say: '128 blocks later, five clients still hold all of it in memory.' },
+    { fig: 'write', state: { head: 128 }, say: '128 blocks later, four clients still hold all of it in memory.' },
     { fig: 'write', state: { head: 129 }, say: 'Block 129. Geth, Nethermind, ethrex and Nimbus move their oldest layer down.' },
     { fig: 'write', state: { head: 300 }, say: '300 blocks. Reth persisted 46 at a time. Geth\'s buffer flushed once.' },
     { fig: 'write', state: { head: 300, crashed: true }, say: 'Crash. What memory held is gone. Each client restarts from its disk tip.', hold: 7000 },
   ] },
   { title: 'Keys', steps: [
-    { fig: 'keys', state: { addr: VITALIK, mode: 'account' }, say: 'The same address, seven keys. Six clients hash it. Erigon keeps it plain.' },
+    { fig: 'keys', state: { addr: VITALIK, mode: 'account' }, say: 'The same address, seven keys. Five clients hash it. Erigon keeps it plain. Nimbus keeps no flat key.' },
     { fig: 'keys', state: { addr: VITALIK, mode: 'slot' }, say: 'A storage slot adds keccak(slot). Nethermind splits the address hash around it.' },
   ] },
   { title: 'The root', steps: [
     { fig: 'root', state: { panel: 'when' }, say: 'Reth and ethrex hash while the block executes. The other five hash after.' },
-    { fig: 'root', state: { panel: 'split' }, say: 'Everyone splits the work at the root\'s 16 children. Lit cells are illustrative.' },
+    { fig: 'root', state: { panel: 'split' }, say: 'Six clients split the work at the root\'s children. Nimbus hashes on one thread by default. Lit cells are illustrative.' },
     { fig: 'root', state: { panel: 'inputs' }, say: 'Geth, Nethermind and Besu read leaves from the trie. Erigon and Reth read flat state.' },
   ] },
   { title: 'Old state', steps: [
-    { fig: 'history', state: { v: 0 }, say: 'Read state one block back. Everyone answers from memory.' },
+    { fig: 'history', state: { v: 0 }, say: 'Read state one block back. Four clients answer from memory. Three from a history index.' },
     { fig: 'history', state: { v: 31 }, say: '148 blocks back. ethrex and Nimbus are out.' },
     { fig: 'history', state: { v: 100 }, say: 'Ten million blocks back. Only archive tiers answer.' },
   ] },

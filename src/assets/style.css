@@ -43,12 +43,6 @@ svg marker path { fill: var(--muted); }
 .c-geth { --c: var(--geth); } .c-nethermind { --c: var(--nethermind); } .c-besu { --c: var(--besu); } .c-erigon { --c: var(--erigon); }
 .c-reth { --c: var(--reth); } .c-ethrex { --c: var(--ethrex); } .c-nimbus { --c: var(--nimbus); }
 .dot { display: inline-block; width: .6rem; height: .6rem; border-radius: 50%; background: var(--c, var(--faint)); margin-right: .4rem; vertical-align: .05em; flex: none; }
-body[data-focus] [data-client] { opacity: .22; transition: opacity .25s; }
-body[data-focus] [data-client]:hover { opacity: 1; }
-body[data-focus="geth"] [data-client="geth"], body[data-focus="nethermind"] [data-client="nethermind"],
-body[data-focus="besu"] [data-client="besu"], body[data-focus="erigon"] [data-client="erigon"],
-body[data-focus="reth"] [data-client="reth"], body[data-focus="ethrex"] [data-client="ethrex"],
-body[data-focus="nimbus"] [data-client="nimbus"] { opacity: 1; }
 
 .top { position: sticky; top: 0; z-index: 30; background: color-mix(in srgb, var(--bg) 86%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
 .top-in { display: flex; align-items: center; justify-content: space-between; gap: 1rem; height: 3.5rem; max-width: 84rem; margin: 0 auto; padding: 0 1.5rem; }
@@ -60,7 +54,6 @@ body[data-focus="nimbus"] [data-client="nimbus"] { opacity: 1; }
 .nav a:hover { color: var(--fg); background: var(--soft); }
 .nav a[aria-current] { color: var(--bg); background: var(--fg); }
 
-.main { min-width: 0; padding-bottom: 2rem; }
 
 .hero { padding: 4.5rem 0 2rem; max-width: 50rem; }
 .kicker { font: 500 .78rem var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .1em; display: inline-flex; align-items: center; gap: .6rem; }
@@ -101,6 +94,8 @@ input[type="range"] { accent-color: var(--fg); width: 13rem; max-width: 100%; }
 .k-mem { --k: var(--mem); --kb: var(--mem-b); } .k-cache { --k: var(--cache); --kb: var(--cache-b); } .k-disk { --k: var(--disk); --kb: var(--disk-b); }
 .k-file { --k: var(--file); --kb: var(--file-b); } .k-hist { --k: var(--hist); --kb: var(--hist-b); }
 
+.callout { border-left: 3px solid var(--fg); background: var(--card); padding: .9rem 1.1rem; border-radius: 0 12px 12px 0; margin: 1.5rem 0 0; max-width: 44rem; font-size: .95rem; color: var(--muted); }
+.callout b:first-child { display: block; margin-bottom: .2rem; color: var(--fg); }
 .srcs { font-size: .8rem; }
 .srcs summary { cursor: pointer; font: 500 .74rem var(--mono); color: var(--muted); list-style: none; display: inline-flex; align-items: center; gap: .4rem; padding: .3rem .6rem; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); white-space: nowrap; }
 .srcs summary::-webkit-details-marker { display: none; }

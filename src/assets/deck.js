@@ -38,7 +38,7 @@ if (data) {
   stage.addEventListener('input', pause);
   stage.addEventListener('click', (e) => { if (e.target.closest('button, input, a, summary')) pause(); });
   addEventListener('keydown', (e) => {
-    if (e.target.closest('input, textarea, select, button')) return;
+    if (e.target.closest('input, textarea, select, button, summary')) return;
     if (e.key === 'ArrowRight') { e.preventDefault(); pause(); show(i + 1); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); pause(); show(i - 1); }
     else if (e.key === ' ') { e.preventDefault(); play.getAttribute('aria-pressed') === 'true' ? pause() : start(); }
