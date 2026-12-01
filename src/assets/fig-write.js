@@ -1,5 +1,6 @@
 // Figure 04 runtime: import buttons advance every client's machine. Rows paint from the engine.
 import { $, $$, fig, pressed } from './site.js';
+import { register } from './ctrl.js';
 import { crash, init, stage, step } from './write-sim.js';
 
 const f = fig('write');
@@ -89,4 +90,5 @@ if (f) {
   imports.forEach((b) => b.addEventListener('click', () => run(+b.dataset.value)));
   reset.addEventListener('click', doReset);
   crashBtn.addEventListener('click', doCrash);
+  register('write', { set: ({ head: h = 0, crashed = false } = {}) => { doReset(); if (h) run(h); if (crashed) doCrash(); } });
 }

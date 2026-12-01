@@ -1,6 +1,7 @@
 // Figure 03 runtime: the age slider walks each ladder top down. The first tier whose range covers the age
 // answers. Tiers above it were checked, tiers below are never asked. The token slides to the answering tier.
 import { $, $$, fig } from './site.js';
+import { register } from './ctrl.js';
 
 const CLASS = { holds: 'hit', maybe: 'maybe', stops: 'stop' };
 // "0-127" or "128-Inf" from data-holds, data-maybe or data-stops.
@@ -48,4 +49,5 @@ if (f) {
   cols.forEach((c) => ro.observe(c));
   render(+(range?.value ?? 4));
   requestAnimationFrame(() => f.classList.add('ready'));
+  register('read', { set: ({ stop = 4 } = {}) => { if (range) range.value = stop; render(stop); } });
 }

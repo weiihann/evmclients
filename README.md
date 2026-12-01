@@ -8,10 +8,10 @@ Live: https://weiihann.github.io/evmclients/
 
 | Page | Covers |
 |---|---|
-| Overview | the eight parts every client has, an interactive component map, and where each part lives in each codebase |
-| State & Storage | eight chapters: the trie, the two copies of state, the read path, the write path, keys on disk, the state root, old state, the five decisions each client made |
+| Overview | the eight parts every client has, as clickable blocks. Follow a block down the core. State & Storage opens; the rest are next. Where each part lives in each codebase sits in a drawer at the bottom |
+| State & Storage | a 26-step walk: two copies, the trie, a read, a write, keys, the state root, old state, five decisions. Set a client in the top bar, then press play or step with the arrows |
 
-Every chapter is one interactive figure built from a shared data model, so the seven clients (Geth, Nethermind, Besu, Erigon, Reth, ethrex, Nimbus) stay consistent across the page. Citations sit in a Sources drawer under each figure. The other components (block import, sync, txpool, networking, EVM, Engine API, JSON-RPC) are next. Their earlier text-heavy deep dives remain in the git history.
+Every step is one interactive figure built from a shared data model, so the seven clients (Geth, Nethermind, Besu, Erigon, Reth, ethrex, Nimbus) stay consistent. Picking a client leaves only that client's row or column on stage. Citations sit in a Sources drawer under each figure. Their earlier text-heavy deep dives on the other components remain in the git history.
 
 ## Pinned versions
 
@@ -32,9 +32,9 @@ To bump a client, change its `tag` and `commit`, re-clone it, run `npm run refs`
 
 ## Layout
 
-- `src/pages/*.html`: one page per component. The first line is a JSON meta comment (title, nav label, order, `clients` for the client filter). A chapter is a `<section class="chap">` with a headline, one thesis sentence and a `<figure class="fig" data-fig="name">`.
-- `src/data/state.mjs`: every fact per client, with its citation. Figures render from it, so nothing is written twice.
-- `src/figs/<name>.mjs`: a figure's build-time HTML, default export, auto-registered. `src/assets/fig-<name>.js` is its browser runtime and `src/assets/fig-<name>.css` its styles. Both are auto-linked.
+- `src/pages/*.html`: one page per component. The first line is a JSON meta comment (title, nav label, order, `clients` for the client chips, `deck` for a step walk).
+- `src/data/state.mjs`: every fact per client, with its citation. Figures render from it, so nothing is written twice. `src/data/steps.mjs` is the walk: per step the figure, the state to put it in, and one line of narration.
+- `src/figs/<name>.mjs`: a figure's build-time HTML, default export, auto-registered. `src/assets/fig-<name>.js` is its browser runtime and `src/assets/fig-<name>.css` its styles. Both are auto-linked. A runtime registers a `set(state)` in `src/assets/ctrl.js`, and `src/assets/deck.js` drives the walk through it.
 - `src/assets/keccak.js`: keccak-256 for in-browser hashes, checked against published vectors by the tests. `src/assets/fonts/`: Inter and JetBrains Mono, SIL Open Font License.
 - Citations are written as `[[client:path@needle|label]]` (first line containing `needle`), `[[client:path#L10-L20]]` or `[[client:dir/]]`.
   `npm run refs` resolves needles to line numbers against local clones and writes `refs.lock.json`. `node scripts/refs.mjs --prune` drops lock entries that no page or data file cites, without clones.

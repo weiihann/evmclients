@@ -1,5 +1,6 @@
 // Figure root runtime: the view buttons swap the panel and play replays it. CSS does the animation.
 import { $, $$, fig, pressed } from './site.js';
+import { register } from './ctrl.js';
 
 const f = fig('root');
 if (f) {
@@ -12,4 +13,5 @@ if (f) {
     const seen = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { seen.disconnect(); play(); } });
     seen.observe(f);
   } else play();
+  register('root', { set: ({ panel = 'when', replay = true } = {}) => { f.dataset.panel = panel; pressed(tabs, panel); if (replay) play(); } });
 }

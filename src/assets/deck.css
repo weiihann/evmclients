@@ -1,0 +1,87 @@
+/* the deck: one figure on stage, a track of steps, a transport bar. No scrolling page. */
+.deck { display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: .5rem 1.5rem; max-width: 88rem; margin: 0 auto; padding: .7rem 1.5rem .7rem; height: var(--vh, calc(100vh - 3.5rem)); }
+.deck-hd { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .25rem 1.5rem; align-items: center; }
+.deck-hd h1 { font-size: clamp(1.4rem, 2.4vw, 1.9rem); letter-spacing: -.02em; margin: 0; line-height: 1.1; }
+.deck-hd .say { margin: 0; font-size: clamp(1.05rem, 1.6vw, 1.35rem); line-height: 1.4; color: var(--fg); max-width: 60rem; transition: opacity .25s; }
+.deck-hd .say.out { opacity: 0; }
+
+.strip { list-style: none; margin: 0; padding: 0; display: flex; gap: .15rem; align-items: center; overflow-x: auto; scrollbar-width: none; }
+.strip::-webkit-scrollbar { display: none; }
+.strip .node { position: relative; display: flex; align-items: center; flex: none; }
+.strip .node + .node::before { content: ""; width: .55rem; height: 1px; background: var(--line); margin: 0 .05rem; }
+.strip .node button { width: .55rem; height: .55rem; border-radius: 50%; border: 1.5px solid var(--faint); background: var(--bg); padding: 0; cursor: pointer; transition: background .2s, border-color .2s, transform .2s; }
+.strip .node button:hover { border-color: var(--fg); transform: scale(1.25); }
+.strip .node.done button { background: var(--fg); border-color: var(--fg); }
+.strip .node.on button { background: var(--fg); border-color: var(--fg); transform: scale(1.7); box-shadow: 0 0 0 4px color-mix(in srgb, var(--fg) 15%, transparent); }
+.strip .sec { font: 500 .62rem var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin: 0 .45rem 0 .6rem; white-space: nowrap; }
+.strip .node:first-child .sec { margin-left: 0; }
+
+.stage { position: relative; min-height: 0; display: grid; }
+.stage > [data-fig] { grid-area: 1 / 1; min-height: 0; height: 100%; overflow: auto; align-content: start; }
+.stage > [data-fig][hidden] { display: none; }
+.deck .fig-hd .t, .deck .fig-ft .cap { display: none; }
+.deck .fig-hd { padding-top: 0; }
+.deck .fig-ft { margin-top: .6rem; }
+
+.transport { display: grid; grid-template-columns: auto auto auto minmax(0, 1fr) auto auto; gap: .5rem; align-items: center; padding-top: .4rem; border-top: 1px solid var(--line); }
+.transport .btn { min-width: 2.6rem; }
+.transport .bar { height: 3px; border-radius: 2px; background: var(--line); overflow: hidden; }
+.transport .bar > i { display: block; height: 100%; width: 0; background: var(--fg); transition: width .4s var(--ease); }
+.transport .pos { font: 600 .78rem var(--mono); color: var(--muted); min-width: 4.5rem; text-align: right; }
+
+/* one client picked: only its row or column stays, and it gets the whole width */
+.deck[data-solo] [data-client][hidden] { display: none !important; }
+.deck[data-solo] [data-fig="read"] .ladders { grid-template-columns: minmax(0, 1fr); }
+.deck[data-solo] [data-fig="read"] .tier b { font-size: .95rem; }
+.deck[data-solo] [data-fig="read"] .tier .d { font-size: .85rem; }
+.deck[data-solo] [data-fig="read"] .col { max-width: 40rem; }
+
+.top-in .params { flex: 1; min-width: 0; display: flex; justify-content: center; overflow-x: auto; scrollbar-width: none; }
+.top-in .params::-webkit-scrollbar { display: none; }
+.transport .btn { white-space: nowrap; }
+.top-in .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.top-in .chips::-webkit-scrollbar { display: none; }
+
+@media (max-width: 900px) {
+  .deck { min-height: calc(100dvh - 3.5rem); padding: .7rem .9rem .7rem; }
+  .deck-hd { grid-template-columns: 1fr; }
+  .transport { grid-template-columns: auto auto auto minmax(0, 1fr) auto; }
+  .top-in { flex-wrap: wrap; height: auto; padding: .5rem .9rem; gap: .4rem .75rem; }
+  .top-in .params { order: 3; flex-basis: 100%; justify-content: flex-start; }
+}
+
+/* stage fit: trim what the narration line already says */
+.deck [data-fig="write"] .path { display: none; }
+.deck [data-fig="write"] .rows { gap: .55rem; }
+.deck [data-fig="write"] .row { grid-template-columns: 12rem minmax(0, 1fr) 10rem; }
+.deck [data-fig="write"] .badge { display: inline; margin-left: .5rem; white-space: nowrap; }
+.deck [data-fig="keys"] .row.dim { display: none; }
+.deck [data-fig="root"] [data-panel="when"] .d, .deck [data-fig="root"] [data-panel="inputs"] .d { display: none; }
+.deck [data-fig="root"] .row { row-gap: .3rem; }
+.deck [data-fig="root"] [data-panel="split"] .row { padding: .45rem 0; border-bottom: 1px solid var(--line); align-items: center; }
+.deck [data-fig="root"] [data-panel="split"] .row:last-child { border-bottom: 0; }
+.deck [data-fig="trie"] svg.trie { max-width: 1080px; margin: 0 auto; }
+.transport .pins { position: relative; justify-self: end; }
+.transport .pins summary { cursor: pointer; list-style: none; font: 500 .7rem var(--mono); color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: .3rem .6rem; background: var(--bg); white-space: nowrap; }
+.transport .pins summary::-webkit-details-marker { display: none; }
+.transport .pins > div { position: absolute; right: 0; bottom: calc(100% + .4rem); width: max-content; max-width: min(48rem, 90vw); background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: .7rem .9rem; font-size: .78rem; color: var(--muted); box-shadow: 0 10px 30px rgba(0,0,0,.12); z-index: 5; }
+
+.deck-hd h1 small { font: 500 .72rem var(--mono); color: var(--muted); letter-spacing: .04em; margin-left: .6rem; vertical-align: middle; }
+.deck [data-fig="copies"] .row { padding: .4rem .6rem; }
+.deck [data-fig="trie"] svg.trie { max-width: 980px; }
+.deck [data-fig="write"] .rows { gap: .6rem; }
+.deck [data-fig="write"] .track { height: 18px; }
+.deck [data-fig="write"] .event { margin-top: .1rem; }
+.deck [data-fig="write"] .kinds { display: none; }
+.deck [data-fig="keys"] .note { display: none; }
+.deck [data-fig="root"] .box { padding: .2rem .4rem; }
+.deck [data-fig="root"] [data-panel="inputs"] .row { row-gap: .15rem; }
+.deck [data-fig="root"] .feeds { gap: .25rem; }
+.deck .fig-ft { margin-top: .3rem; }
+
+@media (max-width: 640px) {
+  .deck [data-fig="write"] .rows { min-width: 0; }
+  .deck [data-fig="write"] .row { grid-template-columns: 1fr; row-gap: .25rem; }
+  .deck [data-fig="write"] .track { height: 22px; }
+  .deck [data-fig="write"] .event { grid-column: 1; }
+}
