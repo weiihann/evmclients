@@ -1,7 +1,4 @@
-// Besu 26.11.3, Bonsai with full flat mode (the default). Traced in the pinned clone.
-// The engine's newPayload executes a block on a frozen world state: an in-memory layer over a
-// cached snapshot of the parent state. The flat state and trie nodes reach RocksDB when the head
-// world state is rolled to the block, from its trie log, at forkchoiceUpdated.
+// Besu 26.11.3, Bonsai with full flat mode (the default).
 
 const OPS = 'evm/src/main/java/org/hyperledger/besu/evm/operation/';
 const EVM_WORLD = 'evm/src/main/java/org/hyperledger/besu/evm/worldstate/';

@@ -1,6 +1,5 @@
-// Geth's SLOAD and SSTORE paths at the pinned release, in path scheme (the default for a new datadir)
-// with the default block reader (prefetching on). Every hop was resolved against the pinned clone by
-// scripts/check-traces.mjs.
+// Geth's SLOAD and SSTORE paths at the pinned release, in path scheme (the default for a new datadir),
+// with the default block reader (prefetching on).
 
 export default {
   id: 'geth',

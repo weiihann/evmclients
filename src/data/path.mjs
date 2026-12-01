@@ -1,7 +1,3 @@
-// The execution path: seven stages every client walks between an SLOAD or SSTORE and the disk,
-// and each client's trace through them. A trace file (src/data/trace-<client>.mjs) holds the hops
-// a tracer read in that client's source; this file adds the citation each hop renders as and the
-// stage text that is true for every client.
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -24,7 +20,6 @@ export const stages = [
 
 export const byId = Object.fromEntries(stages.map((s) => [s.id, s]));
 
-// Every trace file present, in client order. A hop's `ref` is the citation it renders as.
 export const traces = {};
 for (const f of readdirSync(ROOT).filter((x) => /^trace-(?!template).*\.mjs$/.test(x)).sort()) {
   const t = (await import(pathToFileURL(join(ROOT, f)).href)).default;

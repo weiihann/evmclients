@@ -109,7 +109,6 @@ a.src:hover { color: var(--fg); border-color: var(--faint); }
   input[type="range"] { width: 100%; }
 }
 
-/* reference table (home page) */
 .tblwrap { overflow-x: auto; }
 .tbl { width: 100%; border-collapse: collapse; font-size: .8rem; min-width: 64rem; table-layout: fixed; }
 .tbl th, .tbl td { text-align: left; vertical-align: top; padding: .5rem .55rem; border-bottom: 1px solid var(--line); transition: opacity .25s; }

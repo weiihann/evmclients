@@ -1,4 +1,3 @@
-// Site checks: build, then verify citations, links, anchors and HTML tag balance.
 import { existsSync, readFileSync, mkdtempSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -12,7 +11,6 @@ const fail = (m) => fails.push(m);
 const out = mkdtempSync(join(tmpdir(), 'evmclients-'));
 const { outputs } = build(out);
 
-// 1. citations: every needle ref is locked, every lock entry is used, clients are known
 const lock = readLock();
 const used = new Set();
 for (const r of await cites()) {
@@ -27,7 +25,6 @@ for (const r of await cites()) {
 }
 for (const k of Object.keys(lock)) if (!used.has(k)) fail(`refs.lock.json: stale entry ${k}`);
 
-// 2. optional: when pinned clones exist locally, confirm each locked line still holds its needle
 const SRC = process.env.EVMCLIENTS_SRC || '/workspace/evmclients-src';
 let verified = 0;
 for (const [k, { line }] of Object.entries(lock)) {
@@ -39,7 +36,6 @@ for (const [k, { line }] of Object.entries(lock)) {
   verified++;
 }
 
-// 3. rendered HTML: no raw citation syntax, anchors/links resolve, ids unique, tags balanced
 const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr',
   'path', 'line', 'rect', 'circle', 'polygon', 'polyline', 'ellipse', 'stop', 'use']);
 for (const [file, html] of Object.entries(outputs)) {
@@ -68,7 +64,6 @@ for (const [file, html] of Object.entries(outputs)) {
   if (stack.length) fail(`${file}: unclosed tags ${stack.slice(-5).join(',')}`);
 }
 
-// 3b. every traced hop: the needle is locked, and when the clone is here the locked line carries the symbol
 {
   const { traces, traced } = await import('../src/data/path.mjs');
   for (const id of traced) for (const lanes of Object.values(traces[id].stages)) for (const hop of [...lanes.read, ...lanes.write]) {

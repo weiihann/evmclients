@@ -1,5 +1,4 @@
 // Reth's SLOAD and SSTORE paths, pinned to reth v2.11.0 and the evm2 commit it wraps.
-// Hops in evm2 (Reth's EVM) carry `repo: 'rethevm'`; the rest live in the reth repo.
 
 export default {
   id: 'reth',

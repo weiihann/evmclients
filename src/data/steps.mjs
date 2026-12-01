@@ -1,6 +1,3 @@
-// The State & Storage walk: two opcodes, seven stops, two clients at a time. One line per step, the
-// state the figure is put in, and `hold`, how long play waits before the default.
-// A step is one stop on the path, read (SLOAD) or write (SSTORE), or the whole map.
 
 export const sections = [
   { title: 'The path', steps: [

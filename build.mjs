@@ -1,6 +1,3 @@
-// Static build: src/pages/*.html -> _site/*.html, wrapping each page in src/layout.html,
-// filling <figure data-fig="x"> from src/figs/ and expanding [[client:path@needle|label]] citations
-// into commit-pinned GitHub links. A page with `deck` in its meta also gets a step track and data.
 import { readFileSync, writeFileSync, mkdirSync, cpSync, rmSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT, clients, pages, REF_RE, readLock, renderRef, allRefs } from './lib.mjs';

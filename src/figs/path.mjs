@@ -1,13 +1,8 @@
-// Figure: the execution path. One DOM, two views. `stop` shows one stage with the two chosen clients'
-// call chains side by side under a pipeline that marks where the stage sits. `map` shows both clients'
-// whole paths as swimlanes, seven stages wide. The pair is chosen in the header; deck.js owns it.
 import { allRefs } from '../../lib.mjs';
 import { stages, traces, traced } from '../data/path.mjs';
 import { client, cites, esc, name, sources } from './ui.mjs';
 
 const LANE = { read: 'SLOAD', write: 'SSTORE' };
-// A hop shows its symbol, the file it lives in, and what it does with the value. Several hops in one lane
-// often share a symbol (storage, storage, storage); the file is what tells them apart.
 const where = (h) => h.file.split('/').pop().replace(/\.[a-z]+$/, '');
 const hops = (list, lane) => (list?.length
   ? list.map((h, i) => `<li class="hop${h.sym === list[i - 1]?.sym ? ' dup' : ''}" data-lane="${lane}">${h.ref}<span class="where">${esc(where(h))}</span><span class="note">${esc(h.note)}</span></li>`).join('')

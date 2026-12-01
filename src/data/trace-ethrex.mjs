@@ -1,6 +1,4 @@
-// ethrex at v32.0.0: the SLOAD and SSTORE paths from the interpreter down to RocksDB and back up.
-// Every hop names the symbol, the file in the ethrex repo, the needle that pins the line, and what
-// that line does with the value. Empty lanes are stages this client has no separate mechanism for.
+// ethrex at v32.0.0.
 
 export default {
   id: 'ethrex',

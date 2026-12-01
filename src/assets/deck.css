@@ -1,5 +1,5 @@
-/* the deck: one figure on stage, a track of steps, a transport bar. No scrolling page. */
-.deck { display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: .5rem 1.5rem; max-width: 88rem; margin: 0 auto; padding: .7rem 1.5rem .7rem; height: var(--vh, calc(100vh - 3.5rem)); }
+body:has(.deck) { display: flex; flex-direction: column; height: 100dvh; }
+.deck { display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: .5rem 1.5rem; flex: 1; min-height: 0; max-width: 88rem; margin: 0 auto; padding: .7rem 1.5rem .7rem; }
 .deck-hd { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .25rem 1.5rem; align-items: center; }
 .deck-hd h1 { font-size: clamp(1.4rem, 2.4vw, 1.9rem); letter-spacing: -.02em; margin: 0; line-height: 1.1; }
 .deck-hd .say { margin: 0; font-size: clamp(1.05rem, 1.6vw, 1.35rem); line-height: 1.4; color: var(--fg); max-width: 60rem; transition: opacity .25s; }
