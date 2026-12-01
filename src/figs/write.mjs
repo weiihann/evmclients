@@ -44,8 +44,8 @@ export default function write() {
   <div class="controls">
     <div class="seg" data-role="import">
       <button class="btn" data-value="1">▶ block</button>
-      <button class="btn" data-value="10">⏩ 10</button>
-      <button class="btn" data-value="100">⏩ 100</button>
+      <button class="btn" data-value="10">▶▶ 10</button>
+      <button class="btn" data-value="100">▶▶▶ 100</button>
     </div>
     <button class="btn" data-value="reset" aria-label="reset">⟲</button>
     <button class="btn" data-value="crash" aria-pressed="false">⚡ crash</button>

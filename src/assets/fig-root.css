@@ -4,7 +4,7 @@
 [data-fig="root"][data-panel="when"] [data-panel="when"], [data-fig="root"][data-panel="when"] .cap[data-cap="when"],
 [data-fig="root"][data-panel="split"] [data-panel="split"], [data-fig="root"][data-panel="split"] .cap[data-cap="split"],
 [data-fig="root"][data-panel="inputs"] [data-panel="inputs"], [data-fig="root"][data-panel="inputs"] .cap[data-cap="inputs"] { display: grid; }
-[data-fig="root"] .row, [data-fig="root"] .axis, [data-fig="root"] .hd { display: grid; grid-template-columns: 7rem minmax(0, 1fr) minmax(15rem, 21rem); column-gap: .9rem; align-items: center; }
+[data-fig="root"] .row, [data-fig="root"] .axis, [data-fig="root"] .hd { display: grid; grid-template-columns: 7rem minmax(0, 1fr) minmax(15rem, 21rem); column-gap: .9rem; align-items: center; min-width: 44rem; }
 [data-fig="root"] .hd { font: .7rem var(--mono); color: var(--faint); }
 [data-fig="root"] .nm { font: 600 .82rem var(--sans); }
 [data-fig="root"] .d { margin: 0; font-size: .76rem; line-height: 1.4; color: var(--muted); }

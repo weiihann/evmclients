@@ -21,6 +21,7 @@ if (f) {
   const render = (step, read) => {
     timers.forEach(clearTimeout); timers = [];
     $$('.hot', f).forEach((el) => el.classList.remove('hot'));
+    const changed = step !== +(f.dataset.step || 0);
     f.dataset.step = step; f.dataset.read = read;
     const bal = step >= 4 ? 60 : 50;
     $('[data-leaf="bob"] [data-role="bal"]', f).textContent = `balance ${bal}`;
@@ -32,7 +33,7 @@ if (f) {
     rootEl.textContent = `0x${hex(branchHash(slots)).slice(0, 8)}…`;
     out.textContent = read === 'trie' ? '2 node reads' : read === 'flat' ? '1 lookup' : outs[step];
     cap.textContent = readCaps[read] ?? caps[step];
-    if (step === 4) {
+    if (step === 4 && changed) {
       ['[data-leaf="bob"]', '[data-cell="3"]', '.rootnode', '.hdr'].forEach((s, i) =>
         timers.push(setTimeout(() => $(s, f).classList.add('hot'), 200 + i * 320)));
       timers.push(setTimeout(() => $$('.hot', f).forEach((el) => el.classList.remove('hot')), 2400));
