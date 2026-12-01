@@ -5,7 +5,6 @@ import { readFileSync, writeFileSync, mkdirSync, cpSync, rmSync, readdirSync } f
 import { join } from 'node:path';
 import { ROOT, clients, pages, REF_RE, readLock, renderRef, allRefs } from './lib.mjs';
 import { expand } from './src/figs/index.mjs';
-import { chips } from './src/figs/ui.mjs';
 import { sections } from './src/data/steps.mjs';
 
 function trackFor() {
@@ -44,7 +43,6 @@ export function build(out = join(ROOT, '_site')) {
       .replaceAll('{{title}}', p.meta.title)
       .replaceAll('{{description}}', p.meta.description)
       .replace('{{nav}}', nav.replace(`data-page="${p.file}"`, `data-page="${p.file}" aria-current="page"`))
-      .replace('{{chips}}', p.meta.clients ? chips() : '')
       .replace('{{foot}}', foot(p))
       .replace('{{body}}', body);
     writeFileSync(join(out, p.file), html);

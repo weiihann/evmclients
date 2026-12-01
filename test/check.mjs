@@ -68,25 +68,19 @@ for (const [file, html] of Object.entries(outputs)) {
   if (stack.length) fail(`${file}: unclosed tags ${stack.slice(-5).join(',')}`);
 }
 
+// 3b. every traced hop: the needle is locked, and when the clone is here the locked line carries the symbol
 {
-  const { keccak256, utf8, hexToBytes, bytesToHex } = await import('../src/assets/keccak.js');
-  const vectors = [['', 'c5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470'],
-    ['abc', '4e03657aea45a94fc7d47ba826c8d667c0d1e6e33a64a036ec44f58fa12d6c45'],
-    ['d8dA6BF26964aF9D7eEd9e03E53415D37aA96045', '06e120c2c3547c60ee47f712d32e5acf38b35d1cc62e23b055a69bb88284c281'],
-    ['0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045', '06e120c2c3547c60ee47f712d32e5acf38b35d1cc62e23b055a69bb88284c281']];
-  for (const [input, want] of vectors) {
-    const got = bytesToHex(keccak256(/^(0x)?[0-9a-fA-F]{40}$/.test(input) ? hexToBytes(input) : utf8(input)));
-    if (got !== want) fail(`keccak256(${JSON.stringify(input)}) = ${got}`);
+  const { traces, traced } = await import('../src/data/path.mjs');
+  for (const id of traced) for (const lanes of Object.values(traces[id].stages)) for (const hop of [...lanes.read, ...lanes.write]) {
+    const k = refKey(hop.repo ?? id, hop.file, hop.needle);
+    if (!lock[k]) { fail(`trace ${id}: unresolved ${k}`); continue; }
+    const f = join(SRC, hop.repo ?? id, hop.file);
+    if (!existsSync(f)) continue;
+    const text = readFileSync(f, 'utf8').split('\n')[lock[k].line - 1] ?? '';
+    if (!text.includes(hop.sym)) fail(`trace ${id}: ${hop.sym} is not on ${k} line ${lock[k].line}`);
+    if (hop.note.split(/\s+/).length > 14) fail(`trace ${id}: note over 14 words: ${hop.note}`);
   }
-  if (bytesToHex(keccak256(new Uint8Array(32))) !== '290decd9548b62a8d60345a988386fc84ba6bc95484008f6362f93160ef3e563') fail('keccak256(bytes32(0))');
-}
-
-// the toy trie must commit to its leaves: a changed balance has to move the root
-{
-  const { demo, nibbleOf, leafHash, branchHash, hex } = await import('../src/assets/trie-demo.js');
-  const root = (bobBal) => branchHash(Array.from({ length: 16 }, (_, i) => { const a = demo.find((x) => nibbleOf(x.addr) === i); return a ? leafHash(a.id, a.id === 'bob' ? bobBal : a.bal) : new Uint8Array(32); }));
-  if (hex(root(50)) === hex(root(60))) fail('trie demo: the root does not change when a leaf changes');
-  if (new Set(demo.map((a) => nibbleOf(a.addr))).size !== demo.length) fail('trie demo: two accounts share a first nibble');
+  if (!traced.length) fail('no client traced');
 }
 
 // 4. every stylesheet's braces balance; one unclosed block silently drops every rule after it

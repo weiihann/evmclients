@@ -1,497 +1,875 @@
 {
- "besu:docs/trie/parallel-merkle-trie.md@**The Big Idea:** A branch node has 16 independent children.": {
-  "line": 9
+ "besu:consensus/merge/src/main/java/org/hyperledger/besu/consensus/merge/blockcreation/MergeCoordinator.java@private boolean moveWorldStateTo(final BlockHeader newHead) {": {
+  "line": 938
  },
- "besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/query/BlockchainQueries.java@.getWorldState(withBlockHeaderAndNoUpdateNodeHead(blockHeader))": {
-  "line": 1093
+ "besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/mainnet/staterootcommitter/DefaultStateRootCommitter.java@Hash executeInto(": {
+  "line": 115
  },
- "besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/mainnet/AbstractBlockProcessor.java@worldState.persist(blockHeader, stateRootCommitter);": {
-  "line": 505
+ "besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/mainnet/staterootcommitter/DefaultStateRootCommitter.java@private Hash updateStorageTrie(": {
+  "line": 198
  },
- "besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/mainnet/staterootcommitter/DefaultStateRootCommitter.java@/** Bonsai path-based root from accumulated block updates (no BAL background). */": {
-  "line": 54
- },
- "besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/storage/keyvalue/KeyValueSegmentIdentifier.java@ACCOUNT_INFO_STATE(new byte[] {6}": {
-  "line": 37
- },
- "besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/storage/keyvalue/KeyValueSegmentIdentifier.java@ACCOUNT_INFO_STATE_ARCHIVE(": {
-  "line": 43
- },
- "besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/trie/pathbased/bonsai/provider/PathBasedWorldStateProvider.java@.or(() -> worldStateCacheManager.getNearestWorldState(blockHeader))": {
-  "line": 263
- },
- "besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/trie/pathbased/bonsai/provider/PathBasedWorldStateProvider.java@Exceeded the limit of historical blocks that can be loaded": {
-  "line": 257
- },
- "besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/trie/pathbased/bonsai/storage/BonsaiWorldStateLayerStorage.java@public Optional<Bytes> getAccount(final Hash accountHash) {": {
-  "line": 74
- },
- "besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/trie/pathbased/bonsai/storage/flat/BonsaiFlatDbStrategy.java@TrieBytes.concat(accountHash.getBytes(), slotHash.getBytes()).toArrayUnsafe(),": {
-  "line": 108
- },
- "besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/trie/pathbased/bonsai/storage/flat/BonsaiFullFlatDbStrategy.java@storage.get(ACCOUNT_INFO_STATE, accountHash.getBytes().toArrayUnsafe()).map(Bytes::wrap);": {
+ "besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/mainnet/staterootcommitter/DefaultStateRootCommitter.java@public StateRootComputation compute(": {
   "line": 69
  },
- "besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/trie/pathbased/bonsai/storage/flat/BonsaiPartialFlatDbStrategy.java@after a snapsync/fastsync we only have the trie branches.": {
-  "line": 94
+ "besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/mainnet/staterootcommitter/StateRootComputations.java@writes.forEach(write -> write.applyTo(bonsaiUpdater));": {
+  "line": 49
  },
- "besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/trie/pathbased/bonsai/storage/trienode/TrieNodeKey.java@A trie node is keyed by its location (nibble path) in the world state trie": {
-  "line": 26
+ "besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/trie/pathbased/bonsai/account/BonsaiAccount.java@public UInt256 getStorageValue(final UInt256 key) {": {
+  "line": 294
  },
- "besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/trie/pathbased/bonsai/storage/trienode/TrieNodeKey.java@hash of the owning account followed by its location": {
-  "line": 27
+ "besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/trie/pathbased/bonsai/storage/BonsaiWorldStateKeyValueStorage.java@commitAndPublishCache(super::commitComposedOnly);": {
+  "line": 874
  },
- "besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/trie/pathbased/bonsai/worldview/BonsaiWorldState.java@bonsaiCachedMerkleTrieLoader.getAccountStorageTrieNode(": {
-  "line": 116
+ "besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/trie/pathbased/bonsai/storage/BonsaiWorldStateKeyValueStorage.java@public void commitTrieLogOnly() {": {
+  "line": 713
  },
- "besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/trie/pathbased/bonsai/worldview/PathBasedWorldState.java@// Trie log first, ahead of composed state, in case of an abnormal shutdown.": {
-  "line": 263
+ "besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/trie/pathbased/bonsai/storage/BonsaiWorldStateLayerStorage.java@public Optional<Bytes> getStorageValueByStorageSlotKey(": {
+  "line": 97
  },
- "besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/trie/pathbased/bonsai/worldview/PathBasedWorldState.java@final StateRootComputation computation = committer.compute(this, blockHeader, accumulator);": {
-  "line": 246
- },
- "besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/trie/pathbased/bonsai/worldview/PathBasedWorldState.java@stateUpdater.commitComposedOnly();": {
-  "line": 268
- },
- "besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/trie/pathbased/bonsai/worldview/accumulator/preload/BonsaiCachedMerkleTrieLoader.java@public void preLoadAccount(": {
-  "line": 73
- },
- "besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/worldstate/ExtraStorageConfiguration.java@boolean DEFAULT_BONSAI_CROSS_BLOCK_CACHE_ENABLED = false;": {
-  "line": 87
- },
- "besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/worldstate/ExtraStorageConfiguration.java@boolean DEFAULT_FULL_FLAT_DB_ENABLED = true;": {
-  "line": 85
- },
- "besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/worldstate/ExtraStorageConfiguration.java@boolean DEFAULT_PARALLEL_STATE_ROOT_COMPUTATION = true;": {
-  "line": 38
- },
- "besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/worldstate/ExtraStorageConfiguration.java@long DEFAULT_MAX_LAYERS_TO_LOAD = 512;": {
-  "line": 33
- },
- "besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/worldstate/ExtraStorageConfiguration.java@long MINIMUM_TRIE_LOG_RETENTION_LIMIT = DEFAULT_MAX_LAYERS_TO_LOAD;": {
-  "line": 35
- },
- "erigon:db/agents.md@Enables time-travel queries via `GetAsOf(txNum)`": {
-  "line": 34
- },
- "erigon:db/agents.md@Erigon uses a temporal database architecture": {
-  "line": 3
- },
- "erigon:db/config3/config3.go@const DefaultStepSize = LegacyStepSize / 4 // 390_625": {
-  "line": 29
- },
- "erigon:db/config3/config3.go@const DefaultStepsInFrozenFile = LegacyStepsInFrozenFile * 4 // 256": {
-  "line": 34
- },
- "erigon:db/state/aggregator.go@func (a *Aggregator) MergeLoop(": {
-  "line": 1288
- },
- "erigon:db/state/aggregator.go@func (at *AggregatorRoTx) PruneSmallBatches(": {
-  "line": 1440
- },
- "erigon:db/state/aggregator.go@if (txNum + 1) <= visMin+a.stepSize.Load() {": {
-  "line": 2225
- },
- "erigon:db/state/domain.go@//  - .kvei - key -> existence (bloom filter)": {
-  "line": 80
- },
- "erigon:db/state/domain.go@// Walk newest→oldest; skip files starting strictly after maxTxNum so a key's": {
-  "line": 1527
- },
- "erigon:db/state/domain.go@v, foundStep, found, err = dt.getLatestFromDb(key, roTx, maxStep)": {
-  "line": 1891
- },
- "erigon:db/state/execctx/domain_shared.go@mem               kv.TemporalMemBatch": {
-  "line": 242
- },
- "erigon:db/state/execctx/domain_shared.go@v, step, ok = sd.mem.GetLatest(domain, key)": {
-  "line": 1342
- },
- "erigon:db/state/statecfg/state_schema.go@const DefaultParallelCommitment = true": {
-  "line": 199
- },
- "erigon:execution/commitment/commitmentdb/commitment_context.go@encAccount, _, err := sdc.readDomain(kv.AccountsDomain, plainKey)": {
-  "line": 1142
- },
- "erigon:execution/commitment/commitmentdb/commitment_context.go@return sdc.putter.DomainPut(kv.CommitmentDomain, prefix, data, sdc.txNum, prevData)": {
-  "line": 1130
- },
- "erigon:execution/commitment/hex_patricia_hashed.go@accountAddr     common.Address                  // account plain key": {
+ "besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/trie/pathbased/bonsai/storage/cache/VersionedFlatDbCacheManager.java@public Optional<Bytes> getFromCacheOrStorage(": {
   "line": 320
  },
- "erigon:execution/commitment/hex_patricia_hashed.go@mountedNib int   // if 0 <= nib <= 15 means mounted to some root. If -1, means it's a storage subtrie so must not be folded above depth 63": {
-  "line": 160
+ "besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/trie/pathbased/bonsai/storage/flat/BonsaiFlatDbStrategy.java@public void putFlatAccountStorageValueByStorageSlotHash(": {
+  "line": 100
  },
- "erigon:execution/execmodule/forkchoice.go@commitTimings, err := e.runForkchoiceFlushCommit(currentContext, roTx)": {
-  "line": 823
+ "besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/trie/pathbased/bonsai/storage/flat/BonsaiFullFlatDbStrategy.java@TrieBytes.concat(accountHash.getBytes(), storageSlotKey.getSlotHash().getBytes())": {
+  "line": 91
  },
- "erigon:execution/stagedsync/committer.go@//   - BatchCommitments mode (default, initial sync): accumulates across many": {
-  "line": 64
+ "besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/trie/pathbased/bonsai/storage/flat/BonsaiFullFlatDbStrategy.java@public Optional<Bytes> getFlatStorageValueByStorageSlotKey(": {
+  "line": 79
  },
- "erigon:execution/stagedsync/committer.go@//   - Per-block mode (!BatchCommitments): computes at every blockResult.": {
-  "line": 68
+ "besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/trie/pathbased/bonsai/trielog/TrieLogManager.java@protected synchronized void storeTrieLog(": {
+  "line": 103
  },
- "erigon:execution/stagedsync/exec3.go@return blockNum+cfg.syncCfg.MaxReorgDepth >= maxBlockNum": {
-  "line": 997
+ "besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/trie/pathbased/bonsai/trielog/TrieLogManager.java@public Runnable deferTrieLog(": {
+  "line": 94
  },
- "erigon:execution/stagedsync/exec3_serial.go@if !dbg.BatchCommitments": {
-  "line": 190
+ "besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/trie/pathbased/bonsai/worldview/BonsaiWorldState.java@public Optional<UInt256> getStorageValueByStorageSlotKey(": {
+  "line": 207
  },
- "erigon:execution/state/rw_v3.go@composite [length.Addr + length.Hash]byte": {
-  "line": 1005
+ "besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/trie/pathbased/bonsai/worldview/PathBasedWorldState.java@public void persist(final BlockHeader blockHeader, final StateRootCommitter committer) {": {
+  "line": 237
  },
- "erigon:execution/state/rw_v3.go@func (r *ReaderV3) ReadAccountByPlainAddr(": {
-  "line": 1497
+ "besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/trie/pathbased/bonsai/worldview/accumulator/PathBasedWorldStateUpdateAccumulator.java@private void commitUpdatedAccount(final UpdateTrackingAccount<ACCOUNT> tracked) {": {
+  "line": 535
  },
- "erigon:node/cli/flags.go@archive: Keep the entire state history and all blocks,": {
-  "line": 82
+ "besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/trie/pathbased/bonsai/worldview/accumulator/PathBasedWorldStateUpdateAccumulator.java@public Optional<UInt256> getStorageValueByStorageSlotKey(": {
+  "line": 668
  },
- "erigon:node/ethconfig/config.go@ParallelStateFlushing:    true,": {
-  "line": 87
+ "besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/trie/pathbased/bonsai/worldview/accumulator/PathBasedWorldStateUpdateAccumulator.java@public UInt256 getStorageValue(final Address address, final UInt256 slotKey) {": {
+  "line": 661
  },
- "erigon:rpc/jsonrpc/eth_accounts.go@func (api *APIImpl) GetBalance(": {
-  "line": 74
+ "besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/trie/pathbased/bonsai/worldview/accumulator/PathBasedWorldStateUpdateAccumulator.java@public void rollForward(final TrieLog layer) {": {
+  "line": 772
  },
- "erigon:rpc/rpchelper/helper.go@cacheView, err := stateCache.View(ctx, tx)": {
-  "line": 170
+ "besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/trie/pathbased/bonsai/worldview/cache/PathBasedWorldStateCacheManager.java@public synchronized void addCachedLayer(": {
+  "line": 67
  },
- "erigon:rpc/rpchelper/helper.go@return CreateLatestCachedStateReader(cacheView, tx), nil": {
+ "besu:ethereum/trie/src/main/java/org/hyperledger/besu/ethereum/trie/patricia/ParallelStoredMerklePatriciaTrie.java@private void processPendingUpdates(": {
+  "line": 246
+ },
+ "besu:ethereum/trie/src/main/java/org/hyperledger/besu/ethereum/trie/patricia/ParallelStoredMerklePatriciaTrie.java@public void commit(final NodeUpdater nodeUpdater) {": {
+  "line": 221
+ },
+ "besu:evm/src/main/java/org/hyperledger/besu/evm/operation/AbstractOperation.java@final UInt256 slotValue = account.getStorageValue(slotKey);": {
   "line": 175
  },
- "erigon:rpc/rpchelper/helper.go@return state.NewHistoryReaderV3(tx, txNum), nil": {
-  "line": 197
+ "besu:evm/src/main/java/org/hyperledger/besu/evm/operation/AbstractOperation.java@protected Account getAccount(final Address address, final MessageFrame frame) {": {
+  "line": 100
  },
- "ethrex:cmd/ethrex/cli.rs@It does not enable historical state queries (this is not an archive node).": {
+ "besu:evm/src/main/java/org/hyperledger/besu/evm/operation/AbstractOperation.java@protected MutableAccount getMutableAccount(final Address address, final MessageFrame frame) {": {
+  "line": 118
+ },
+ "besu:evm/src/main/java/org/hyperledger/besu/evm/operation/SLoadOperation.java@public OperationResult execute(final MessageFrame frame, final EVM evm) {": {
+  "line": 54
+ },
+ "besu:evm/src/main/java/org/hyperledger/besu/evm/operation/SStoreOperation.java@account.setStorageValue(key, newValue);": {
+  "line": 154
+ },
+ "besu:evm/src/main/java/org/hyperledger/besu/evm/operation/SStoreOperation.java@public OperationResult execute(final MessageFrame frame, final EVM evm) {": {
+  "line": 71
+ },
+ "besu:evm/src/main/java/org/hyperledger/besu/evm/worldstate/AbstractWorldUpdater.java@public WorldUpdater updater() {": {
+  "line": 142
+ },
+ "besu:evm/src/main/java/org/hyperledger/besu/evm/worldstate/StackedUpdater.java@public void commit() {": {
+  "line": 84
+ },
+ "besu:evm/src/main/java/org/hyperledger/besu/evm/worldstate/StackedUpdater.java@public void revert() {": {
+  "line": 78
+ },
+ "besu:evm/src/main/java/org/hyperledger/besu/evm/worldstate/UpdateTrackingAccount.java@public UInt256 getStorageValue(final UInt256 key) {": {
+  "line": 287
+ },
+ "besu:evm/src/main/java/org/hyperledger/besu/evm/worldstate/UpdateTrackingAccount.java@public void setStorageValue(final UInt256 key, final UInt256 value) {": {
+  "line": 333
+ },
+ "besu:plugins/rocksdb/src/main/java/org/hyperledger/besu/plugin/services/storage/rocksdb/RocksDBTransaction.java@innerTx.commit();": {
+  "line": 83
+ },
+ "besu:plugins/rocksdb/src/main/java/org/hyperledger/besu/plugin/services/storage/rocksdb/segmented/RocksDBColumnarKeyValueStorage.java@return Optional.ofNullable(getDB().get(safeColumnHandle(segment), readOptions, key));": {
+  "line": 635
+ },
+ "besu:services/kvstore/src/main/java/org/hyperledger/besu/services/kvstore/LayeredKeyValueStorage.java@public Optional<Bytes> get(": {
+  "line": 202
+ },
+ "erigon:db/kv/temporal/kv_temporal.go@v, step, ok, err := tx.aggtx.GetLatest(name, k, dbTx, opts)": {
+  "line": 602
+ },
+ "erigon:db/state/domain.go@func (dt *DomainRoTx) getLatest(key []byte, roTx kv.Tx, opts kv.GetLatestOptions) ([]byte, kv.Step, bool, error) {": {
+  "line": 1873
+ },
+ "erigon:db/state/domain.go@func (dt *DomainRoTx) getLatestFromDb(key []byte, roTx kv.Tx, maxStep kv.Step) ([]byte, kv.Step, bool, error) {": {
+  "line": 1799
+ },
+ "erigon:db/state/domain.go@func (dt *DomainRoTx) lookupLatestFromFiles(k, buf []byte, maxTxNum uint64, bounded bool) (v []byte, found bool, fileStartTxNum uint64, fileEndTxNum uint64, err error) {": {
+  "line": 1501
+ },
+ "erigon:db/state/domain.go@if !f.src.existence.ContainsHash(hi) {": {
+  "line": 1536
+ },
+ "erigon:db/state/execctx/domain_shared.go@func (sd *SharedDomains) Commit(ctx context.Context, tx kv.RwTx, validate ...func(tx kv.RwTx) error) error {": {
+  "line": 1179
+ },
+ "erigon:db/state/execctx/domain_shared.go@func (sd *SharedDomains) getLatest(domain kv.Domain, tx kv.TemporalTx, k []byte, wm kv.GetLatestMetrics": {
+  "line": 1371
+ },
+ "erigon:db/state/execctx/domain_shared.go@func (sd *SharedDomains) latestFromMem(domain kv.Domain, key []byte) (v []byte, step, maxStep kv.Step, ok bool) {": {
+  "line": 1340
+ },
+ "erigon:db/state/execctx/domain_shared.go@if err := tx.Commit(); err != nil {": {
+  "line": 1296
+ },
+ "erigon:db/state/execctx/domain_shared.go@return sd.mem.Flush(ctx, tx, opts...)": {
+  "line": 1117
+ },
+ "erigon:db/state/execctx/domain_shared.go@sd.cacheApplier.Publish(sourceStateVersion, committedStateVersion, pendingState)": {
+  "line": 1319
+ },
+ "erigon:db/state/execctx/domain_shared.go@v, cTxNum, ok := view.GetWithTxNum(domain, k)": {
+  "line": 1400
+ },
+ "erigon:db/state/execctx/domain_shared.go@v, step, err = tx.GetLatest(domain, k, getOpts)": {
+  "line": 1479
+ },
+ "erigon:db/state/temporal_mem_batch.go@if err := sd.flushWriters(ctx, tx); err != nil {": {
+  "line": 773
+ },
+ "erigon:execution/commitment/commitmentdb/commitment_context.go@rootHash, err = sdc.patriciaTrie.Process(ctx, sdc.updates, logPrefix, onProgress, warmupConfig)": {
+  "line": 619
+ },
+ "erigon:execution/commitment/parallel_mount.go@func (p *ParallelPatriciaHashed) processMounted(ctx context.Context, updates *Updates) ([]byte, error) {": {
+  "line": 40
+ },
+ "erigon:execution/execmodule/forkchoice.go@func (e *ExecModule) runForkchoiceFlushCommit(sd *execctx.SharedDomains, roTxToCloseBeforeCommit kv.TemporalTx) ([]any, error) {": {
+  "line": 951
+ },
+ "erigon:execution/stagedsync/committer.go@case cc.perBlockCompute(blockNum):": {
+  "line": 541
+ },
+ "erigon:execution/stagedsync/committer.go@cc.doms.GetCommitmentContext().ComputeCommitmentWithDiff(ctx, cc.roTx, true, t.blockNum, t.lastTxNum, cc.logPrefix, cc.onCommitProgress, diff)": {
+  "line": 1150
+ },
+ "erigon:execution/stagedsync/committer.go@cc.state.ApplyWrites(r.writes, r.rules.IsAmsterdam)": {
+  "line": 490
+ },
+ "erigon:execution/stagedsync/committer.go@sdCtx.SetUpdates(cc.handOffUpdates())": {
+  "line": 951
+ },
+ "erigon:execution/stagedsync/exec3_parallel.go@if err := be.blockStateCache.Flush(pe.rs.Domains(), applyTx); err != nil {": {
+  "line": 3548
+ },
+ "erigon:execution/stagedsync/exec3_parallel.go@if err := pe.rs.ApplyStateWrites(ctx, applyTx, be.number(), txTask.Version().TxNum, normWrites,": {
+  "line": 3253
+ },
+ "erigon:execution/state/intra_block_state.go@func (ibs *IntraBlockState) FinalizedWrites(chainRules *chain.Rules, deferredFeeRecipients ...accounts.Address) *WriteSet {": {
+  "line": 2874
+ },
+ "erigon:execution/state/intra_block_state.go@func (ibs *IntraBlockState) GetState(addr accounts.Address, key accounts.StorageKey) (uint256.Int, error) {": {
+  "line": 965
+ },
+ "erigon:execution/state/intra_block_state.go@func (ibs *IntraBlockState) PushSnapshot() int {": {
+  "line": 2553
+ },
+ "erigon:execution/state/intra_block_state.go@func (ibs *IntraBlockState) RevertToSnapshot(revid int, err error) {": {
+  "line": 2562
+ },
+ "erigon:execution/state/intra_block_state.go@func (ibs *IntraBlockState) SetState(addr accounts.Address, key accounts.StorageKey, value uint256.Int) error {": {
+  "line": 1814
+ },
+ "erigon:execution/state/intra_block_state.go@func (ibs *IntraBlockState) recordWriteStorage(addr accounts.Address, key accounts.StorageKey, val uint256.Int) {": {
+  "line": 3385
+ },
+ "erigon:execution/state/intra_block_state.go@func (ibs *IntraBlockState) setState(addr accounts.Address, key accounts.StorageKey, value uint256.Int, force bool) error {": {
+  "line": 1818
+ },
+ "erigon:execution/state/intra_block_state.go@func (ibs *IntraBlockState) setStateVersioned(addr accounts.Address, key accounts.StorageKey, value uint256.Int) error {": {
+  "line": 1856
+ },
+ "erigon:execution/state/journal.go@func (j *journal) storageChange(account accounts.Address, key accounts.StorageKey, prevalue uint256.Int, wasCommitted bool) {": {
+  "line": 232
+ },
+ "erigon:execution/state/read_paths.go@func (ibs *IntraBlockState) committedStorageDirect(addr accounts.Address, key accounts.StorageKey) (uint256.Int, error) {": {
+  "line": 61
+ },
+ "erigon:execution/state/read_paths.go@func readState(s *IntraBlockState, addr accounts.Address, key accounts.StorageKey) (uint256.Int, ReadSource, Version, error) {": {
+  "line": 1553
+ },
+ "erigon:execution/state/read_paths.go@func readStateForSet(s *IntraBlockState, addr accounts.Address, key accounts.StorageKey) (uint256.Int, ReadSource, Version, bool, error) {": {
+  "line": 1562
+ },
+ "erigon:execution/state/read_paths.go@func versionedReadCore(s *IntraBlockState, addr accounts.Address, path AccountPath, key accounts.StorageKey, commited bool, skipStorage bool, r *readPathResult) {": {
+  "line": 323
+ },
+ "erigon:execution/state/read_paths.go@if vw, ok := s.versionedWrites.GetStorage(addr, key); ok {": {
+  "line": 1572
+ },
+ "erigon:execution/state/rw_v3.go@blockCache.WriteStorage(addr, item.key, v, txNum)": {
+  "line": 340
+ },
+ "erigon:execution/state/rw_v3.go@domains.DomainPut(kv.StorageDomain, roTx, composite, op.val, op.txNum, nil)": {
+  "line": 1348
+ },
+ "erigon:execution/state/rw_v3.go@func (r *CachedReaderV3) ReadAccountStorage(address accounts.Address, key accounts.StorageKey) (uint256.Int, bool, error) {": {
+  "line": 1454
+ },
+ "erigon:execution/state/rw_v3.go@func (r *ReaderV3) ReadAccountStorage(address accounts.Address, key accounts.StorageKey) (uint256.Int, bool, error) {": {
+  "line": 1524
+ },
+ "erigon:execution/state/rw_v3.go@func (ws *WriteSet) Apply(domains *execctx.SharedDomains, roTx kv.TemporalTx, blockNum, txNum uint64, balanceIncreases map[accounts.Address]uint256.Int, rules *chain.Rules, blockCache *BlockStateCache, trace bool) error {": {
+  "line": 89
+ },
+ "erigon:execution/state/rw_v3.go@if val, ok := r.blockCache.GetCommittedStorage(address, key); ok {": {
+  "line": 1465
+ },
+ "erigon:execution/state/versionmap.go@func (vm *VersionMap) FlushVersionedWrites(writes *WriteSet, complete bool) {": {
+  "line": 1001
+ },
+ "erigon:execution/state/versionmap.go@func (vm *VersionMap) ReadStorage(addr accounts.Address, key accounts.StorageKey, txIdx int) (uint256.Int, ReadResult, bool) {": {
+  "line": 555
+ },
+ "erigon:execution/vm/instructions.go@func opSload(": {
+  "line": 765
+ },
+ "erigon:execution/vm/instructions.go@func opSstore(": {
+  "line": 793
+ },
+ "erigon:execution/vm/interpreter.go@func (ctx *CallContext) lookupSlot(evm *EVM) int {": {
+  "line": 115
+ },
+ "ethrex:crates/blockchain/blockchain.rs@fn handle_merkleization(": {
+  "line": 1370
+ },
+ "ethrex:crates/blockchain/blockchain.rs@pub fn store_block(": {
+  "line": 2537
+ },
+ "ethrex:crates/blockchain/blockchain.rs@pub fn validate_state_root(": {
+  "line": 5043
+ },
+ "ethrex:crates/blockchain/blockchain.rs@root.commit(Nibbles::default(), &mut state_updates, &NativeCrypto);": {
+  "line": 1554
+ },
+ "ethrex:crates/blockchain/blockchain.rs@trie.insert(hashed_key.as_bytes().to_vec(), value.encode_to_vec())?;": {
+  "line": 4578
+ },
+ "ethrex:crates/blockchain/vm.rs@.get_storage_at_root_with_known_storage_root(": {
+  "line": 877
+ },
+ "ethrex:crates/common/trie/trie.rs@pub fn get(&self, pathrlp: &[u8]) -> Result<Option<ValueRLP>, TrieError> {": {
+  "line": 144
+ },
+ "ethrex:crates/storage/backend/rocksdb.rs@fn get(&self, table: &'static str, key: &[u8]) -> Result<Option<Vec<u8>>, StoreError> {": {
+  "line": 560
+ },
+ "ethrex:crates/storage/layering.rs@fn get(&self, key: Nibbles) -> Result<Option<Vec<u8>>, TrieError> {": {
+  "line": 598
+ },
+ "ethrex:crates/storage/layering.rs@pub fn get(&self, state_root: H256, key: &[u8]) -> Option<Vec<u8>> {": {
+  "line": 260
+ },
+ "ethrex:crates/storage/layering.rs@pub fn put_batch(": {
+  "line": 369
+ },
+ "ethrex:crates/storage/store.rs@apply_trie_phase1(": {
+  "line": 2712
+ },
+ "ethrex:crates/storage/store.rs@commit_to_disk(backend, fkv_ctl, trie_cache, &trie, root, is_batch)": {
+  "line": 5521
+ },
+ "ethrex:crates/storage/store.rs@fn apply_updates(": {
+  "line": 2402
+ },
+ "ethrex:crates/storage/store.rs@fn commit_trie_if_due(": {
+  "line": 5500
+ },
+ "ethrex:crates/storage/store.rs@fn flush_block_data(": {
+  "line": 5279
+ },
+ "ethrex:crates/storage/store.rs@let committed_layers = trie_mut.commit(root)": {
+  "line": 5621
+ },
+ "ethrex:crates/storage/store.rs@pub async fn forkchoice_update(": {
+  "line": 3603
+ },
+ "ethrex:crates/storage/store.rs@pub fn get_storage_at_root_with_known_storage_root(": {
+  "line": 3551
+ },
+ "ethrex:crates/storage/store.rs@result = write_tx.put(table, key, value);": {
+  "line": 5792
+ },
+ "ethrex:crates/storage/store.rs@trie.get_commitable(parent_state_root)": {
+  "line": 5515
+ },
+ "ethrex:crates/storage/trie.rs@fn get(&self, key: Nibbles) -> Result<Option<Vec<u8>>, TrieError> {": {
   "line": 147
  },
- "ethrex:cmd/ethrex/initializers.rs@let engine_type = EngineType::RocksDB;": {
-  "line": 284
+ "ethrex:crates/storage/trie.rs@fn table_for_key(&self, key: &[u8])": {
+  "line": 115
  },
- "ethrex:crates/blockchain/blockchain.rs@// Synthesize BAL updates pre-scope so the merkleizer thread can start": {
-  "line": 936
+ "ethrex:crates/vm/backends/levm/mod.rs@LEVM::send_state_transitions_tx(&merkleizer, db, queue_length)?;": {
+  "line": 1056
  },
- "ethrex:crates/blockchain/blockchain.rs@/// Build a fresh 17-thread merkleization pool.": {
-  "line": 572
+ "ethrex:crates/vm/levm/src/db/gen_db.rs@account.storage.get(&key)": {
+  "line": 1032
  },
- "ethrex:crates/storage/api/tables.rs@pub const ACCOUNT_TRIE_NODES: &str = \"account_trie_nodes\";": {
-  "line": 69
+ "ethrex:crates/vm/levm/src/db/gen_db.rs@account.storage.insert(key, new_value);": {
+  "line": 1133
  },
- "ethrex:crates/storage/journal.rs@//! Per-block reverse-diff entries persisted to disk so reorgs deeper than the": {
-  "line": 3
+ "ethrex:crates/vm/levm/src/db/gen_db.rs@fn get_value_from_database(": {
+  "line": 539
  },
- "ethrex:crates/storage/layering.rs@pub fn apply_prefix(prefix: Option<H256>, path: Nibbles) -> Nibbles {": {
-  "line": 569
+ "ethrex:crates/vm/levm/src/db/gen_db.rs@pub fn backup_storage_slot(": {
+  "line": 1137
  },
- "ethrex:crates/storage/layering.rs@pub struct TrieLayerCache {": {
-  "line": 127
+ "ethrex:crates/vm/levm/src/db/gen_db.rs@pub fn get_state_transitions_tx(": {
+  "line": 690
  },
- "ethrex:crates/storage/store.rs@// Prune every STATE_HISTORY entry at or below the new finalized number": {
-  "line": 1938
+ "ethrex:crates/vm/levm/src/db/gen_db.rs@pub fn get_storage_value(": {
+  "line": 1026
  },
- "ethrex:crates/storage/store.rs@/// Opens a [`StateView`] of `state_root`, or `None` when the node does not": {
-  "line": 4587
+ "ethrex:crates/vm/levm/src/db/gen_db.rs@pub fn update_account_storage(": {
+  "line": 1105
  },
- "ethrex:crates/storage/store.rs@pub const DB_COMMIT_THRESHOLD: usize = 128;": {
-  "line": 72
+ "ethrex:crates/vm/levm/src/db/mod.rs@fn get_storage_value(&self, address: Address, key: H256) -> Result<U256, DatabaseError> {": {
+  "line": 323
  },
- "ethrex:crates/storage/trie.rs@account leaf at 65 bytes, storage leaf at 131 bytes": {
-  "line": 128
+ "ethrex:crates/vm/levm/src/opcode_handlers/stack_memory_storage_flow.rs@pub struct OpSLoadHandler;": {
+  "line": 238
  },
- "geth:cmd/utils/flags.go@Number of recent blocks to retain state history for, only relevant in state.scheme=path": {
-  "line": 310
+ "ethrex:crates/vm/levm/src/opcode_handlers/stack_memory_storage_flow.rs@pub struct OpSStoreHandler;": {
+  "line": 275
  },
- "geth:core/blockchain.go@// The prefetcher warms trie node paths in the background.": {
-  "line": 2363
+ "ethrex:crates/vm/levm/src/opcode_handlers/stack_memory_storage_flow.rs@vm.access_storage_slot_for_sstore(to, key)?;": {
+  "line": 323
  },
- "geth:core/blockchain.go@EnableStateIndexing: cfg.ArchiveMode,": {
-  "line": 294
+ "ethrex:crates/vm/levm/src/opcode_handlers/stack_memory_storage_flow.rs@vm.get_storage_value(address, key)?;": {
+  "line": 267
+ },
+ "ethrex:crates/vm/levm/src/opcode_handlers/stack_memory_storage_flow.rs@vm.update_account_storage(to, key, storage_slot_key, value, current_value)?;": {
+  "line": 424
+ },
+ "ethrex:crates/vm/levm/src/opcode_handlers/system.rs@pub fn handle_state_backup(": {
+  "line": 1376
+ },
+ "ethrex:crates/vm/levm/src/utils.rs@pub fn restore_cache_state(": {
+  "line": 75
+ },
+ "ethrex:crates/vm/levm/src/vm.rs@pub fn push_backup(&mut self) {": {
+  "line": 156
  },
  "geth:core/blockchain.go@func (bc *BlockChain) insertChain(": {
   "line": 1917
  },
- "geth:core/blockchain.go@rawdb.WriteBlock(batch, block)": {
-  "line": 1630
+ "geth:core/rawdb/accessors_snapshot.go@func ReadStorageSnapshot(db ethdb.KeyValueReader, accountHash, storageHash common.Hash) []byte {": {
+  "line": 96
  },
- "geth:core/rawdb/accessors_trie.go@return PathScheme, nil // use default scheme for empty database": {
-  "line": 276
+ "geth:core/rawdb/schema.go@func storageSnapshotKey(accountHash, storageHash common.Hash) []byte {": {
+  "line": 234
  },
- "geth:core/rawdb/schema.go@SnapshotAccountPrefix = []byte(\"a\")": {
-  "line": 119
- },
- "geth:core/rawdb/schema.go@SnapshotStoragePrefix = []byte(\"o\")": {
-  "line": 120
- },
- "geth:core/rawdb/schema.go@TrieNodeStoragePrefix = []byte(\"O\")": {
-  "line": 126
- },
- "geth:core/state/database_history.go@func (db *HistoricDB) Reader(": {
-  "line": 241
- },
- "geth:core/state/database_mpt.go@// Configure the trie reader, which is expected to be available as the": {
-  "line": 82
+ "geth:core/rawdb/schema.go@func storageTrieNodeKey(accountHash common.Hash, path []byte) []byte {": {
+  "line": 292
  },
  "geth:core/state/database_mpt.go@return db.triedb.Update(update.Root, update.OriginRoot, update.BlockNumber, update.Nodes, &triedb.StateSet{": {
   "line": 174
  },
+ "geth:core/state/journal.go@func (j *journal) revertToSnapshot(revid int, s *StateDB) {": {
+  "line": 222
+ },
+ "geth:core/state/journal.go@func (j *journal) storageChange(addr common.Address, key, prev, origin common.Hash) {": {
+  "line": 327
+ },
+ "geth:core/state/reader.go@func (r *flatReader) Storage(addr common.Address, key common.Hash) (common.Hash, error) {": {
+  "line": 130
+ },
+ "geth:core/state/reader.go@func (r *mptTrieReader) Storage(addr common.Address, key common.Hash) (common.Hash, error) {": {
+  "line": 211
+ },
+ "geth:core/state/reader.go@func (r *multiStateReader) Storage(addr common.Address, slot common.Hash) (common.Hash, error) {": {
+  "line": 373
+ },
+ "geth:core/state/reader.go@func (r *stateReaderWithCache) storage(addr common.Address, slot common.Hash) (common.Hash, bool, error) {": {
+  "line": 468
+ },
+ "geth:core/state/state_object.go@func (s *stateObject) GetCommittedState(key common.Hash) common.Hash {": {
+  "line": 185
+ },
+ "geth:core/state/state_object.go@func (s *stateObject) GetState(key common.Hash) common.Hash {": {
+  "line": 164
+ },
+ "geth:core/state/state_object.go@func (s *stateObject) SetState(key, value common.Hash) common.Hash {": {
+  "line": 229
+ },
+ "geth:core/state/state_object.go@func (s *stateObject) commitStorage(op *AccountUpdate) {": {
+  "line": 402
+ },
+ "geth:core/state/state_object.go@func (s *stateObject) setState(key common.Hash, value common.Hash, origin common.Hash) {": {
+  "line": 244
+ },
+ "geth:core/state/statedb.go@func (s *StateDB) Commit(rules params.Rules, block uint64) (common.Hash, error) {": {
+  "line": 1464
+ },
+ "geth:core/state/statedb.go@func (s *StateDB) GetState(addr common.Address, hash common.Hash) common.Hash {": {
+  "line": 409
+ },
  "geth:core/state/statedb.go@func (s *StateDB) IntermediateRoot(rules params.Rules) common.Hash {": {
   "line": 929
  },
- "geth:core/state/statedb.go@if obj := s.stateObjects[addr]; obj != nil {": {
-  "line": 608
+ "geth:core/state/statedb.go@func (s *StateDB) RevertToSnapshot(revid int) {": {
+  "line": 767
  },
- "geth:core/state/statedb.go@root := s.IntermediateRoot(rules)": {
-  "line": 1278
+ "geth:core/state/statedb.go@func (s *StateDB) SetState(addr common.Address, key, value common.Hash) common.Hash {": {
+  "line": 502
  },
- "geth:core/state/stateupdate.go@Nodes *trienode.MergedNodeSet          // Aggregated dirty nodes caused by state changes": {
-  "line": 104
+ "geth:core/state/statedb.go@hash := s.trie.Hash()": {
+  "line": 1124
  },
- "geth:core/state/trie_prefetcher.go@func newTriePrefetcher(": {
-  "line": 67
+ "geth:core/state/statedb.go@if err := s.trie.UpdateAccount(obj.Address(), &obj.data, len(obj.code)); err != nil {": {
+  "line": 585
  },
- "geth:eth/api_backend.go@stateDb, err = b.eth.BlockChain().HistoricState(": {
-  "line": 262
+ "geth:core/state/statedb.go@obj.updateRoot()": {
+  "line": 1015
  },
- "geth:internal/ethapi/api.go@func (api *BlockChainAPI) GetBalance(": {
-  "line": 347
+ "geth:core/vm/evm.go@snapshot := evm.StateDB.Snapshot()": {
+  "line": 301
  },
- "geth:node/database.go@Defaulting to pebble as the backing database": {
-  "line": 100
+ "geth:core/vm/instructions.go@func opSload(pc *uint64, evm *EVM, scope *ScopeContext) ([]byte, error) {": {
+  "line": 491
  },
- "geth:trie/trie.go@h := newHasher(t.unhashed >= 100)": {
-  "line": 863
+ "geth:core/vm/instructions.go@func opSstore(pc *uint64, evm *EVM, scope *ScopeContext) ([]byte, error) {": {
+  "line": 499
  },
- "geth:triedb/pathdb/buffer.go@// Flush all mutations in a single batch": {
-  "line": 178
+ "geth:trie/secure_trie.go@func (t *StateTrie) GetStorage(_ common.Address, key []byte) ([]byte, error) {": {
+  "line": 148
  },
- "geth:triedb/pathdb/config.go@defaultBufferSize = 64 * 1024 * 1024": {
-  "line": 45
+ "geth:trie/secure_trie.go@func (t *StateTrie) UpdateStorage(_ common.Address, key, value []byte) error {": {
+  "line": 200
  },
- "geth:triedb/pathdb/config.go@maxDiffLayers = 128": {
-  "line": 70
+ "geth:trie/trie.go@child, err := t.resolveAndTrack(n, key[:pos])": {
+  "line": 215
+ },
+ "geth:trie/trie.go@func (t *Trie) hashRoot() []byte {": {
+  "line": 858
+ },
+ "geth:triedb/pathdb/buffer.go@func (b *buffer) flush(root common.Hash, db ethdb.KeyValueStore, syncHistory func() error, progress []byte, nodesCache, statesCache *fastcache.Cache, id uint64, postFlush func()) {": {
+  "line": 135
+ },
+ "geth:triedb/pathdb/buffer.go@func (b *buffer) full() bool {": {
+  "line": 124
+ },
+ "geth:triedb/pathdb/buffer.go@func (b *buffer) storage(addrHash common.Hash, storageHash common.Hash) ([]byte, bool) {": {
+  "line": 73
+ },
+ "geth:triedb/pathdb/database.go@if err := db.tree.add(root, parentRoot, block, nodesWithOrigins, states); err != nil {": {
+  "line": 326
  },
  "geth:triedb/pathdb/database.go@return db.tree.cap(root, maxDiffLayers)": {
   "line": 334
  },
- "geth:triedb/pathdb/disklayer.go@// Construct and store the histories first. If crash happens after storing": {
-  "line": 447
+ "geth:triedb/pathdb/difflayer.go@func (dl *diffLayer) storage(accountHash, storageHash common.Hash, depth int) ([]byte, error) {": {
+  "line": 130
  },
- "geth:triedb/pathdb/disklayer.go@blob := rawdb.ReadAccountSnapshot(dl.db.diskdb, hash)": {
-  "line": 222
+ "geth:triedb/pathdb/difflayer.go@func newDiffLayer(parent layer, root common.Hash, id uint64, block uint64, nodes *nodeSetWithOrigin, states *StateSetWithOrigin) *diffLayer {": {
+  "line": 45
  },
- "geth:triedb/pathdb/disklayer.go@combined := dl.buffer.commit(bottom.nodes.nodeSet, bottom.states.stateSet)": {
-  "line": 489
+ "geth:triedb/pathdb/disklayer.go@dl.frozen.flush(bottom.root, dl.db.diskdb, dl.db.persistHistory, progress, dl.nodes, dl.states, bottom.stateID(), func() {": {
+  "line": 524
  },
- "geth:triedb/pathdb/disklayer.go@func (dl *diskLayer) account(": {
-  "line": 171
+ "geth:triedb/pathdb/disklayer.go@func (dl *diskLayer) commit(bottom *diffLayer, force bool) (*diskLayer, error) {": {
+  "line": 473
  },
- "geth:triedb/pathdb/disklayer.go@if blob, found := dl.states.HasGet(nil, hash[:]); found {": {
+ "geth:triedb/pathdb/disklayer.go@func (dl *diskLayer) storage(accountHash, storageHash common.Hash, depth int) ([]byte, error) {": {
+  "line": 247
+ },
+ "geth:triedb/pathdb/layertree.go@newBase, err = parent.persist(false)": {
+  "line": 260
+ },
+ "geth:triedb/pathdb/layertree.go@tree.lookup.addLayer(l)": {
+  "line": 179
+ },
+ "geth:triedb/pathdb/lookup.go@func (l *lookup) storageTip(accountHash common.Hash, slotHash common.Hash, stateID common.Hash, base common.Hash) (common.Hash, bool) {": {
+  "line": 149
+ },
+ "nethermind:src/Nethermind/Nethermind.Evm/Instructions/EvmInstructions.Storage.cs@internal static EvmExceptionType InstructionSLoad<": {
+  "line": 709
+ },
+ "nethermind:src/Nethermind/Nethermind.Evm/Instructions/EvmInstructions.Storage.cs@internal static EvmExceptionType InstructionSStoreMetered<": {
+  "line": 467
+ },
+ "nethermind:src/Nethermind/Nethermind.State.Flat/FlatDbManager.cs@private async Task PersistIfNeeded(StateId latestSnapshot)": {
+  "line": 182
+ },
+ "nethermind:src/Nethermind/Nethermind.State.Flat/FlatDbManager.cs@public void AddSnapshot(Snapshot snapshot, TransientResource transientResource)": {
+  "line": 413
+ },
+ "nethermind:src/Nethermind/Nethermind.State.Flat/Persistence/BaseFlatPersistence.cs@private int GetStorageBuffer(ReadOnlySpan<byte> key, Span<byte> outBuffer) => storage.Get(key, outBuffer);": {
+  "line": 178
+ },
+ "nethermind:src/Nethermind/Nethermind.State.Flat/Persistence/BaseFlatPersistence.cs@public bool TryGetStorage(in ValueHash256 address, in ValueHash256 slot, ref UInt256 outValue)": {
+  "line": 157
+ },
+ "nethermind:src/Nethermind/Nethermind.State.Flat/Persistence/BaseFlatPersistence.cs@public void SetStorage(in ValueHash256 addrHash, in ValueHash256 slotHash, in UInt256? slot)": {
+  "line": 307
+ },
+ "nethermind:src/Nethermind/Nethermind.State.Flat/Persistence/BasePersistence.cs@StorageTree.ComputeKeyWithLookup(slot, ref slotHash);": {
+  "line": 427
+ },
+ "nethermind:src/Nethermind/Nethermind.State.Flat/Persistence/CarryForwardCachingPersistence.cs@public bool TryGetSlot(Address address, in UInt256 slot, ref UInt256 outValue)": {
+  "line": 271
+ },
+ "nethermind:src/Nethermind/Nethermind.State.Flat/Persistence/RocksDbPersistence.cs@public IPersistence.IWriteBatch CreateWriteBatch(in StateId from, in StateId to, WriteFlags flags)": {
+  "line": 58
+ },
+ "nethermind:src/Nethermind/Nethermind.State.Flat/PersistenceManager.cs@DetermineSnapshotAction(StateId latestSnapshot)": {
+  "line": 116
+ },
+ "nethermind:src/Nethermind/Nethermind.State.Flat/PersistenceManager.cs@internal void PersistSnapshot(Snapshot snapshot)": {
+  "line": 547
+ },
+ "nethermind:src/Nethermind/Nethermind.State.Flat/PersistenceManager.cs@public async Task AddToPersistence(StateId latestSnapshot)": {
+  "line": 283
+ },
+ "nethermind:src/Nethermind/Nethermind.State.Flat/ReadOnlySnapshotBundle.cs@public void GetSlot(int selfDestructStateIdx, HashedKey<(Address, UInt256)> key, out UInt256? value)": {
+  "line": 121
+ },
+ "nethermind:src/Nethermind/Nethermind.State.Flat/ScopeProvider/FlatStorageTree.cs@public void Get(in UInt256 index, out UInt256 value)": {
+  "line": 85
+ },
+ "nethermind:src/Nethermind/Nethermind.State.Flat/ScopeProvider/FlatWorldStateScope.cs@public void Commit(ulong blockNumber)": {
+  "line": 532
+ },
+ "nethermind:src/Nethermind/Nethermind.State.Flat/ScopeProvider/FlatWorldStateScope.cs@scope.StateTree.SetAccounts(_dirtyAccounts);": {
+  "line": 690
+ },
+ "nethermind:src/Nethermind/Nethermind.State.Flat/Snapshot.cs@public bool TryGetStorage(HashedKey<(Address, UInt256)> key, out UInt256? value)": {
+  "line": 110
+ },
+ "nethermind:src/Nethermind/Nethermind.State.Flat/SnapshotBundle.cs@public (Snapshot?, TransientResource?) CollectAndApplySnapshot(StateId from, StateId to, bool returnSnapshot = true)": {
+  "line": 602
+ },
+ "nethermind:src/Nethermind/Nethermind.State.Flat/SnapshotBundle.cs@public void GetSlot(Address address, in UInt256 index, int selfDestructStateIdx, out UInt256? value)": {
+  "line": 135
+ },
+ "nethermind:src/Nethermind/Nethermind.State.Flat/SnapshotCompactor.cs@public bool DoCompactSnapshot(in StateId stateId)": {
+  "line": 30
+ },
+ "nethermind:src/Nethermind/Nethermind.State.Flat/SnapshotRepository.cs@public bool TryAdd(Snapshot snapshot, SnapshotTier tier)": {
+  "line": 201
+ },
+ "nethermind:src/Nethermind/Nethermind.State/PartialStorageProviderBase.cs@protected bool TryGetCachedValue(in StorageCell storageCell, out UInt256 value)": {
+  "line": 170
+ },
+ "nethermind:src/Nethermind/Nethermind.State/PartialStorageProviderBase.cs@protected void PushUpdate(in StorageCell cell, in UInt256 value, ref HeadChange head, bool exists)": {
   "line": 208
  },
- "geth:triedb/pathdb/layertree.go@func (tree *layerTree) lookupAccount(": {
-  "line": 317
- },
- "nethermind:src/Nethermind/Nethermind.Consensus/Processing/BlockCachePreWarmer.cs@public sealed class BlockCachePreWarmer": {
-  "line": 38
- },
- "nethermind:src/Nethermind/Nethermind.Consensus/Processing/BlockProcessor.cs@_stateProvider.RecalculateStateRoot();": {
-  "line": 339
- },
- "nethermind:src/Nethermind/Nethermind.Db/DbNames.cs@public const string Flat = \"flat\";": {
-  "line": 10
- },
- "nethermind:src/Nethermind/Nethermind.Db/FlatDbConfig.cs@public bool HistoryEnabled { get; set; } = false;": {
-  "line": 12
- },
- "nethermind:src/Nethermind/Nethermind.Db/FlatDbConfig.cs@public ulong CompactSize { get; set; } = 32;": {
-  "line": 46
- },
- "nethermind:src/Nethermind/Nethermind.Db/FlatDbConfig.cs@public ulong LongFinalityMaxReorgDepth { get; set; } = 90000;": {
-  "line": 59
- },
- "nethermind:src/Nethermind/Nethermind.Db/FlatDbConfig.cs@public ulong MinReorgDepth { get; set; } = 128;": {
+ "nethermind:src/Nethermind/Nethermind.State/PartialStorageProviderBase.cs@public int TakeSnapshot(bool newTransactionStart)": {
   "line": 50
  },
- "nethermind:src/Nethermind/Nethermind.Db/IFlatDbConfig.cs@A node that already has a patricia-trie state DB keeps using it regardless of this setting": {
-  "line": 19
- },
- "nethermind:src/Nethermind/Nethermind.JsonRpc/Modules/Eth/EthRpcModule.cs@public Task<ResultWrapper<UInt256?>> eth_getBalance(": {
-  "line": 188
- },
- "nethermind:src/Nethermind/Nethermind.State.Flat/FlatDbColumns.cs@public enum FlatHistoryColumns": {
-  "line": 17
- },
- "nethermind:src/Nethermind/Nethermind.State.Flat/FlatStateReader.cs@using ReadOnlySnapshotBundle reader = GatherForRead(baseBlock);": {
-  "line": 25
- },
- "nethermind:src/Nethermind/Nethermind.State.Flat/PersistedSnapshots/PersistedSnapshot.cs@A persisted snapshot backed by a single-level": {
-  "line": 23
- },
- "nethermind:src/Nethermind/Nethermind.State.Flat/Persistence/BaseFlatPersistence.cs@// <4-byte-address><32-byte-slot><16-byte-address>": {
-  "line": 77
- },
- "nethermind:src/Nethermind/Nethermind.State.Flat/Persistence/BaseFlatPersistence.cs@State: Account data keyed by truncated address hash (20 bytes)": {
-  "line": 18
- },
- "nethermind:src/Nethermind/Nethermind.State.Flat/Persistence/BaseTriePersistence.cs@exploits the fact that a vast majority of the key's TreePath have a length less than 15": {
-  "line": 13
- },
- "nethermind:src/Nethermind/Nethermind.State.Flat/Persistence/RocksDbPersistence.cs@IColumnsWriteBatch<FlatDbColumns> batch = db.StartWriteBatch();": {
+ "nethermind:src/Nethermind/Nethermind.State/PartialStorageProviderBase.cs@public void Restore(int snapshot)": {
   "line": 68
  },
- "nethermind:src/Nethermind/Nethermind.State.Flat/PersistenceManager.cs@// ---- Phase 1: persistence to RocksDB ----": {
-  "line": 131
+ "nethermind:src/Nethermind/Nethermind.State/PersistentStorageProvider.cs@protected override void GetCurrentValue(in StorageCell storageCell, out UInt256 value)": {
+  "line": 197
  },
- "nethermind:src/Nethermind/Nethermind.State.Flat/PersistenceManager.cs@// ---- Phase 2: conversion to the persisted-snapshot tier ----": {
-  "line": 176
+ "nethermind:src/Nethermind/Nethermind.State/PersistentStorageProvider.cs@public (int writes, int skipped) ProcessStorageChanges(IWorldStateScopeProvider.IStorageWriteBatch storageWriteBatch)": {
+  "line": 1576
  },
- "nethermind:src/Nethermind/Nethermind.State.Flat/ReadOnlySnapshotBundle.cs@Account? account = persistenceReader.GetAccount(address);": {
-  "line": 93
+ "nethermind:src/Nethermind/Nethermind.State/PersistentStorageProvider.cs@public override void Set(in StorageCell storageCell, in UInt256 newValue)": {
+  "line": 142
  },
- "nethermind:src/Nethermind/Nethermind.State.Flat/ReadOnlySnapshotBundle.cs@for (int i = snapshots.Count - 1; i >= 0; i--)": {
-  "line": 80
+ "nethermind:src/Nethermind/Nethermind.State/PersistentStorageProvider.cs@public void LoadFromTree(in StorageCell storageCell, out UInt256 value)": {
+  "line": 1529
  },
- "nethermind:src/Nethermind/Nethermind.State.Flat/ReadOnlySnapshotBundle.cs@persistedSnapshots.TryGetAccount(address, out Account? persistedAccount)": {
-  "line": 89
+ "nethermind:src/Nethermind/Nethermind.State/PersistentStorageProvider.cs@public void LoadFromTreeStorage(in StorageCell storageCell, out UInt256 value)": {
+  "line": 1568
  },
- "nethermind:src/Nethermind/Nethermind.State.Flat/ScopeProvider/FlatWorldStateScope.cs@(Snapshot? newSnapshot, TransientResource? cachedResource) = _snapshotBundle.CollectAndApplySnapshot(_currentStateId, newStateId, shouldAddSnapshot);": {
-  "line": 550
+ "nethermind:src/Nethermind/Nethermind.State/StateProvider.cs@public void RecalculateStateRoot()": {
+  "line": 86
  },
- "nethermind:src/Nethermind/Nethermind.State.Flat/ScopeProvider/FlatWorldStateScope.cs@StateTree tree = new(new StateTrieStoreAdapter(_snapshotBundle), _logManager)": {
-  "line": 210
+ "nethermind:src/Nethermind/Nethermind.State/TrieStoreScopeProvider.cs@storageTree.BulkSet(asRef);": {
+  "line": 516
  },
- "nethermind:src/Nethermind/Nethermind.State.Flat/ScopeProvider/FlatWorldStateScope.cs@if (_configuration.VerifyWithTrie && !_trieless)": {
-  "line": 233
+ "nethermind:src/Nethermind/Nethermind.State/TrieStoreScopeProvider.cs@storageTree.UpdateRootHash(_writes > minWritesToHashInParallel);": {
+  "line": 527
  },
- "nethermind:src/Nethermind/Nethermind.State.Flat/Snapshot.cs@Snapshot are written keys between state From to state To.": {
-  "line": 20
+ "nethermind:src/Nethermind/Nethermind.State/WorldState.cs@public void CommitTree(ulong blockNumber)": {
+  "line": 261
  },
- "nethermind:src/Nethermind/Nethermind.State.Flat/SnapshotBundle.cs@A mutable bundle wrapping a": {
-  "line": 15
+ "nethermind:src/Nethermind/Nethermind.State/WorldState.cs@public void Get(in StorageCell storageCell, out UInt256 value)": {
+  "line": 116
  },
- "nethermind:src/Nethermind/Nethermind.State/PersistentStorageProvider.std.cs@// Schedule larger changes first to help balance the work": {
-  "line": 51
+ "nethermind:src/Nethermind/Nethermind.State/WorldState.cs@public void Set(in StorageCell storageCell, in UInt256 newValue)": {
+  "line": 121
  },
- "nethermind:src/Nethermind/Nethermind.Trie/DirtyNodeHasher.cs@/// Hashes a trie's dirty nodes one path length at a time, deepest first, so that nodes which": {
-  "line": 22
+ "nethermind:src/Nethermind/Nethermind.Trie/DirtyNodeHasher.cs@internal static bool HashBelowRoot(TrieNode root, ITrieNodeResolver resolver, ICappedArrayPool? pool, bool canBeParallel,": {
+  "line": 74
  },
- "nethermind:src/Nethermind/Nethermind.Trie/PatriciaTree.BulkSet.cs@public const int MinEntriesToParallelizeThreshold = 128;": {
-  "line": 16
+ "nimbus:execution_chain/core/chain/forked_chain.nim@func calculateNewBase(": {
+  "line": 161
  },
- "nimbus:execution_chain/conf.nim@defaultParallelStateRootComputation* = false": {
-  "line": 55
+ "nimbus:execution_chain/core/chain/forked_chain.nim@proc appendBlock(c: ForkedChainRef,": {
+  "line": 85
  },
- "nimbus:execution_chain/core/chain/forked_chain.nim@# so we can answer state queries about history that deep.": {
-  "line": 180
+ "nimbus:execution_chain/core/chain/forked_chain.nim@proc updateBase(c: ForkedChainRef, base: BlockRef): uint =": {
+  "line": 330
  },
- "nimbus:execution_chain/core/chain/forked_chain.nim@BaseDistance = 128'u64": {
-  "line": 70
+ "nimbus:execution_chain/core/chain/forked_chain.nim@txFrame = parentFrame.txFrameBegin(moveParentHashKeys)": {
+  "line": 542
+ },
+ "nimbus:execution_chain/core/chain/forked_chain.nim@txFrame.checkpoint(blk.header.number, skipSnapshot = false)": {
+  "line": 578
  },
  "nimbus:execution_chain/core/executor/process_block.nim@let stateRoot = vmState.ledger.getStateRoot()": {
   "line": 301
  },
- "nimbus:execution_chain/db/aristo/aristo_desc.nim@accLeaves*: ConcurrentLruCache[Hash32, CachedAccLeaf]": {
-  "line": 134
+ "nimbus:execution_chain/core/executor/process_transaction.nim@vmState.ledger.persist(clearEmptyAccount = vmState.hardFork >= Spurious)": {
+  "line": 180
  },
- "nimbus:execution_chain/db/aristo/aristo_desc/desc_identifiers.nim@RootedVertexID* = tuple[root, vid: VertexID]": {
-  "line": 51
- },
- "nimbus:execution_chain/db/aristo/aristo_init/rocks_db/rdb_put.nim@dsc.put(rvid.blobify().data(), vtxBuf.data(), rdb.vtxCol.handle()).isOkOr:": {
-  "line": 95
- },
- "nimbus:execution_chain/db/aristo/aristo_init/rocks_db/rdb_put.nim@vtx.blobifyTo(key, vtxBuf)": {
-  "line": 93
- },
- "nimbus:execution_chain/db/core_db/backend/aristo_rocksdb.nim@@[($AristoCFs.VtxCF, acfOpts)] & KvtCFs.items().toSeq().mapIt(($it, kcfOpts))": {
-  "line": 197
- },
- "nimbus:execution_chain/rpc/server_api.nim@return err(\"Historical data not available\")": {
-  "line": 112
- },
- "reth:crates/chain-state/src/in_memory.rs@/// This tracks blocks and their state that haven't been persisted to disk yet but are part of the": {
-  "line": 42
- },
- "reth:crates/engine/execution-cache/src/lib.rs@Cross-block execution cache for payload processing.": {
-  "line": 1
- },
- "reth:crates/engine/primitives/src/config.rs@/// The state root task requires at least 5 parallel threads, see": {
-  "line": 644
- },
- "reth:crates/engine/primitives/src/config.rs@pub const DEFAULT_MEMORY_BLOCK_BUFFER_TARGET: u64 = 5;": {
-  "line": 17
- },
- "reth:crates/engine/primitives/src/config.rs@pub const DEFAULT_PERSISTENCE_THRESHOLD: u64 = 50;": {
-  "line": 7
- },
- "reth:crates/engine/primitives/src/config.rs@pub const DEFAULT_STATE_ROOT_TASK_TIMEOUT: Duration = Duration::from_secs(1);": {
-  "line": 56
- },
- "reth:crates/engine/tree/src/persistence.rs@/// This should be spawned in its own thread with [`std::thread::spawn`], since this performs": {
-  "line": 41
- },
- "reth:crates/engine/tree/src/tree/state_root_strategy/mod.rs@\"State root task timed out, racing serial fallback\"": {
-  "line": 1203
- },
- "reth:crates/engine/tree/src/tree/state_root_strategy/mod.rs@//! - On the serial execution path, per-transaction `StateUpdate`s arrive through the execution": {
-  "line": 31
- },
- "reth:crates/node/core/src/args/pruning.rs@account_history: Some(PruneMode::Distance(MINIMUM_UNWIND_SAFE_DISTANCE)),": {
-  "line": 74
- },
- "reth:crates/prune/types/src/target.rs@pub const MINIMUM_UNWIND_SAFE_DISTANCE: u64 = 32 * 2 + 10_000;": {
-  "line": 12
- },
- "reth:crates/rpc/rpc-eth-api/src/helpers/state.rs@self.spawn_blocking_io_with_state(block_id.unwrap_or_default(), ": {
-  "line": 84
- },
- "reth:crates/storage/db-api/src/models/metadata.rs@/// - Account and storage changesets in static files": {
-  "line": 23
- },
- "reth:crates/storage/db-api/src/models/metadata.rs@pub const fn use_hashed_state(&self) -> bool": {
-  "line": 86
- },
- "reth:crates/storage/db-api/src/tables/mod.rs@/// Stores the current state's Merkle Patricia Tree.": {
-  "line": 493
- },
- "reth:crates/storage/db-api/src/tables/mod.rs@table AccountChangeSets {": {
-  "line": 459
- },
- "reth:crates/storage/db-api/src/tables/mod.rs@table AccountsHistory {": {
-  "line": 431
- },
- "reth:crates/storage/db-api/src/tables/mod.rs@table HashedStorages {": {
-  "line": 487
- },
- "reth:crates/storage/db-api/src/tables/mod.rs@type Value = BranchNodeCompact;": {
-  "line": 496
- },
- "reth:crates/storage/provider/src/providers/blockchain_provider.rs@if let Some(state) = self.canonical_in_memory_state.state_by_hash(hash) {": {
-  "line": 846
- },
- "reth:crates/storage/provider/src/providers/database/provider.rs@// Write all hashed state and trie updates in single batches.": {
-  "line": 732
- },
- "reth:crates/storage/provider/src/providers/database/provider.rs@// Write to all backends in parallel.": {
-  "line": 626
- },
- "reth:crates/storage/storage-overlay/src/provider.rs@.get_by_encoded_key::<tables::HashedAccounts>(&hashed_address)": {
-  "line": 535
- },
- "reth:crates/storage/storage-overlay/src/provider.rs@HistoryInfo::InChangeset(changeset_block_number) => self": {
-  "line": 508
- },
- "reth:crates/storage/storage-overlay/src/provider.rs@if let Some(account) = overlay.accounts().get(address) {": {
-  "line": 498
- },
- "reth:crates/trie/sparse/src/arena/mod.rs@///   the upper arena. Each subtrie owns its own arena, enabling lock-free parallel mutation.": {
-  "line": 564
- },
- "reth:crates/trie/sparse/src/arena/mod.rs@/// Nodes are lazily revealed from proof data via [`SparseTrie::reveal_nodes`]. Each node is": {
+ "nimbus:execution_chain/db/aristo/aristo_compute.nim@let brKey = rlpEncodeBranch(vtx, branchSubKey()).digestTo(HashKey)": {
   "line": 573
  },
- "reth:crates/trie/sparse/src/arena/mod.rs@const UPPER_TRIE_MAX_DEPTH: usize = 2;": {
-  "line": 31
+ "nimbus:execution_chain/db/aristo/aristo_compute.nim@proc computeStateRoot*(": {
+  "line": 665
  },
- "reth:crates/trie/trie/src/trie.rs@pub hashed_cursor_factory: H,": {
-  "line": 36
+ "nimbus:execution_chain/db/aristo/aristo_compute.nim@proc putKeyAtLevel(": {
+  "line": 111
+ },
+ "nimbus:execution_chain/db/aristo/aristo_desc.nim@stoLeaves*: ConcurrentLruCache[Hash32, CachedStoLeaf]": {
+  "line": 142
+ },
+ "nimbus:execution_chain/db/aristo/aristo_fetch.nim@proc fetchSlot*(": {
+  "line": 329
+ },
+ "nimbus:execution_chain/db/aristo/aristo_fetch.nim@proc fetchStateRoot*(": {
+  "line": 303
+ },
+ "nimbus:execution_chain/db/aristo/aristo_fetch.nim@proc retrieveLeaf(": {
+  "line": 26
+ },
+ "nimbus:execution_chain/db/aristo/aristo_fetch.nim@proc retrieveStatic[LeafType](": {
+  "line": 79
+ },
+ "nimbus:execution_chain/db/aristo/aristo_get.nim@proc getVtxBe*(": {
+  "line": 30
+ },
+ "nimbus:execution_chain/db/aristo/aristo_get.nim@proc getVtxRc*(": {
+  "line": 64
+ },
+ "nimbus:execution_chain/db/aristo/aristo_init/rocks_db/rdb_desc.nim@VtxCF = \"AriVtx\"": {
+  "line": 73
+ },
+ "nimbus:execution_chain/db/aristo/aristo_init/rocks_db/rdb_get.nim@proc getVtx*(": {
+  "line": 299
+ },
+ "nimbus:execution_chain/db/aristo/aristo_init/rocks_db/rdb_get.nim@rdb.rdBranchLru.get(rvid)": {
+  "line": 308
+ },
+ "nimbus:execution_chain/db/aristo/aristo_init/rocks_db/rdb_put.nim@proc commit*(rdb: var RdbInst, session: SharedWriteBatchRef)": {
+  "line": 57
+ },
+ "nimbus:execution_chain/db/aristo/aristo_init/rocks_db/rdb_put.nim@proc putVtx*(": {
+  "line": 86
+ },
+ "nimbus:execution_chain/db/aristo/aristo_layers.nim@func layersGetStoLeaf*(db: AristoTxRef; mixPath: Hash32): Opt[StoLeafRef] =": {
+  "line": 73
+ },
+ "nimbus:execution_chain/db/aristo/aristo_merge.nim@proc mergeSlot*(": {
+  "line": 286
+ },
+ "nimbus:execution_chain/db/aristo/aristo_tx_frame.nim@proc persist*(db: AristoDbRef, batch: PutHdlRef, txFrame: AristoTxRef) =": {
+  "line": 165
+ },
+ "nimbus:execution_chain/db/aristo/aristo_vid.nim@proc staticVid*(path: NibblesBuf, level: int): VertexID =": {
+  "line": 24
+ },
+ "nimbus:execution_chain/db/core_db/backend/rocksdb_desc.nim@?rdb.db.write(session.batch)": {
+  "line": 107
+ },
+ "nimbus:execution_chain/db/core_db/base.nim@proc fetchSlot*(": {
+  "line": 399
+ },
+ "nimbus:execution_chain/db/ledger.nim@proc commit*": {
+  "line": 548
+ },
+ "nimbus:execution_chain/db/ledger.nim@proc getAccount(": {
+  "line": 201
+ },
+ "nimbus:execution_chain/db/ledger.nim@proc getStateRoot*(ledger: LedgerRef): Hash32 =": {
+  "line": 519
+ },
+ "nimbus:execution_chain/db/ledger.nim@proc getStorage*(ledger: LedgerRef, address: Address, slot: UInt256): UInt256 =": {
+  "line": 708
+ },
+ "nimbus:execution_chain/db/ledger.nim@proc makeDirty(": {
+  "line": 474
+ },
+ "nimbus:execution_chain/db/ledger.nim@proc originalStorageValue(": {
+  "line": 309
+ },
+ "nimbus:execution_chain/db/ledger.nim@proc persistStorage(": {
+  "line": 422
+ },
+ "nimbus:execution_chain/db/ledger.nim@proc rollback*": {
+  "line": 539
+ },
+ "nimbus:execution_chain/db/ledger.nim@proc setStorage*(ledger: LedgerRef, address: Address, slot, value: UInt256) =": {
+  "line": 826
+ },
+ "nimbus:execution_chain/db/ledger.nim@proc storageValue(": {
+  "line": 335
+ },
+ "nimbus:execution_chain/db/ledger.nim@template fetchSlotChecked(ledger: LedgerRef, accPath: Hash32, slotKey: Hash32): UInt256 =": {
+  "line": 295
+ },
+ "nimbus:execution_chain/evm/computation.nim@proc beginSavePoint*(c: Computation) =": {
+  "line": 184
+ },
+ "nimbus:execution_chain/evm/computation.nim@proc rollback*(c: Computation) =": {
+  "line": 207
+ },
+ "nimbus:execution_chain/evm/computation.nim@template getStorage*(c: Computation, slot: UInt256): UInt256 =": {
+  "line": 102
+ },
+ "nimbus:execution_chain/evm/interpreter/op_handlers/oph_memory.nim@proc sloadEIP2929Op(": {
+  "line": 145
+ },
+ "nimbus:execution_chain/evm/interpreter/op_handlers/oph_memory.nim@proc sstoreEIP2929Op(": {
+  "line": 196
+ },
+ "nimbus:execution_chain/evm/interpreter/op_handlers/oph_memory.nim@proc sstoreNetGasMeteringImpl(c: Computation;": {
+  "line": 51
+ },
+ "reth:crates/chain-state/src/in_memory.rs@fn update_blocks<I, R>(&self, new_blocks: I, reorged: R)": {
+  "line": 263
+ },
+ "reth:crates/engine/execution-cache/src/cached_state.rs@fn storage(": {
+  "line": 877
+ },
+ "reth:crates/engine/execution-cache/src/cached_state.rs@pub fn get_or_try_insert_storage_with<E>(": {
+  "line": 1060
+ },
+ "reth:crates/engine/tree/src/persistence.rs@fn on_save_blocks(": {
+  "line": 163
+ },
+ "reth:crates/engine/tree/src/tree/mod.rs@fn get_save_blocks_input(&self, target: PersistTarget) -> Option<SaveBlocksInput<N>> {": {
+  "line": 2233
+ },
+ "reth:crates/engine/tree/src/tree/payload_validator.rs@fn spawn_deferred_trie_task(": {
+  "line": 1525
+ },
+ "reth:crates/engine/tree/src/tree/state.rs@pub fn insert_executed(&mut self, executed: ExecutedBlock<N>) {": {
+  "line": 115
+ },
+ "reth:crates/engine/tree/src/tree/state_root_strategy/mod.rs@provider.state_root_with_updates(hashed_state.get().as_ref().clone())?;": {
+  "line": 1068
+ },
+ "reth:crates/engine/tree/src/tree/state_root_strategy/sparse_trie.rs@fn apply_new_updates(&mut self) -> SparseTrieResult<()> {": {
+  "line": 752
+ },
+ "reth:crates/engine/tree/src/tree/state_root_strategy/sparse_trie.rs@fn on_hashed_state_update(&mut self, hashed_state_update: HashedPostState) {": {
+  "line": 643
+ },
+ "reth:crates/engine/tree/src/tree/state_root_strategy/sparse_trie.rs@match self.trie.root_with_updates(self.new_epoch) {": {
+  "line": 476
+ },
+ "reth:crates/evm/evm/src/database.rs@fn get_storage(&mut self, address: &Address, key: &Word) -> Result<Word, Self::Error> {": {
+  "line": 74
+ },
+ "reth:crates/storage/provider/src/providers/database/provider.rs@fn write_hashed_state(&self, hashed_state: &HashedPostStateSorted) -> ProviderResult<()> {": {
+  "line": 2831
+ },
+ "reth:crates/storage/provider/src/providers/database/provider.rs@fn write_state<'a>(": {
+  "line": 2569
+ },
+ "reth:crates/storage/provider/src/providers/database/provider.rs@fn write_trie_updates_sorted(&self, trie_updates: &TrieUpdatesSorted) -> ProviderResult<usize> {": {
+  "line": 3270
+ },
+ "reth:crates/storage/provider/src/providers/database/provider.rs@pub fn save_blocks(&self, input: &SaveBlocksInput<N::Primitives>) -> ProviderResult<()> {": {
+  "line": 537
+ },
+ "reth:crates/storage/storage-overlay/src/builder.rs@pub(crate) fn storage_value(&self, address: Address, slot: U256) -> Option<U256> {": {
+  "line": 100
+ },
+ "reth:crates/storage/storage-overlay/src/manager.rs@pub fn insert_block(&self, block: ExecutedBlock<N>) {": {
+  "line": 287
+ },
+ "reth:crates/storage/storage-overlay/src/provider.rs@.seek_by_key_subkey(hashed_address, hashed_slot)?": {
+  "line": 952
+ },
+ "reth:crates/storage/storage-overlay/src/provider.rs@fn storage(": {
+  "line": 901
+ },
+ "reth:crates/storage/storage-overlay/src/provider.rs@fn storage_from_db(": {
+  "line": 941
+ },
+ "reth:crates/trie/sparse/src/state.rs@pub fn root_with_updates(": {
+  "line": 404
+ },
+ "reth:crates/trie/sparse/src/trie.rs@pub fn update_leaves(": {
+  "line": 226
+ },
+ "rethevm:crates/evm2/src/block/state.rs@pub fn into_bundle(self) -> BundleState {": {
+  "line": 159
+ },
+ "rethevm:crates/evm2/src/evm/db/cache.rs@fn get_storage(&mut self, address: &Address, key: &Word) -> DbResult<Word> {": {
+  "line": 383
+ },
+ "rethevm:crates/evm2/src/evm/mod.rs@fn sload(": {
+  "line": 1997
+ },
+ "rethevm:crates/evm2/src/evm/mod.rs@fn sstore(": {
+  "line": 2022
+ },
+ "rethevm:crates/evm2/src/evm/state/mod.rs@fn read_unloaded_slot(": {
+  "line": 214
+ },
+ "rethevm:crates/evm2/src/evm/state/mod.rs@pub const fn checkpoint(&self) -> StateCheckpoint {": {
+  "line": 251
+ },
+ "rethevm:crates/evm2/src/evm/state/mod.rs@pub fn rollback(&mut self, checkpoint: StateCheckpoint, features: EvmFeatures) {": {
+  "line": 862
+ },
+ "rethevm:crates/evm2/src/evm/state/mod.rs@pub fn storage<'s>(&'s mut self, address: &'s Address) -> DbResult<StorageHandle<'s, 'a>> {": {
+  "line": 640
+ },
+ "rethevm:crates/evm2/src/evm/state/storage.rs@fn into_slot_inner<const WARM: bool>(": {
+  "line": 197
+ },
+ "rethevm:crates/evm2/src/evm/state/storage.rs@pub fn into_slot_with_skip_and_warm(": {
+  "line": 188
+ },
+ "rethevm:crates/evm2/src/evm/state/storage.rs@pub fn set(&mut self, value: Word) {": {
+  "line": 346
+ },
+ "rethevm:crates/evm2/src/evm/state/storage.rs@pub fn write(&mut self, value: Word) -> (Word, Word) {": {
+  "line": 364
+ },
+ "rethevm:crates/evm2/src/interpreter/instructions/host.rs@pub fn sload(cx: _, [key]: [Word]) -> Result<out> {": {
+  "line": 15
+ },
+ "rethevm:crates/evm2/src/interpreter/instructions/host.rs@pub fn sstore(cx: _, [key, value]: [Word]) -> Result {": {
+  "line": 35
+ },
+ "rethevm:crates/evm2/src/interpreter/instructions/host.rs@pub fn sstore_with<T: EvmTypesHost>(": {
+  "line": 50
  }
 }

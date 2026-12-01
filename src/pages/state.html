@@ -1,4 +1,4 @@
-<!-- {"title":"State & Storage: a guided walk through seven Ethereum execution clients","description":"Walk through how Geth, Nethermind, Besu, Erigon, Reth, ethrex and Nimbus store state: two copies, the trie, a read, a write, keys, the state root, old state. Set a client, press play, step through. Every claim linked to pinned source.","nav":"State & Storage","order":2,"clients":true,"deck":true} -->
+<!-- {"title":"State & Storage: SLOAD and SSTORE traced through seven Ethereum execution clients","description":"The path a storage slot takes in Geth, Nethermind, Besu, Erigon, Reth, ethrex and Nimbus: from SLOAD and SSTORE through this block's memory, the cross-block cache and the database, then through the state root to disk. Pick two clients, press play, step through. Every symbol links to pinned source.","nav":"State & Storage","order":2,"deck":true} -->
 <main class="deck" data-section="">
   <header class="deck-hd">
     <h1>State &amp; Storage <small>component 01 of 08</small></h1>
@@ -6,21 +6,14 @@
   </header>
   <ol class="strip" aria-label="Steps">{{track}}</ol>
   <div class="stage">
-    <figure class="fig" data-fig="copies"></figure>
-    <figure class="fig" data-fig="trie"></figure>
-    <figure class="fig" data-fig="read"></figure>
-    <figure class="fig" data-fig="write"></figure>
-    <figure class="fig" data-fig="keys"></figure>
-    <figure class="fig" data-fig="root"></figure>
-    <figure class="fig" data-fig="history"></figure>
-    <figure class="fig" data-fig="bets"></figure>
+    <figure class="fig" data-fig="path"></figure>
   </div>
   <div class="transport">
     <button class="btn" type="button" data-role="prev" aria-label="previous step">‹ prev</button>
     <button class="btn" type="button" data-role="play" aria-pressed="false">▶ play</button>
     <button class="btn" type="button" data-role="next" aria-label="next step">next ›</button>
     <div class="bar"><i></i></div>
-    <output class="pos" data-role="pos">1 / 26</output>
+    <output class="pos" data-role="pos">1 / 12</output>
     <details class="pins"><summary>pinned releases</summary><div>{{pins}}</div></details>
   </div>
   <script type="application/json" id="deck-data">{{deck}}</script>

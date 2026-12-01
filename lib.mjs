@@ -46,5 +46,5 @@ export function renderRef(r, lock) {
   const base = dir ? r.path : r.path.split('/').pop();
   const label = r.label || (line ? `${base}:${line}` : base);
   const title = `${c.name} ${c.tag} · ${r.path}${line ? ` line ${line}` : ''}`;
-  return `<a class="src src-${r.client}" href="${esc(url)}" title="${esc(title)}">${esc(label)}</a>`;
+  return `<a class="src src-${r.client}" href="${esc(url)}" title="${esc(title)}">${esc(label).replace(/_/g, '_<wbr>').replace(/([a-z0-9])([A-Z])/g, '$1<wbr>$2')}</a>`;
 }
