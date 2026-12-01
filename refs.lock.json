@@ -1,10 +1,4 @@
 {
- "besu:app/src/main/java/org/hyperledger/besu/cli/BesuCommand.java@default: SNAP if a --network is supplied": {
-  "line": 464
- },
- "besu:app/src/main/java/org/hyperledger/besu/cli/options/storage/DataStorageOptions.java@private DataStorageFormat dataStorageFormat = DataStorageFormat.BONSAI;": {
-  "line": 44
- },
  "besu:docs/trie/parallel-merkle-trie.md@**The Big Idea:** A branch node has 16 independent children.": {
   "line": 9
  },
@@ -76,15 +70,6 @@
  },
  "besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/worldstate/ExtraStorageConfiguration.java@long MINIMUM_TRIE_LOG_RETENTION_LIMIT = DEFAULT_MAX_LAYERS_TO_LOAD;": {
   "line": 35
- },
- "erigon:cmd/utils/flags.go@cfg.InternalCL = !ctx.Bool(ExternalConsensusFlag.Name)": {
-  "line": 2185
- },
- "erigon:db/agents.md@CommitmentDomain": {
-  "line": 50
- },
- "erigon:db/agents.md@Downloaded via BitTorrent with WebSeed fallback": {
-  "line": 67
  },
  "erigon:db/agents.md@Enables time-travel queries via `GetAsOf(txNum)`": {
   "line": 34
@@ -176,9 +161,6 @@
  "erigon:rpc/rpchelper/helper.go@return state.NewHistoryReaderV3(tx, txNum), nil": {
   "line": 197
  },
- "ethrex:cmd/ethrex/cli.rs@#[arg(long = \"syncmode\", default_value = \"snap\"": {
-  "line": 129
- },
  "ethrex:cmd/ethrex/cli.rs@It does not enable historical state queries (this is not an archive node).": {
   "line": 147
  },
@@ -269,9 +251,6 @@
  "geth:eth/api_backend.go@stateDb, err = b.eth.BlockChain().HistoricState(": {
   "line": 262
  },
- "geth:eth/ethconfig/config.go@SyncMode:                SnapSync,": {
-  "line": 55
- },
  "geth:internal/ethapi/api.go@func (api *BlockChainAPI) GetBalance(": {
   "line": 347
  },
@@ -320,9 +299,6 @@
  "nethermind:src/Nethermind/Nethermind.Db/DbNames.cs@public const string Flat = \"flat\";": {
   "line": 10
  },
- "nethermind:src/Nethermind/Nethermind.Db/FlatDbConfig.cs@public bool Enabled { get; set; } = true;": {
-  "line": 10
- },
  "nethermind:src/Nethermind/Nethermind.Db/FlatDbConfig.cs@public bool HistoryEnabled { get; set; } = false;": {
   "line": 12
  },
@@ -340,9 +316,6 @@
  },
  "nethermind:src/Nethermind/Nethermind.JsonRpc/Modules/Eth/EthRpcModule.cs@public Task<ResultWrapper<UInt256?>> eth_getBalance(": {
   "line": 188
- },
- "nethermind:src/Nethermind/Nethermind.Runner/configs/mainnet.json@\"SnapSync\": true": {
-  "line": 12
  },
  "nethermind:src/Nethermind/Nethermind.State.Flat/FlatDbColumns.cs@public enum FlatHistoryColumns": {
   "line": 17
@@ -407,9 +380,6 @@
  "nimbus:execution_chain/conf.nim@defaultParallelStateRootComputation* = false": {
   "line": 55
  },
- "nimbus:execution_chain/conf.nim@name: \"debug-snap-sync\" .}: bool": {
-  "line": 560
- },
  "nimbus:execution_chain/core/chain/forked_chain.nim@# so we can answer state queries about history that deep.": {
   "line": 180
  },
@@ -434,14 +404,8 @@
  "nimbus:execution_chain/db/core_db/backend/aristo_rocksdb.nim@@[($AristoCFs.VtxCF, acfOpts)] & KvtCFs.items().toSeq().mapIt(($it, kcfOpts))": {
   "line": 197
  },
- "nimbus:execution_chain/nimbus.nim@proc runBeaconNode(p: BeaconThreadConfig) {.thread.} =": {
-  "line": 262
- },
  "nimbus:execution_chain/rpc/server_api.nim@return err(\"Historical data not available\")": {
   "line": 112
- },
- "reth:Cargo.toml@evm2 = { git = \"https://github.com/alloy-rs/evm2\"": {
-  "line": 437
  },
  "reth:crates/chain-state/src/in_memory.rs@/// This tracks blocks and their state that haven't been persisted to disk yet but are part of the": {
   "line": 42
@@ -470,9 +434,6 @@
  "reth:crates/engine/tree/src/tree/state_root_strategy/mod.rs@//! - On the serial execution path, per-transaction `StateUpdate`s arrive through the execution": {
   "line": 31
  },
- "reth:crates/node/core/src/args/network.rs@#[arg(long = \"snap.v2\")]": {
-  "line": 246
- },
  "reth:crates/node/core/src/args/pruning.rs@account_history: Some(PruneMode::Distance(MINIMUM_UNWIND_SAFE_DISTANCE)),": {
   "line": 74
  },
@@ -484,9 +445,6 @@
  },
  "reth:crates/storage/db-api/src/models/metadata.rs@/// - Account and storage changesets in static files": {
   "line": 23
- },
- "reth:crates/storage/db-api/src/models/metadata.rs@pub const fn base() -> Self": {
-  "line": 32
  },
  "reth:crates/storage/db-api/src/models/metadata.rs@pub const fn use_hashed_state(&self) -> bool": {
   "line": 86

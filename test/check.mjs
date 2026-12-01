@@ -73,9 +73,10 @@ for (const [file, html] of Object.entries(outputs)) {
   const { keccak256, utf8, hexToBytes, bytesToHex } = await import('../src/assets/keccak.js');
   const vectors = [['', 'c5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470'],
     ['abc', '4e03657aea45a94fc7d47ba826c8d667c0d1e6e33a64a036ec44f58fa12d6c45'],
-    ['d8dA6BF26964aF9D7eEd9e03E53415D37aA96045', '06e120c2c3547c60ee47f712d32e5acf38b35d1cc62e23b055a69bb88284c281']];
+    ['d8dA6BF26964aF9D7eEd9e03E53415D37aA96045', '06e120c2c3547c60ee47f712d32e5acf38b35d1cc62e23b055a69bb88284c281'],
+    ['0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045', '06e120c2c3547c60ee47f712d32e5acf38b35d1cc62e23b055a69bb88284c281']];
   for (const [input, want] of vectors) {
-    const got = bytesToHex(keccak256(/^[0-9a-fA-F]{40}$/.test(input) ? hexToBytes(input) : utf8(input)));
+    const got = bytesToHex(keccak256(/^(0x)?[0-9a-fA-F]{40}$/.test(input) ? hexToBytes(input) : utf8(input)));
     if (got !== want) fail(`keccak256(${JSON.stringify(input)}) = ${got}`);
   }
   if (bytesToHex(keccak256(new Uint8Array(32))) !== '290decd9548b62a8d60345a988386fc84ba6bc95484008f6362f93160ef3e563') fail('keccak256(bytes32(0))');

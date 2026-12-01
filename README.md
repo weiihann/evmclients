@@ -1,16 +1,17 @@
 # evmclients
 
-How Ethereum execution clients differ, one component at a time, heavy on diagrams.
-Every claim links to the exact source line at a pinned release.
+How Ethereum execution clients differ, one component at a time. Diagrams first, every claim linked to the exact source line at a pinned release.
 
 Live: https://weiihann.github.io/evmclients/
 
 ## What's on the site
-One component is covered so far: State & Storage (read and write paths, key layouts, the state root, old state).
-The other components (block import, sync, txpool, networking, EVM, Engine API, JSON-RPC) are next.
-The earlier deep dives on those components remain in the git history before the rework.
 
+| Page | Covers |
+|---|---|
+| Overview | the eight parts every client has, an interactive component map, and where each part lives in each codebase |
+| State & Storage | eight chapters: the trie, the two copies of state, the read path, the write path, keys on disk, the state root, old state, the five decisions each client made |
 
+Every chapter is one interactive figure built from a shared data model, so the seven clients (Geth, Nethermind, Besu, Erigon, Reth, ethrex, Nimbus) stay consistent across the page. Citations sit in a Sources drawer under each figure. The other components (block import, sync, txpool, networking, EVM, Engine API, JSON-RPC) are next. Their earlier text-heavy deep dives remain in the git history.
 
 ## Pinned versions
 
@@ -25,16 +26,18 @@ From [`clients.json`](clients.json). Every citation resolves against these commi
 | Reth | Rust | [`paradigmxyz/reth`](https://github.com/paradigmxyz/reth) | `v2.11.0` | [`b9abbcc`](https://github.com/paradigmxyz/reth/tree/b9abbcc1b982755baa9021e6874e2e58936ca65f) |
 | evm2 (Reth's EVM) | Rust | [`alloy-rs/evm2`](https://github.com/alloy-rs/evm2) | `66687c1` | [`66687c1`](https://github.com/alloy-rs/evm2/tree/66687c18b34d3bdbb899f5eb7605070615c03475) |
 | ethrex | Rust | [`lambdaclass/ethrex`](https://github.com/lambdaclass/ethrex) | `v32.0.0` | [`9a1184a`](https://github.com/lambdaclass/ethrex/tree/9a1184a9d94b4db0221ce7b980d9c71ac558aeb0) |
-| Nimbus | Nim | [`status-im/nimbus-eth1`](https://github.com/status-im/nimbus-eth1) | `v0.4.4` | [`7219184`](https://github.com/status-im/nimbus-eth1/tree/721918411e26d0a73f33d69d4967be9b84bccf59) |
+| Nimbus | Nim | [`status-im/nimbus-eth1`](https://github.com/status-im/nimbus-eth1) | `v0.4.4` | [`7219184`](https://github.com/status-im/nimbus-eth1/tree/721918411e26d0a73f33d69f4967be9b84bccf59) |
 
 To bump a client, change its `tag` and `commit`, re-clone it, run `npm run refs`, and fix any citation whose needle no longer matches.
 
 ## Layout
 
-- `src/pages/*.html`: one page per component. The first line is a JSON meta comment (title, nav label, order).
-- `src/layout.html`, `src/assets/`: shared shell, CSS and JS (client focus chips, full-size diagram dialog).
+- `src/pages/*.html`: one page per component. The first line is a JSON meta comment (title, nav label, order, `clients` for the client filter). A chapter is a `<section class="chap">` with a headline, one thesis sentence and a `<figure class="fig" data-fig="name">`.
+- `src/data/state.mjs`: every fact per client, with its citation. Figures render from it, so nothing is written twice.
+- `src/figs/<name>.mjs`: a figure's build-time HTML, default export, auto-registered. `src/assets/fig-<name>.js` is its browser runtime and `src/assets/fig-<name>.css` its styles. Both are auto-linked.
+- `src/assets/keccak.js`: keccak-256 for in-browser hashes, checked against published vectors by the tests. `src/assets/fonts/`: Inter and JetBrains Mono, SIL Open Font License.
 - Citations are written as `[[client:path@needle|label]]` (first line containing `needle`), `[[client:path#L10-L20]]` or `[[client:dir/]]`.
-  `npm run refs` resolves needles to line numbers against local clones and writes `refs.lock.json`.
+  `npm run refs` resolves needles to line numbers against local clones and writes `refs.lock.json`. `node scripts/refs.mjs --prune` drops lock entries that no page or data file cites, without clones.
 - `npm run build` writes `_site/`. `.github/workflows/pages.yml` runs the tests, builds, and publishes `_site/` to the `gh-pages` branch on every push to `main`.
 
 ## Run it and test it
@@ -42,7 +45,7 @@ To bump a client, change its `tag` and `commit`, re-clone it, run `npm run refs`
 Needs Node 22 and Python 3 (for the local server).
 
 ```sh
-npm test            # every citation is locked, links and anchors resolve, markup is sane
+npm test            # citations locked, links and anchors resolve, ids unique, tags and CSS braces balanced, keccak vectors
 npm run serve       # build, then serve _site at http://localhost:8765
 ```
 

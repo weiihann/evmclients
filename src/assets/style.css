@@ -190,3 +190,15 @@ a.card:hover { border-color: var(--faint); transform: translateY(-1px); }
   .chap { padding-top: 3.5rem; }
   input[type="range"] { width: 100%; }
 }
+
+.hero + .chap { padding-top: 1.5rem; }
+input[type="text"] { font: 500 .76rem var(--mono); border: 1px solid var(--line); background: var(--bg); color: var(--fg); border-radius: 8px; padding: .4rem .6rem; min-width: 0; }
+input[type="text"]:focus { outline: none; border-color: var(--fg); }
+/* reference table (home page): links only, one row per part */
+.tblwrap { overflow-x: auto; }
+.tbl { width: 100%; border-collapse: collapse; font-size: .8rem; min-width: 64rem; table-layout: fixed; }
+.tbl th, .tbl td { text-align: left; vertical-align: top; padding: .5rem .55rem; border-bottom: 1px solid var(--line); transition: opacity .25s; }
+.tbl thead th { font: 600 .74rem var(--mono); border-bottom: 2px solid var(--line); white-space: nowrap; }
+.tbl thead th:first-child, .tbl tbody th { width: 9rem; }
+.tbl tbody th { font-weight: 600; color: var(--fg); }
+.tbl td .d { color: var(--muted); display: block; font-size: .74rem; margin-top: .15rem; }

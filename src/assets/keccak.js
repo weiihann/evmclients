@@ -41,6 +41,6 @@ export function keccak256(bytes) {
   return out;
 }
 
-export const hexToBytes = (h) => { h = h.replace(/^0x/, '').padStart(h.length + (h.length % 2), '0'); return Uint8Array.from({ length: h.length / 2 }, (_, i) => parseInt(h.slice(2 * i, 2 * i + 2), 16)); };
+export const hexToBytes = (h) => { const s = h.replace(/^0x/, ''); const p = s.padStart(s.length + (s.length % 2), '0'); return Uint8Array.from({ length: p.length / 2 }, (_, i) => parseInt(p.slice(2 * i, 2 * i + 2), 16)); };
 export const bytesToHex = (b) => [...b].map((x) => x.toString(16).padStart(2, '0')).join('');
 export const utf8 = (s) => new TextEncoder().encode(s);

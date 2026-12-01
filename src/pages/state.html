@@ -7,7 +7,7 @@
     <defs><marker id="ah-hero" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
     <rect class="bx hl" x="20" y="88" width="190" height="64" rx="12"/>
     <text class="s" x="115" y="114" text-anchor="middle">a read</text>
-    <text x="115" y="136" text-anchor="middle" style="font: 500 12px var(--mono)">eth_getBalance(0x…0b)</text>
+    <text x="115" y="136" text-anchor="middle" style="font: 500 12px var(--mono)">eth_getBalance(0x…04)</text>
     <path id="hp-flat" class="path" d="M210 108 H 438"/>
     <rect class="bx cache" x="440" y="78" width="250" height="60" rx="12"/>
     <text x="565" y="103" text-anchor="middle" font-weight="600">flat table</text>
@@ -31,4 +31,68 @@
     <p class="thesis">The state root in every block header is the hash of the root of a Merkle Patricia Trie over all accounts. <b>Changing one account re-hashes only the nodes on its path.</b> Reading one account through the trie costs one node fetch per level.</p>
   </header>
   <figure class="fig" data-fig="trie"></figure>
+</section>
+
+<section class="chap" id="copies" data-n="02">
+  <header class="chap-h">
+    <span class="num">02</span>
+    <h2>Every client keeps two copies</h2>
+    <p class="thesis">A flat table answers a read in one lookup. Trie data recomputes the root. <b>All seven clients write both, in the same step.</b> They differ in what the proof copy holds: every trie node, or only the branches above the leaves.</p>
+  </header>
+  <figure class="fig" data-fig="copies"></figure>
+</section>
+
+<section class="chap" id="read" data-n="03">
+  <header class="chap-h">
+    <span class="num">03</span>
+    <h2>A read falls through layers</h2>
+    <p class="thesis">A read at the head checks memory first, then caches, then disk. <b>The first layer that has the key wins.</b> Drag the age of the account's last write and watch where each client stops.</p>
+  </header>
+  <figure class="fig" data-fig="read"></figure>
+</section>
+
+<section class="chap" id="write" data-n="04">
+  <header class="chap-h">
+    <span class="num">04</span>
+    <h2>Buffer in memory, or make every block durable</h2>
+    <p class="thesis">State changes can wait in memory for a while, so a key that changes in many blocks hits disk once. <b>The longer the window, the cheaper a reorg and the more a crash costs.</b> Import blocks and watch each client's rule.</p>
+  </header>
+  <figure class="fig" data-fig="write"></figure>
+</section>
+
+<section class="chap" id="keys" data-n="05">
+  <header class="chap-h">
+    <span class="num">05</span>
+    <h2>The same account, seven keys</h2>
+    <p class="thesis">Key layout decides what sorts next to what. <b>Hashed keys spread evenly and keep the trie balanced. Plain keys keep an account's slots together.</b> Pick an address and watch every client compute its key.</p>
+  </header>
+  <figure class="fig" data-fig="keys"></figure>
+</section>
+
+<section class="chap" id="root" data-n="06">
+  <header class="chap-h">
+    <span class="num">06</span>
+    <h2>Hash only what changed, in parallel</h2>
+    <p class="thesis">A block touches a few keys, so only the paths from those leaves up to the root are re-hashed. <b>Every client splits that work at the root's 16 children.</b> They differ in whether hashing overlaps execution.</p>
+  </header>
+  <figure class="fig" data-fig="root"></figure>
+</section>
+
+<section class="chap" id="history" data-n="07">
+  <header class="chap-h">
+    <span class="num">07</span>
+    <h2>Three ways to time-travel</h2>
+    <p class="thesis">Reading state at an old block needs the state as it was then. <b>Undo recent changes with reverse diffs, index every change by key, or replay forward from a snapshot.</b> Each client combines them and keeps a different depth.</p>
+  </header>
+  <figure class="fig" data-fig="history"></figure>
+</section>
+
+<section class="chap" id="bets" data-n="08">
+  <header class="chap-h">
+    <span class="num">08</span>
+    <h2>Seven designs, five decisions</h2>
+    <p class="thesis">Strip the details and each client made five calls: how long state waits in memory, how many engines store it, whether keys are hashed, what the root hasher reads, and how old state is served. <b>Here they are side by side.</b></p>
+  </header>
+  <figure class="fig" data-fig="bets"></figure>
+  <div class="callout"><b>Not on this page</b>Measured timings. Snap-sync trie healing. The deeper write paths of ethrex and Nimbus, which are partly read from their tables. Earlier deep dives on the other components stay in the git history until they are redrawn.</div>
 </section>

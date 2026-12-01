@@ -3,10 +3,10 @@
 import { keccak256, hexToBytes, utf8 } from './keccak.js';
 
 export const demo = [
-  { id: 'alice', name: 'Alice', addr: '0x000000000000000000000000000000000000000b', bal: 100 },
-  { id: 'bob', name: 'Bob', addr: '0x0000000000000000000000000000000000000001', bal: 50 },
-  { id: 'vault', name: 'Vault', addr: '0x0000000000000000000000000000000000000005', bal: 0, sub: 'contract · slot 0 = 42' },
-  { id: 'dave', name: 'Dave', addr: '0x0000000000000000000000000000000000000009', bal: 7 },
+  { id: 'alice', name: 'Alice', addr: '0x0000000000000000000000000000000000000004', bal: 100 },
+  { id: 'bob', name: 'Bob', addr: '0x0000000000000000000000000000000000000018', bal: 50 },
+  { id: 'vault', name: 'Vault', addr: '0x0000000000000000000000000000000000000011', bal: 0, sub: 'contract · slot 0 = 42' },
+  { id: 'dave', name: 'Dave', addr: '0x0000000000000000000000000000000000000023', bal: 7 },
 ];
 export const keyHash = (addr) => keccak256(hexToBytes(addr));
 export const nibbleOf = (addr) => keyHash(addr)[0] >> 4;

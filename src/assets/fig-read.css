@@ -11,7 +11,7 @@
 [data-fig="read"] .tier b { font: 600 .74rem/1.3 var(--sans); transition: color .3s; }
 [data-fig="read"] .tier .d { font: .68rem/1.35 var(--sans); color: var(--muted); transition: color .3s; }
 [data-fig="read"] .rngs { display: flex; flex-wrap: wrap; gap: .2rem; margin-top: .15rem; }
-[data-fig="read"] .rng { font: 500 .66rem/1.3 var(--mono); color: var(--fg); background: var(--card); border: 1px solid var(--kb); border-radius: 999px; padding: .05rem .4rem; white-space: nowrap; }
+[data-fig="read"] .rng { font: 500 .66rem/1.3 var(--mono); color: var(--fg); background: var(--card); border: 1px solid var(--kb); border-radius: 999px; padding: .05rem .4rem; white-space: normal; overflow-wrap: anywhere; }
 [data-fig="read"] .rng.maybe { color: var(--muted); }
 [data-fig="read"] .rng.stops { border-color: var(--hist-b); }
 /* states: miss was checked and had nothing, skip is never asked, hit/maybe/stop is the tier that answers */
@@ -43,3 +43,8 @@
 [data-fig="read"] .lg-miss::before { background: var(--card); border-color: var(--line) !important; }
 [data-fig="read"] .lg-skip::before { background: var(--card); border-color: var(--line) !important; opacity: .5; }
 @media (prefers-reduced-motion: reduce) { [data-fig="read"] .tok, [data-fig="read"] .tier, [data-fig="read"] .tier b, [data-fig="read"] .tier .d { transition: none; } }
+
+/* Only the tier that answers shows its description and range. The rest are labels until hovered. */
+[data-fig="read"] .tier .d, [data-fig="read"] .tier .rngs { display: none; }
+[data-fig="read"] .tier.hit .d, [data-fig="read"] .tier.maybe .d, [data-fig="read"] .tier.stop .d, [data-fig="read"] .tier:hover .d { display: block; }
+[data-fig="read"] .tier.hit .rngs, [data-fig="read"] .tier.maybe .rngs, [data-fig="read"] .tier.stop .rngs, [data-fig="read"] .tier:hover .rngs { display: flex; }
