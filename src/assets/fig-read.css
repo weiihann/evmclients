@@ -1,0 +1,45 @@
+/* figure 03: seven ladders, one token per column sliding to the tier that answers */
+[data-fig="read"] .slider { display: flex; flex-direction: column; gap: .15rem; }
+[data-fig="read"] .ticks { display: grid; grid-template-columns: repeat(8, 1fr); font: .66rem var(--mono); color: var(--faint); text-align: center; }
+[data-fig="read"] .ticks .on { color: var(--fg); font-weight: 600; }
+[data-fig="read"] .bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .3rem 1.5rem; padding: .15rem 0 .6rem; }
+[data-fig="read"] .ladders { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .5rem; min-width: 56rem; }
+[data-fig="read"] .col { position: relative; display: flex; flex-direction: column; gap: .4rem; padding-left: .75rem; min-width: 0; }
+[data-fig="read"] .who { display: flex; align-items: center; font: 600 .82rem var(--sans); }
+[data-fig="read"] .ladder { display: flex; flex-direction: column; gap: .35rem; border-left: 1px solid var(--line); padding-left: .4rem; }
+[data-fig="read"] .tier { display: flex; flex-direction: column; gap: .15rem; padding: .45rem .55rem; border-radius: 10px; border: 1px solid var(--kb); background: var(--k); min-width: 0; transition: background .3s, border-color .3s, opacity .3s, box-shadow .3s; }
+[data-fig="read"] .tier b { font: 600 .74rem/1.3 var(--sans); transition: color .3s; }
+[data-fig="read"] .tier .d { font: .68rem/1.35 var(--sans); color: var(--muted); transition: color .3s; }
+[data-fig="read"] .rngs { display: flex; flex-wrap: wrap; gap: .2rem; margin-top: .15rem; }
+[data-fig="read"] .rng { font: 500 .66rem/1.3 var(--mono); color: var(--fg); background: var(--card); border: 1px solid var(--kb); border-radius: 999px; padding: .05rem .4rem; white-space: nowrap; }
+[data-fig="read"] .rng.maybe { color: var(--muted); }
+[data-fig="read"] .rng.stops { border-color: var(--hist-b); }
+/* states: miss was checked and had nothing, skip is never asked, hit/maybe/stop is the tier that answers */
+[data-fig="read"] .tier.miss { --k: var(--card); --kb: var(--line); }
+[data-fig="read"] .tier.miss b { color: var(--muted); font-weight: 500; }
+[data-fig="read"] .tier.miss .d { color: var(--faint); }
+[data-fig="read"] .tier.skip { --k: var(--card); --kb: var(--line); opacity: .5; }
+[data-fig="read"] .tier.skip b { color: var(--muted); font-weight: 500; }
+[data-fig="read"] .tier.hit { box-shadow: 0 0 0 1.5px var(--kb), 0 0 0 5px color-mix(in srgb, var(--kb) 25%, transparent); }
+[data-fig="read"] .tier.maybe { background: repeating-linear-gradient(135deg, var(--k) 0 .45rem, var(--card) .45rem .9rem); box-shadow: 0 0 0 1.5px var(--kb); }
+[data-fig="read"] .tier.stop { --k: var(--hist); --kb: var(--hist-b); box-shadow: 0 0 0 1.5px var(--kb), 0 0 0 5px color-mix(in srgb, var(--hist-b) 25%, transparent); }
+[data-fig="read"] .tier.alt { border-style: dashed; }
+[data-fig="read"] .tier.entry { --k: var(--card); --kb: var(--muted); border-style: dashed; }
+[data-fig="read"] .tier.entry b { color: var(--fg); font-weight: 600; }
+[data-fig="read"] .fn { padding: .3rem .55rem; border-left: 2px solid var(--line); font: .68rem/1.35 var(--sans); color: var(--muted); }
+[data-fig="read"] .fn p { margin: 0; }
+[data-fig="read"] .fn .srcs { margin-top: .2rem; }
+/* the token rides the rail left of each ladder */
+[data-fig="read"] .tok { position: absolute; left: .45rem; top: 0; width: .6rem; height: .6rem; border-radius: 50%; background: var(--fg); box-shadow: 0 0 0 2px var(--card); transform: translateY(-50%); opacity: 0; z-index: 1; }
+[data-fig="read"].ready .tok { opacity: 1; transition: top .45s var(--ease), background .3s, opacity .3s; }
+[data-fig="read"] .col[data-state="maybe"] .tok { background: var(--muted); }
+[data-fig="read"] .col[data-state="stop"] .tok { background: var(--hist-b); }
+[data-fig="read"] .col[data-state="none"] .tok { background: var(--card); box-shadow: 0 0 0 2px var(--card), inset 0 0 0 1.5px var(--muted); }
+/* legend swatches for the kinds and states this figure adds */
+[data-fig="read"] .lg-entry::before { background: var(--card); border-color: var(--muted) !important; border-style: dashed; }
+[data-fig="read"] .lg-hit::before { background: var(--fg); border-color: var(--fg) !important; }
+[data-fig="read"] .lg-maybe::before { background: repeating-linear-gradient(135deg, var(--fg) 0 2px, var(--card) 2px 4px); border-color: var(--fg) !important; }
+[data-fig="read"] .lg-stop::before { background: var(--hist); border-color: var(--hist-b) !important; }
+[data-fig="read"] .lg-miss::before { background: var(--card); border-color: var(--line) !important; }
+[data-fig="read"] .lg-skip::before { background: var(--card); border-color: var(--line) !important; opacity: .5; }
+@media (prefers-reduced-motion: reduce) { [data-fig="read"] .tok, [data-fig="read"] .tier, [data-fig="read"] .tier b, [data-fig="read"] .tier .d { transition: none; } }
