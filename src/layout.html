@@ -5,25 +5,29 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{title}}</title>
 <meta name="description" content="{{description}}">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0b0b0f" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#fcfcfd" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c0c10" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/style.css">{{css}}
 </head>
 <body>
+<div class="progress" aria-hidden="true"><i></i></div>
 <header class="top">
-  <div class="wrap top-in">
-    <a class="brand" href="./">evm<span>clients</span></a>
+  <div class="top-in">
+    <a class="brand" href="./"><img src="assets/favicon.svg" alt="">evm<span>clients</span></a>
     <nav class="nav">{{nav}}</nav>
   </div>
 </header>
-<main class="wrap">
+<div class="shell">
+  <aside class="rail">{{rail}}</aside>
+  <main class="main">
 {{body}}
-</main>
-<footer class="wrap foot">
+  </main>
+</div>
+<footer class="foot">
   <p>Every claim links to source at a pinned release: {{pins}}.</p>
   <p>Something wrong or out of date? <a href="https://github.com/weiihann/evmclients/issues">Open an issue</a>.</p>
 </footer>
-<script src="assets/site.js" defer></script>
+<script type="module" src="assets/site.js"></script>{{js}}
 </body>
 </html>

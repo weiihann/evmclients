@@ -1,0 +1,30 @@
+/* figure keys: byte strips to scale. Hashed parts carry live keccak bytes. Slot mode dims rows without a slot. */
+[data-fig="keys"] .keys { min-width: 44rem; }
+[data-fig="keys"] .legend { margin: 0 0 .4rem; }
+[data-fig="keys"] .legend .lg-prefix::before { background: var(--soft); border-color: var(--line) !important; }
+[data-fig="keys"] .blk { display: grid; grid-template-columns: 7rem minmax(0, 1fr); column-gap: .9rem; padding: .65rem 0 .5rem; border-top: 1px solid var(--line); }
+[data-fig="keys"] .blk:first-child { border-top: 0; padding-top: .2rem; }
+[data-fig="keys"] .nm { font: 600 .82rem var(--sans); padding-top: .3rem; }
+[data-fig="keys"] .row { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr) auto auto; column-gap: .7rem; row-gap: .2rem; align-items: center; padding: .22rem 0; transition: opacity .3s; }
+[data-fig="keys"] .row.dim { opacity: .35; }
+[data-fig="keys"] .rn { font-size: .8rem; }
+[data-fig="keys"] .strip { display: flex; gap: 2px; min-width: 0; }
+[data-fig="keys"] .pt { min-width: 0; height: 1.6rem; box-sizing: border-box; border: 1px solid var(--kb); border-radius: 4px; background: var(--k); font: 500 .68rem var(--mono); line-height: calc(1.6rem - 2px); text-align: left; padding: 0 .3rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: box-shadow .4s; }
+[data-fig="keys"] .pt[data-kind="prefix"] { --k: var(--soft); --kb: var(--line); color: var(--muted); }
+[data-fig="keys"] .pt[data-kind="addrhash"] { --k: var(--cache); --kb: var(--cache-b); }
+[data-fig="keys"] .pt[data-kind="addr"] { --k: var(--file); --kb: var(--file-b); }
+[data-fig="keys"] .pt[data-kind="slothash"], [data-fig="keys"] .pt[data-kind="slot"] { --k: var(--mem); --kb: var(--mem-b); }
+[data-fig="keys"] .pt[data-kind="path"] { --k: var(--hist); --kb: var(--hist-b); }
+[data-fig="keys"] .pt.hit { box-shadow: inset 0 0 0 1.5px var(--fg); }
+[data-fig="keys"] .tot { font: 600 .74rem var(--mono); min-width: 2.8rem; text-align: right; }
+[data-fig="keys"] .note { grid-column: 2 / -1; margin: 0; font-size: .74rem; line-height: 1.35; color: var(--muted); }
+[data-fig="keys"] .srcs { position: relative; }
+[data-fig="keys"] .srcs > div { position: absolute; right: 0; top: 100%; z-index: 3; width: max-content; max-width: 48rem; margin-top: .35rem; padding: .4rem .5rem; background: var(--card); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 8px 24px rgba(0, 0, 0, .14); }
+[data-fig="keys"] input.addr { font: .76rem var(--mono); color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: .4rem .6rem; width: 21rem; max-width: 100%; box-sizing: border-box; transition: border-color .15s; }
+[data-fig="keys"] input.addr:focus { outline: none; border-color: var(--fg); }
+[data-fig="keys"] input.addr.err { border-style: dashed; }
+[data-fig="keys"] .readout.err { background: var(--fg); color: var(--bg); }
+[data-fig="keys"] .cap { display: none; }
+[data-fig="keys"]:not([data-mode]) [data-cap="account"], [data-fig="keys"][data-mode="account"] [data-cap="account"], [data-fig="keys"][data-mode="slot"] [data-cap="slot"] { display: block; }
+
+@media (prefers-reduced-motion: reduce) { [data-fig="keys"] :is(.pt, .row) { transition: none; } }

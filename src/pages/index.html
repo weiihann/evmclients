@@ -1,217 +1,54 @@
-<!-- {"title":"evmclients: how Ethereum execution clients are built","description":"A side-by-side, source-linked map of how Geth, Nethermind, Besu, Erigon and Reth are put together, component by component.","nav":"Overview","order":1} -->
+<!-- {"title":"evmclients: how Ethereum execution clients are built","description":"An interactive map of the eight parts every Ethereum execution client has, then one part at a time. State & Storage is open: how Geth, Nethermind, Besu, Erigon, Reth, ethrex and Nimbus store state differently, every claim linked to pinned source.","nav":"Overview","order":1,"clients":true} -->
 <div class="hero">
-  <div class="kicker">Execution clients, side by side</div>
-  <h1>Five clients run the same protocol. They are built very differently.</h1>
-  <p class="lede">Geth, Nethermind, Besu, Erigon and Reth all execute the same blocks and agree on the same state root. Inside, they make different bets on storage, sync and concurrency. This site maps those bets one component at a time, and every claim links to the line of source code it came from.</p>
-  <ul class="toc">
-    <li><a href="#job">01 · The shared job</a></li>
-    <li><a href="#glance">02 · At a glance</a></li>
-    <li><a href="#map">03 · Component map</a></li>
-    <li><a href="#diverge">04 · Where they diverge</a></li>
-    <li><a href="#dives">05 · Deep dives</a></li>
-  </ul>
+  <div class="kicker">Execution clients, taken apart</div>
+  <h1>Same protocol. Eight parts. Seven builds.</h1>
+  <p class="lede">Every Ethereum execution client has the same eight parts. They agree on the wire and on the state root. Inside, each team made its own calls. <b>This site maps the parts first, then opens them one at a time.</b> Every claim links to the line of source it came from.</p>
 </div>
 
-<section id="job">
-  <div class="eyebrow">01 · The shared job</div>
-  <h2>Every execution client has the same eight parts</h2>
-  <div class="prose">
-    <p>Since the Merge, an execution client does not choose the chain head. A consensus client tells it which blocks to execute through the <b>Engine API</b>. The execution client runs each block's transactions in the <b>EVM</b>, updates <b>state</b>, computes the state root, and stores everything on disk. Around that core it talks to peers over <b>devp2p</b>, keeps a <b>transaction pool</b>, <b>syncs</b> history and state from the network, and serves <b>JSON-RPC</b> to wallets and apps.</p>
-    <p>The diagram is the same for all five clients. What differs is how each box is built and where the boundaries sit.</p>
-  </div>
-  <figure>
-    <div class="fig">
-      <svg class="arch wide" viewBox="0 0 960 530" role="img" aria-label="Generic execution client architecture">
-        <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
-        <rect class="bx ext" x="360" y="8" width="240" height="48" rx="10"/><text x="480" y="30" text-anchor="middle">Consensus client</text><text class="s" x="480" y="47" text-anchor="middle">picks the head (separate process*)</text>
-        <rect class="bx ext" x="20" y="8" width="200" height="48" rx="10"/><text x="120" y="30" text-anchor="middle">Other nodes</text><text class="s" x="120" y="47" text-anchor="middle">the p2p network</text>
-        <rect class="bx ext" x="740" y="8" width="200" height="48" rx="10"/><text x="840" y="30" text-anchor="middle">Wallets, apps, indexers</text><text class="s" x="840" y="47" text-anchor="middle">HTTP / WS / IPC</text>
-
-        <rect class="bx hl" x="360" y="100" width="240" height="54" rx="10"/><text x="480" y="123" text-anchor="middle">Engine API</text><text class="s" x="480" y="141" text-anchor="middle">newPayload · forkchoiceUpdated</text>
-        <rect class="bx" x="20" y="100" width="200" height="54" rx="10"/><text x="120" y="123" text-anchor="middle">Networking</text><text class="s" x="120" y="141" text-anchor="middle">discovery · RLPx · eth · snap</text>
-        <rect class="bx" x="740" y="100" width="200" height="54" rx="10"/><text x="840" y="123" text-anchor="middle">JSON-RPC</text><text class="s" x="840" y="141" text-anchor="middle">eth_* · debug_* · trace_*</text>
-
-        <rect class="bx" x="20" y="190" width="200" height="54" rx="10"/><text x="120" y="213" text-anchor="middle">Sync</text><text class="s" x="120" y="231" text-anchor="middle">headers · bodies · state</text>
-        <rect class="bx hl" x="360" y="190" width="240" height="54" rx="10"/><text x="480" y="213" text-anchor="middle">Block import</text><text class="s" x="480" y="231" text-anchor="middle">validate → execute → commit</text>
-        <rect class="bx" x="20" y="280" width="200" height="54" rx="10"/><text x="120" y="303" text-anchor="middle">Transaction pool</text><text class="s" x="120" y="321" text-anchor="middle">pending txs · blobs</text>
-        <rect class="bx hl" x="360" y="280" width="240" height="54" rx="10"/><text x="480" y="303" text-anchor="middle">EVM / execution</text><text class="s" x="480" y="321" text-anchor="middle">interpreter · precompiles</text>
-
-        <rect class="bx" x="290" y="370" width="180" height="54" rx="10"/><text x="380" y="393" text-anchor="middle">Commitment</text><text class="s" x="380" y="411" text-anchor="middle">trie · state root</text>
-        <rect class="bx mem" x="490" y="370" width="210" height="54" rx="10"/><text x="595" y="393" text-anchor="middle">State</text><text class="s" x="595" y="411" text-anchor="middle">accounts · storage · caches</text>
-        <rect class="bx disk" x="290" y="462" width="410" height="54" rx="10"/><text x="495" y="485" text-anchor="middle">Database engine</text><text class="s" x="495" y="503" text-anchor="middle">key-value store · immutable files</text>
-
-        <path class="ar" d="M480 56V98"/><path class="ar" d="M480 154V188"/><path class="ar" d="M480 244V278"/>
-        <path class="ar" d="M540 334L580 368"/><path class="ar" d="M490 397H472"/>
-        <path class="ar" d="M380 424V460"/><path class="ar" d="M595 424V460"/>
-        <path class="ar" d="M120 56V98"/><path class="ar" d="M120 154V188"/><path class="ar" d="M220 217H358"/>
-        <path class="ar" d="M20 127H8V307H18"/>
-        <path class="ar d" d="M220 307H300V127H358"/>
-        <path class="ar" d="M840 56V98"/>
-        <path class="ar d" d="M840 154V397H702"/>
-        <text class="s" x="228" y="210">blocks</text><text class="s" x="228" y="300">payload</text><text class="s" x="740" y="390">reads</text>
-      </svg>
-      <svg class="arch narrow" viewBox="0 0 360 486" role="img" aria-label="Generic execution client architecture, arranged for small screens">
-        <defs><marker id="ahn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>
-        <rect class="bx ext" x="10" y="10" width="160" height="46" rx="9"/><text x="90" y="30" text-anchor="middle">Other nodes</text><text class="s" x="90" y="47" text-anchor="middle">the p2p network</text>
-        <rect class="bx ext" x="190" y="10" width="160" height="46" rx="9"/><text x="270" y="30" text-anchor="middle">Consensus client</text><text class="s" x="270" y="47" text-anchor="middle">picks the head*</text>
-        <path class="ar" d="M90 56V76" style="marker-end:url(#ahn)"/>
-        <path class="ar" d="M270 56V76" style="marker-end:url(#ahn)"/>
-        <rect class="bx " x="10" y="78" width="160" height="46" rx="9"/><text x="90" y="98" text-anchor="middle">Networking</text><text class="s" x="90" y="115" text-anchor="middle">discovery · eth · snap</text>
-        <rect class="bx hl" x="190" y="78" width="160" height="46" rx="9"/><text x="270" y="98" text-anchor="middle">Engine API</text><text class="s" x="270" y="115" text-anchor="middle">newPayload · FCU</text>
-        <path class="ar" d="M90 124V144" style="marker-end:url(#ahn)"/>
-        <path class="ar" d="M270 124V144" style="marker-end:url(#ahn)"/>
-        <rect class="bx " x="10" y="146" width="160" height="46" rx="9"/><text x="90" y="166" text-anchor="middle">Sync</text><text class="s" x="90" y="183" text-anchor="middle">headers · bodies</text>
-        <rect class="bx hl" x="190" y="146" width="160" height="46" rx="9"/><text x="270" y="166" text-anchor="middle">Block import</text><text class="s" x="270" y="183" text-anchor="middle">validate → commit</text>
-        <path class="ar" d="M170 169H188" style="marker-end:url(#ahn)"/>
-        
-        <path class="ar" d="M270 192V212" style="marker-end:url(#ahn)"/>
-        <rect class="bx " x="10" y="214" width="160" height="46" rx="9"/><text x="90" y="234" text-anchor="middle">Transaction pool</text><text class="s" x="90" y="251" text-anchor="middle">pending · blobs</text>
-        <rect class="bx hl" x="190" y="214" width="160" height="46" rx="9"/><text x="270" y="234" text-anchor="middle">EVM</text><text class="s" x="270" y="251" text-anchor="middle">interpreter</text>
-        <path class="ar d" d="M170 237H180V112H188" style="marker-end:url(#ahn)"/>
-        <path class="ar" d="M8 101H4V237H8" style="marker-end:url(#ahn)"/>
-        <path class="ar" d="M270 260V280" style="marker-end:url(#ahn)"/>
-        <rect class="bx " x="10" y="282" width="160" height="46" rx="9"/><text x="90" y="302" text-anchor="middle">Commitment</text><text class="s" x="90" y="319" text-anchor="middle">trie · state root</text>
-        <rect class="bx mem" x="190" y="282" width="160" height="46" rx="9"/><text x="270" y="302" text-anchor="middle">State</text><text class="s" x="270" y="319" text-anchor="middle">accounts · storage</text>
-        <path class="ar" d="M190 305H172" style="marker-end:url(#ahn)"/>
-        <path class="ar" d="M90 328V348" style="marker-end:url(#ahn)"/>
-        <path class="ar" d="M270 328V348" style="marker-end:url(#ahn)"/>
-        <rect class="bx disk" x="10" y="350" width="340" height="46" rx="9"/><text x="180" y="370" text-anchor="middle">Database engine</text><text class="s" x="180" y="387" text-anchor="middle">key-value store · immutable files</text>
-        <rect class="bx ext" x="10" y="428" width="160" height="46" rx="9"/><text x="90" y="448" text-anchor="middle">Wallets, apps</text><text class="s" x="90" y="465" text-anchor="middle">HTTP / WS / IPC</text>
-        <path class="ar" d="M170 451H188" style="marker-end:url(#ahn)"/>
-        <rect class="bx " x="190" y="428" width="160" height="46" rx="9"/><text x="270" y="448" text-anchor="middle">JSON-RPC</text><text class="s" x="270" y="465" text-anchor="middle">eth · debug · trace</text>
-        <path class="ar d" d="M270 428V398" style="marker-end:url(#ahn)"/>
-        <text class="s" x="282" y="416">reads</text>
-      </svg>
-    </div>
-    <figcaption>Solid arrows carry blocks and writes; dashed arrows are reads or block building. *Erigon ships an embedded consensus client, Caplin, enabled unless <code>--externalcl</code> is set ([[erigon:cmd/utils/flags.go@cfg.InternalCL = !ctx.Bool(ExternalConsensusFlag.Name)|flags.go]]).</figcaption>
-  </figure>
+<section class="chap" id="map" data-n="01">
+  <header class="chap-h">
+    <span class="num">01</span>
+    <h2>Every client has the same eight parts</h2>
+    <p class="thesis">Since the Merge a consensus client picks the head. The execution client <b>executes</b> what it is told, <b>stores</b> the result, and <b>serves</b> it to peers and to apps. Hover a part. Follow a block through the core.</p>
+  </header>
+  <figure class="fig" data-fig="map"></figure>
 </section>
 
-<section id="glance">
-  <div class="eyebrow">02 · At a glance</div>
-  <h2>Same protocol, five languages, three database engines</h2>
-  <div class="prose"><p>The defaults below are what a fresh mainnet node gets at the pinned release. Each cell links to where the default is set.</p></div>
-  <div class="chips">
-    <button class="chip" data-focus-client="all" aria-pressed="true">all</button>
-    <button class="chip c-geth" data-focus-client="geth">geth</button>
-    <button class="chip c-nethermind" data-focus-client="nethermind">nethermind</button>
-    <button class="chip c-besu" data-focus-client="besu">besu</button>
-    <button class="chip c-erigon" data-focus-client="erigon">erigon</button>
-    <button class="chip c-reth" data-focus-client="reth">reth</button>
-    <button class="chip c-ethrex" data-focus-client="ethrex">ethrex</button>
-    <button class="chip c-nimbus" data-focus-client="nimbus">nimbus</button>
+<section class="chap" id="open" data-n="02">
+  <header class="chap-h">
+    <span class="num">02</span>
+    <h2>Open a part</h2>
+    <p class="thesis">One part per page, diagrams first. <b>Storage has no spec</b>, so it is where the clients differ most. It is also the part every other part depends on, so it comes first.</p>
+  </header>
+  <div class="cards">
+    <a class="card" href="state.html"><div class="k">01 · open</div><h3>State &amp; Storage</h3><p>Two copies of state, the read path, the write path, keys on disk, the state root, old state. Seven clients.</p></a>
+    <div class="card soon"><div class="k">02 · next</div><h3>Block import</h3><p>From a payload to the canonical head.</p></div>
+    <div class="card soon"><div class="k">03 · next</div><h3>EVM</h3><p>How a transaction changes state.</p></div>
+    <div class="card soon"><div class="k">04 · next</div><h3>Sync</h3><p>How a new node catches up.</p></div>
+    <div class="card soon"><div class="k">05 · next</div><h3>Transaction pool</h3><p>Which transactions wait to be included.</p></div>
+    <div class="card soon"><div class="k">06 · next</div><h3>Networking</h3><p>How clients find each other and talk.</p></div>
+    <div class="card soon"><div class="k">07 · next</div><h3>Engine API</h3><p>How the consensus client gives orders.</p></div>
+    <div class="card soon"><div class="k">08 · next</div><h3>JSON-RPC</h3><p>How apps read state.</p></div>
   </div>
-  <figure><div class="fig">
-  <table class="tbl">
-    <thead><tr><th></th>
-      <th class="c-geth" data-client="geth"><span class="dot"></span>Geth <span class="ver">v1.17.10</span></th>
-      <th class="c-nethermind" data-client="nethermind"><span class="dot"></span>Nethermind <span class="ver">2.2.2</span></th>
-      <th class="c-besu" data-client="besu"><span class="dot"></span>Besu <span class="ver">26.11.3</span></th>
-      <th class="c-erigon" data-client="erigon"><span class="dot"></span>Erigon <span class="ver">v3.8.2</span></th>
-      <th class="c-reth" data-client="reth"><span class="dot"></span>Reth <span class="ver">v2.11.0</span></th>
-      <th class="c-ethrex added" data-client="ethrex"><span class="dot"></span>ethrex <span class="ver">v32.0.0</span></th>
-      <th class="c-nimbus added" data-client="nimbus"><span class="dot"></span>Nimbus <span class="ver">v0.4.4</span></th></tr></thead>
-    <tbody>
-      <tr><th>Language</th><td data-client="geth">Go</td><td data-client="nethermind">C# (.NET)</td><td data-client="besu">Java</td><td data-client="erigon">Go</td><td data-client="reth">Rust</td>
-        <td data-client="ethrex">Rust</td>
-        <td data-client="nimbus">Nim</td></tr>
-      <tr><th>Database engine</th>
-        <td data-client="geth">Pebble <span class="d">LevelDB only for existing LevelDB datadirs</span>[[geth:node/database.go@Defaulting to pebble as the backing database|database.go]]</td>
-        <td data-client="nethermind">RocksDB <span class="d">one DB per data kind</span>[[nethermind:src/Nethermind/Nethermind.Db/DbNames.cs@public const string Flat = "flat";|DbNames.cs]]</td>
-        <td data-client="besu">RocksDB <span class="d">column families ("segments")</span>[[besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/storage/keyvalue/KeyValueSegmentIdentifier.java@ACCOUNT_INFO_STATE(new byte[] {6}|segments]]</td>
-        <td data-client="erigon">MDBX + immutable files <span class="d">hot data in MDBX, frozen history in snapshot files</span>[[erigon:db/agents.md@Erigon uses a temporal database architecture|db/agents.md]]</td>
-        <td data-client="reth">MDBX + RocksDB + static files <span class="d">"storage v2", on by default</span>[[reth:crates/storage/db-api/src/models/metadata.rs@pub const fn base() -> Self|metadata.rs]]</td>
-        <td data-client="ethrex">RocksDB <span class="d">column families per data kind</span>[[ethrex:cmd/ethrex/initializers.rs@let engine_type = EngineType::RocksDB;|initializers.rs]] [[ethrex:crates/storage/api/tables.rs@pub const ACCOUNT_TRIE_NODES: &str = "account_trie_nodes";|tables.rs]]</td>
-        <td data-client="nimbus">RocksDB <span class="d">via its own Aristo trie layer</span>[[nimbus:execution_chain/db/core_db/backend/aristo_rocksdb.nim|aristo_rocksdb.nim]]</td></tr>
-      <tr><th>State layout</th>
-        <td data-client="geth">Path-based trie + flat snapshot <span class="d">"path" scheme is the default for new datadirs</span>[[geth:core/rawdb/accessors_trie.go@return PathScheme, nil // use default scheme for empty database|accessors_trie.go]]</td>
-        <td data-client="nethermind">Flat DB + path-keyed trie <span class="d">FlatDb is on for fresh syncs</span>[[nethermind:src/Nethermind/Nethermind.Db/FlatDbConfig.cs@public bool Enabled { get; set; } = true;|FlatDbConfig.cs]]</td>
-        <td data-client="besu">Bonsai: flat + location-keyed trie <span class="d">default <code>--data-storage-format</code></span>[[besu:app/src/main/java/org/hyperledger/besu/cli/options/storage/DataStorageOptions.java@private DataStorageFormat dataStorageFormat = DataStorageFormat.BONSAI;|DataStorageOptions.java]]</td>
-        <td data-client="erigon">Plain-key domains; trie only as a commitment domain [[erigon:db/agents.md@CommitmentDomain|db/agents.md]]</td>
-        <td data-client="reth">Hashed flat tables + trie tables [[reth:crates/storage/db-api/src/models/metadata.rs@pub const fn use_hashed_state(&self) -> bool|metadata.rs]]</td>
-        <td data-client="ethrex">Path-keyed trie + flat leaf tables <span class="d">leaves sit in flat key-value tables, inner nodes in trie tables</span>[[ethrex:crates/storage/trie.rs@account leaf at 65 bytes, storage leaf at 131 bytes|trie.rs]]</td>
-        <td data-client="nimbus">Aristo trie, vertices keyed by ID <span class="d">no flat state table; in-memory caches map account paths to leaves</span>[[nimbus:execution_chain/db/aristo/aristo_init/rocks_db/rdb_put.nim@dsc.put(rvid.blobify().data(), vtxBuf.data(), rdb.vtxCol.handle()).isOkOr:|rdb_put.nim]] [[nimbus:execution_chain/db/aristo/aristo_desc.nim@accLeaves*: ConcurrentLruCache[Hash32, CachedAccLeaf]|aristo_desc.nim]]</td></tr>
-      <tr><th>EVM</th>
-        <td data-client="geth">In-tree interpreter [[geth:core/vm/]]</td>
-        <td data-client="nethermind">In-tree [[nethermind:src/Nethermind/Nethermind.Evm/|Nethermind.Evm]]</td>
-        <td data-client="besu">In-tree module [[besu:evm/]]</td>
-        <td data-client="erigon">In-tree, Geth lineage [[erigon:execution/vm/]]</td>
-        <td data-client="reth"><code>evm2</code> from alloy-rs, pinned by git rev [[reth:Cargo.toml@evm2 = { git = "https://github.com/alloy-rs/evm2"|Cargo.toml]]</td>
-        <td data-client="ethrex">In-tree (LEVM) [[ethrex:crates/vm/levm/]]</td>
-        <td data-client="nimbus">In-tree [[nimbus:execution_chain/evm/]]</td></tr>
-      <tr><th>Default sync</th>
-        <td data-client="geth">Snap sync [[geth:eth/ethconfig/config.go@SyncMode:                SnapSync,|config.go]]</td>
-        <td data-client="nethermind">Snap sync (mainnet config) [[nethermind:src/Nethermind/Nethermind.Runner/configs/mainnet.json@"SnapSync": true|mainnet.json]]</td>
-        <td data-client="besu">Snap when a <code>--network</code> is given [[besu:app/src/main/java/org/hyperledger/besu/cli/BesuCommand.java@default: SNAP if a --network is supplied|BesuCommand.java]]</td>
-        <td data-client="erigon">Download snapshot files (BitTorrent), then execute [[erigon:db/agents.md@Downloaded via BitTorrent with WebSeed fallback|db/agents.md]]</td>
-        <td data-client="reth">Staged pipeline, then the live engine tree [[reth:crates/stages/|crates/stages]] <span class="d">experimental snap/2 bootstrap behind <code>--snap.v2</code>, off by default</span> [[reth:crates/node/core/src/args/network.rs@#[arg(long = "snap.v2")]|network.rs]]</td>
-        <td data-client="ethrex">Snap sync [[ethrex:cmd/ethrex/cli.rs@#[arg(long = "syncmode", default_value = "snap"|cli.rs]]</td>
-        <td data-client="nimbus">Full sync (beacon sync) <span class="d">snap/2 only behind a debug flag</span>[[nimbus:execution_chain/conf.nim@name: "debug-snap-sync" .}: bool|conf.nim]]</td></tr>
-      <tr><th>Consensus client</th>
-        <td data-client="geth">External</td><td data-client="nethermind">External</td><td data-client="besu">External</td>
-        <td data-client="erigon">Embedded Caplin by default [[erigon:cl/]]</td><td data-client="reth">External</td>
-        <td data-client="ethrex">External</td>
-        <td data-client="nimbus">External, or in the same process with the combined <code>nimbus</code> binary [[nimbus:execution_chain/nimbus.nim@proc runBeaconNode(p: BeaconThreadConfig) {.thread.} =|nimbus.nim]]</td></tr>
-    </tbody>
-  </table>
-  </div><figcaption>Click a client to dim the others. Versions are the latest tagged releases on 2026-11-30 (ethrex: latest non-rc tag). ethrex and Nimbus appear in this table and the component map only; the rest of the site compares the first five.</figcaption></figure>
 </section>
 
-<section id="map">
-  <div class="eyebrow">03 · Component map</div>
-  <h2>Where each component lives in each codebase</h2>
-  <div class="prose"><p>Each row is one box from the diagram above. Each cell names the package, module or crate that implements it, linked at the pinned commit. Use it as a jumping-off point before reading code.</p></div>
-  <figure><div class="fig">
+<section class="chap" id="code" data-n="03">
+  <header class="chap-h">
+    <span class="num">03</span>
+    <h2>Where each part lives in each codebase</h2>
+    <p class="thesis">The package, module or crate that implements each box, at the pinned commit. <b>Pick a client in the rail</b> to dim the others.</p>
+  </header>
+  <figure class="fig"><div class="tblwrap">
   <table class="tbl">
-    <thead><tr><th>Component</th>
+    <thead><tr><th>Part</th>
       <th class="c-geth" data-client="geth"><span class="dot"></span>Geth</th>
       <th class="c-nethermind" data-client="nethermind"><span class="dot"></span>Nethermind</th>
       <th class="c-besu" data-client="besu"><span class="dot"></span>Besu</th>
       <th class="c-erigon" data-client="erigon"><span class="dot"></span>Erigon</th>
       <th class="c-reth" data-client="reth"><span class="dot"></span>Reth</th>
-      <th class="c-ethrex added" data-client="ethrex"><span class="dot"></span>ethrex</th>
-      <th class="c-nimbus added" data-client="nimbus"><span class="dot"></span>Nimbus</th></tr></thead>
+      <th class="c-ethrex" data-client="ethrex"><span class="dot"></span>ethrex</th>
+      <th class="c-nimbus" data-client="nimbus"><span class="dot"></span>Nimbus</th></tr></thead>
     <tbody>
-      <tr><th>Networking</th>
-        <td data-client="geth">[[geth:p2p/]] [[geth:p2p/discover/]] [[geth:eth/protocols/eth/]]</td>
-        <td data-client="nethermind">[[nethermind:src/Nethermind/Nethermind.Network/|Nethermind.Network]] [[nethermind:src/Nethermind/Nethermind.Network.Discovery/|.Discovery]]</td>
-        <td data-client="besu">[[besu:ethereum/p2p/]] [[besu:ethereum/p2p/src/main/java/org/hyperledger/besu/ethereum/p2p/discovery/|p2p/discovery]]</td>
-        <td data-client="erigon">[[erigon:p2p/]] [[erigon:p2p/sentry/]] <span class="d">sentry can also run as its own process (<code>cmd/sentry</code>)</span></td>
-        <td data-client="reth">[[reth:crates/net/network/]] [[reth:crates/net/eth-wire/]] [[reth:crates/net/discv4/]] [[reth:crates/net/discv5/]]</td>
-        <td data-client="ethrex">[[ethrex:crates/networking/p2p/]] [[ethrex:crates/networking/p2p/rlpx/|rlpx]] [[ethrex:crates/networking/p2p/discv5/|discv5]]</td>
-        <td data-client="nimbus">[[nimbus:execution_chain/networking/]]</td></tr>
-      <tr><th>Sync</th>
-        <td data-client="geth">[[geth:eth/downloader/]] [[geth:eth/protocols/snap/]]</td>
-        <td data-client="nethermind">[[nethermind:src/Nethermind/Nethermind.Synchronization/|Nethermind.Synchronization]]</td>
-        <td data-client="besu">[[besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/sync/|eth/sync]]</td>
-        <td data-client="erigon">[[erigon:db/snapshotsync/]] [[erigon:db/downloader/]] [[erigon:execution/stagedsync/]]</td>
-        <td data-client="reth">[[reth:crates/stages/]] [[reth:crates/engine/tree/src/backfill.rs|backfill.rs]] [[reth:crates/snap-sync/]]</td>
-        <td data-client="ethrex">[[ethrex:crates/networking/p2p/sync/]] [[ethrex:crates/networking/p2p/snap/]]</td>
-        <td data-client="nimbus">[[nimbus:execution_chain/sync/]]</td></tr>
-      <tr><th>Transaction pool</th>
-        <td data-client="geth">[[geth:core/txpool/legacypool/]] [[geth:core/txpool/blobpool/]]</td>
-        <td data-client="nethermind">[[nethermind:src/Nethermind/Nethermind.TxPool/|Nethermind.TxPool]]</td>
-        <td data-client="besu">[[besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/transactions/layered/|transactions/layered]]</td>
-        <td data-client="erigon">[[erigon:txnprovider/txpool/]]</td>
-        <td data-client="reth">[[reth:crates/transaction-pool/]]</td>
-        <td data-client="ethrex">[[ethrex:crates/blockchain/mempool.rs|mempool.rs]]</td>
-        <td data-client="nimbus">[[nimbus:execution_chain/core/tx_pool/]]</td></tr>
-      <tr><th>Block import</th>
-        <td data-client="geth">[[geth:core/blockchain.go@func (bc *BlockChain) insertChain(|insertChain]]</td>
-        <td data-client="nethermind">[[nethermind:src/Nethermind/Nethermind.Consensus/Processing/BlockchainProcessor.cs|BlockchainProcessor.cs]] [[nethermind:src/Nethermind/Nethermind.Consensus/Processing/BlockProcessor.cs|BlockProcessor.cs]]</td>
-        <td data-client="besu">[[besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/mainnet/AbstractBlockProcessor.java|AbstractBlockProcessor.java]]</td>
-        <td data-client="erigon">[[erigon:execution/stagedsync/exec3.go|exec3.go]] [[erigon:execution/stagedsync/exec3_serial.go|exec3_serial.go]]</td>
-        <td data-client="reth">[[reth:crates/engine/tree/src/tree/|engine/tree]] [[reth:crates/engine/tree/src/persistence.rs|persistence.rs]]</td>
-        <td data-client="ethrex">[[ethrex:crates/blockchain/blockchain.rs|blockchain.rs]] [[ethrex:crates/blockchain/fork_choice.rs|fork_choice.rs]]</td>
-        <td data-client="nimbus">[[nimbus:execution_chain/core/chain/forked_chain.nim|forked_chain.nim]]</td></tr>
-      <tr><th>EVM</th>
-        <td data-client="geth">[[geth:core/vm/]]</td>
-        <td data-client="nethermind">[[nethermind:src/Nethermind/Nethermind.Evm/|Nethermind.Evm]]</td>
-        <td data-client="besu">[[besu:evm/]]</td>
-        <td data-client="erigon">[[erigon:execution/vm/]]</td>
-        <td data-client="reth">[[reth:crates/evm/]] <span class="d">wraps <code>evm2</code></span></td>
-        <td data-client="ethrex">[[ethrex:crates/vm/levm/]]</td>
-        <td data-client="nimbus">[[nimbus:execution_chain/evm/]]</td></tr>
       <tr><th>State</th>
         <td data-client="geth">[[geth:core/state/]] [[geth:triedb/pathdb/]]</td>
         <td data-client="nethermind">[[nethermind:src/Nethermind/Nethermind.State.Flat/|Nethermind.State.Flat]] [[nethermind:src/Nethermind/Nethermind.State/|Nethermind.State]]</td>
@@ -236,6 +73,46 @@
         <td data-client="reth">[[reth:crates/storage/libmdbx-rs/]] [[reth:crates/storage/provider/src/providers/rocksdb/|providers/rocksdb]] [[reth:crates/storage/nippy-jar/]]</td>
         <td data-client="ethrex">[[ethrex:crates/storage/backend/rocksdb.rs|rocksdb.rs]]</td>
         <td data-client="nimbus">[[nimbus:execution_chain/db/core_db/backend/aristo_rocksdb.nim|aristo_rocksdb.nim]] [[nimbus:execution_chain/db/kvt/|kvt]]</td></tr>
+      <tr><th>Block import</th>
+        <td data-client="geth">[[geth:core/blockchain.go@func (bc *BlockChain) insertChain(|insertChain]]</td>
+        <td data-client="nethermind">[[nethermind:src/Nethermind/Nethermind.Consensus/Processing/BlockchainProcessor.cs|BlockchainProcessor.cs]] [[nethermind:src/Nethermind/Nethermind.Consensus/Processing/BlockProcessor.cs|BlockProcessor.cs]]</td>
+        <td data-client="besu">[[besu:ethereum/core/src/main/java/org/hyperledger/besu/ethereum/mainnet/AbstractBlockProcessor.java|AbstractBlockProcessor.java]]</td>
+        <td data-client="erigon">[[erigon:execution/stagedsync/exec3.go|exec3.go]] [[erigon:execution/stagedsync/exec3_serial.go|exec3_serial.go]]</td>
+        <td data-client="reth">[[reth:crates/engine/tree/src/tree/|engine/tree]] [[reth:crates/engine/tree/src/persistence.rs|persistence.rs]]</td>
+        <td data-client="ethrex">[[ethrex:crates/blockchain/blockchain.rs|blockchain.rs]] [[ethrex:crates/blockchain/fork_choice.rs|fork_choice.rs]]</td>
+        <td data-client="nimbus">[[nimbus:execution_chain/core/chain/forked_chain.nim|forked_chain.nim]]</td></tr>
+      <tr><th>EVM</th>
+        <td data-client="geth">[[geth:core/vm/]]</td>
+        <td data-client="nethermind">[[nethermind:src/Nethermind/Nethermind.Evm/|Nethermind.Evm]]</td>
+        <td data-client="besu">[[besu:evm/]]</td>
+        <td data-client="erigon">[[erigon:execution/vm/]]</td>
+        <td data-client="reth">[[reth:crates/evm/]] <span class="d">wraps <code>evm2</code></span></td>
+        <td data-client="ethrex">[[ethrex:crates/vm/levm/]]</td>
+        <td data-client="nimbus">[[nimbus:execution_chain/evm/]]</td></tr>
+      <tr><th>Sync</th>
+        <td data-client="geth">[[geth:eth/downloader/]] [[geth:eth/protocols/snap/]]</td>
+        <td data-client="nethermind">[[nethermind:src/Nethermind/Nethermind.Synchronization/|Nethermind.Synchronization]]</td>
+        <td data-client="besu">[[besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/sync/|eth/sync]]</td>
+        <td data-client="erigon">[[erigon:db/snapshotsync/]] [[erigon:db/downloader/]] [[erigon:execution/stagedsync/]]</td>
+        <td data-client="reth">[[reth:crates/stages/]] [[reth:crates/engine/tree/src/backfill.rs|backfill.rs]] [[reth:crates/snap-sync/]]</td>
+        <td data-client="ethrex">[[ethrex:crates/networking/p2p/sync/]] [[ethrex:crates/networking/p2p/snap/]]</td>
+        <td data-client="nimbus">[[nimbus:execution_chain/sync/]]</td></tr>
+      <tr><th>Transaction pool</th>
+        <td data-client="geth">[[geth:core/txpool/legacypool/]] [[geth:core/txpool/blobpool/]]</td>
+        <td data-client="nethermind">[[nethermind:src/Nethermind/Nethermind.TxPool/|Nethermind.TxPool]]</td>
+        <td data-client="besu">[[besu:ethereum/eth/src/main/java/org/hyperledger/besu/ethereum/eth/transactions/layered/|transactions/layered]]</td>
+        <td data-client="erigon">[[erigon:txnprovider/txpool/]]</td>
+        <td data-client="reth">[[reth:crates/transaction-pool/]]</td>
+        <td data-client="ethrex">[[ethrex:crates/blockchain/mempool.rs|mempool.rs]]</td>
+        <td data-client="nimbus">[[nimbus:execution_chain/core/tx_pool/]]</td></tr>
+      <tr><th>Networking</th>
+        <td data-client="geth">[[geth:p2p/]] [[geth:p2p/discover/]] [[geth:eth/protocols/eth/]]</td>
+        <td data-client="nethermind">[[nethermind:src/Nethermind/Nethermind.Network/|Nethermind.Network]] [[nethermind:src/Nethermind/Nethermind.Network.Discovery/|.Discovery]]</td>
+        <td data-client="besu">[[besu:ethereum/p2p/]] [[besu:ethereum/p2p/src/main/java/org/hyperledger/besu/ethereum/p2p/discovery/|p2p/discovery]]</td>
+        <td data-client="erigon">[[erigon:p2p/]] [[erigon:p2p/sentry/]] <span class="d">sentry can run as its own process</span></td>
+        <td data-client="reth">[[reth:crates/net/network/]] [[reth:crates/net/eth-wire/]] [[reth:crates/net/discv4/]] [[reth:crates/net/discv5/]]</td>
+        <td data-client="ethrex">[[ethrex:crates/networking/p2p/]] [[ethrex:crates/networking/p2p/rlpx/|rlpx]] [[ethrex:crates/networking/p2p/discv5/|discv5]]</td>
+        <td data-client="nimbus">[[nimbus:execution_chain/networking/]]</td></tr>
       <tr><th>Engine API</th>
         <td data-client="geth">[[geth:eth/catalyst/]]</td>
         <td data-client="nethermind">[[nethermind:src/Nethermind/Nethermind.Merge.Plugin/|Nethermind.Merge.Plugin]]</td>
@@ -248,42 +125,11 @@
         <td data-client="geth">[[geth:internal/ethapi/]] [[geth:rpc/]]</td>
         <td data-client="nethermind">[[nethermind:src/Nethermind/Nethermind.JsonRpc/|Nethermind.JsonRpc]]</td>
         <td data-client="besu">[[besu:ethereum/api/src/main/java/org/hyperledger/besu/ethereum/api/jsonrpc/|api/jsonrpc]]</td>
-        <td data-client="erigon">[[erigon:rpc/jsonrpc/]] <span class="d">can run out of process as <code>rpcdaemon</code></span> [[erigon:cmd/rpcdaemon/]]</td>
+        <td data-client="erigon">[[erigon:rpc/jsonrpc/]] <span class="d">can run out of process</span> [[erigon:cmd/rpcdaemon/]]</td>
         <td data-client="reth">[[reth:crates/rpc/rpc/]]</td>
         <td data-client="ethrex">[[ethrex:crates/networking/rpc/]]</td>
         <td data-client="nimbus">[[nimbus:execution_chain/rpc/]]</td></tr>
     </tbody>
   </table>
-  </div><figcaption>Links open the directory or file at the pinned release commit.</figcaption></figure>
-</section>
-
-<section id="diverge">
-  <div class="eyebrow">04 · Where they diverge</div>
-  <h2>The biggest differences are in storage</h2>
-  <div class="prose">
-    <p>Networking, the Engine API and JSON-RPC are pinned down by specs, so the five implementations look alike from outside. Storage has no spec. The state root is fixed by the protocol, but how a client lays out state on disk, what it keeps in memory, and how it answers questions about old blocks are design choices. That is where the clients differ most:</p>
-    <ul>
-      <li><b>Geth</b> keeps the last 128 blocks of changes as in-memory diff layers on top of one disk layer, and reads flat state before it touches the trie.</li>
-      <li><b>Nethermind</b> moved new nodes to a flat database: per-block in-memory snapshots that are compacted and persisted once blocks are finalized.</li>
-      <li><b>Besu</b> writes every block straight to RocksDB and keeps a per-block <i>trie log</i> so it can roll state backward or forward.</li>
-      <li><b>Erigon</b> stores state by plain key, keeps recent data in MDBX, and freezes older data into immutable, indexed files that are shared over BitTorrent.</li>
-      <li><b>Reth</b> holds recent blocks in memory and persists them in batches across three backends: MDBX for state, RocksDB for history indexes, and append-only static files for blocks and changesets.</li>
-    </ul>
-  </div>
-</section>
-
-<section id="dives">
-  <div class="eyebrow">05 · Deep dives</div>
-  <h2>One component at a time</h2>
-  <div class="cards">
-    <a class="card" href="storage.html"><div class="k">01 · ready</div><h3>Storage: read and write paths</h3><p>From <code>eth_getBalance</code> down to disk, and from block execution to a flushed write, in all five clients.</p></a>
-    <a class="card" href="state-root.html"><div class="k">02 · ready</div><h3>State root computation</h3><p>When hashing runs, how the trie is split across cores, and how the trie relates to flat state.</p></a>
-    <a class="card" href="block-import.html"><div class="k">03 · ready</div><h3>Block import pipeline</h3><p>newPayload to canonical head, validation checks, reorgs, and staged sync vs per-block import.</p></a>
-    <a class="card" href="sync.html"><div class="k">04 · ready</div><h3>Sync</h3><p>Snap sync and healing, snap/2 with block access lists, torrent snapshots, and backward header sync.</p></a>
-    <a class="card" href="txpool.html"><div class="k">05 · ready</div><h3>Transaction pool</h3><p>Admission, nonce gaps, price bumps, eviction, blob txs, gossip and block building.</p></a>
-    <a class="card" href="networking.html"><div class="k">06 · ready</div><h3>Networking</h3><p>RLPx, discv4/discv5 and DNS lists, peer limits, eth and snap versions, and where inbound messages go.</p></a>
-    <a class="card" href="evm.html"><div class="k">07 · ready</div><h3>The EVM</h3><p>Dispatch loops, gas metering, state caches, precompile libraries, parallel execution and tracing hooks.</p></a>
-    <a class="card" href="engine-api.html"><div class="k">08 · ready</div><h3>Engine API</h3><p>newPayload and forkchoiceUpdated handling, call ordering, payload building, JWT, and FOCIL methods.</p></a>
-    <a class="card" href="jsonrpc.html"><div class="k">09 · ready</div><h3>JSON-RPC</h3><p>Default ports and namespaces, request limits, eth_call gas caps, estimateGas, how eth_getLogs finds logs, and filter timeouts.</p></a>
-  </div>
+  </div></figure>
 </section>
