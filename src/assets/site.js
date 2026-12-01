@@ -4,7 +4,6 @@
 export const $ = (sel, root = document) => root.querySelector(sel);
 export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 export const fig = (name) => document.querySelector(`[data-fig="${name}"]`);
-// Reflect a segmented control's value on its buttons.
 export const pressed = (buttons, value) => buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.value === value)));
 
 document.addEventListener('click', (e) => {

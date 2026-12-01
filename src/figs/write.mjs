@@ -11,7 +11,6 @@ const badge = (sim) => ({
   fcu: 'durable on every fcu',
   threshold: `persists past ${sim.depth}, keeps ${sim.keep}`,
 })[sim.rule];
-// The first import that moves anything: block 2 for fcu, one past the persist depth otherwise.
 const firstEvent = (sim) => `${{ depth: 'first flush', finality: 'first persist', fcu: 'first durable block', threshold: 'first persist' }[sim.rule]} at block ${sim.rule === 'fcu' ? 2 : persistDepth(sim) + 1}`;
 const kindName = { mem: 'memory', cache: 'cache', disk: 'disk', file: 'file', hist: 'history' };
 

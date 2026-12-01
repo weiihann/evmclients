@@ -24,7 +24,7 @@ if (f) {
     if (panel.st) panel.st.innerHTML = d.href ? `<a href="${d.href}">Open component ${d.n}</a>` : '<span>not yet covered</span>';
   };
   const light = (sel) => { $$('.lit', f).forEach((b) => b.classList.remove('lit')); $$(sel, f).forEach((b) => b.classList.add('lit')); };
-  // Hover and focus light every box of the component, so State, Commitment and Database engine read as one.
+  // Three boxes share one component id, so they light together.
   const show = (key) => { const id = comp(key); if (id) { paint(id); light(`[data-comp="${id}"]`); } };
   $$('.box', f).forEach((b) => {
     for (const ev of ['pointerover', 'mouseover']) b.addEventListener(ev, () => show(b.dataset.box));

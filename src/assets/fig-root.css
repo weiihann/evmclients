@@ -12,7 +12,6 @@
 [data-fig="root"] .srcs { position: relative; display: inline-block; margin-left: .35rem; vertical-align: middle; }
 [data-fig="root"] .srcs > div { position: absolute; right: 0; top: 100%; z-index: 3; width: max-content; max-width: 48rem; margin-top: .35rem; padding: .4rem .5rem; background: var(--card); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 8px 24px rgba(0, 0, 0, .14); }
 
-/* when: a 0 to 100 percent track per client. Bars grow from width 0, staggered by row. */
 [data-fig="root"] .track { position: relative; height: 2.9rem; min-width: 18rem; }
 [data-fig="root"] .track.ax { height: 1.3rem; }
 [data-fig="root"] .track::before, [data-fig="root"] .track::after { content: ""; position: absolute; top: 0; bottom: 0; width: 1px; background: var(--line); }
@@ -28,7 +27,6 @@
 [data-fig="root"] .warm { position: absolute; left: 3%; top: 1rem; font: .66rem/.8rem var(--mono); color: var(--faint); }
 [data-fig="root"][data-play="reset"] .bar { transition: none; width: 0; }
 
-/* split: 16 cells per row, 256 small ones for Reth. Lit cells light in a wave by index. */
 [data-fig="root"] [data-panel="split"] .row, [data-fig="root"] [data-panel="split"] .hd { grid-template-columns: 7rem 18rem minmax(0, 1fr); align-items: start; }
 [data-fig="root"] .grid { display: grid; grid-template-columns: repeat(16, 1fr); gap: 2px; width: 18rem; }
 [data-fig="root"] .grid.big { width: 9rem; }
@@ -37,7 +35,6 @@
 [data-fig="root"] .cell.on { --k: var(--mem); --kb: var(--mem-b); }
 [data-fig="root"][data-play="reset"] .cell { transition: none; --k: var(--soft); --kb: var(--line); }
 
-/* inputs: leaves and sibling hashes feed the hasher, then the root. Boxes fade in along the flow. */
 [data-fig="root"] [data-panel="inputs"] .row { grid-template-columns: 7rem minmax(14rem, 1fr) 1.6rem 7.5rem 1.6rem 5.5rem; align-items: center; }
 [data-fig="root"] .defs { position: absolute; }
 [data-fig="root"] .feeds { display: grid; gap: .35rem; position: relative; }

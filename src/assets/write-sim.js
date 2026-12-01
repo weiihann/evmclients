@@ -15,7 +15,6 @@ export function step(s, sim, n = 1) {
   if (s.crashed) return null;
   const ev = { n, out: null, toDisk: null, batches: 0 };
   const depth = persistDepth(sim);
-  // The newest `keep` blocks stay in memory: `keep` for the threshold rule, the window itself otherwise.
   const keep = sim.rule === 'threshold' ? sim.keep : depth;
   for (let i = 0; i < n; i++) {
     s.head++; s.mem++;

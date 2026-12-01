@@ -43,7 +43,6 @@ if (f) {
     }
   };
 
-  // One line for the last thing that moved. A step with no movement keeps the previous line.
   const event = (r, ev) => {
     const n = ev.out ? ev.out[1] - ev.out[0] + 1 : 0;
     if (!n) return;

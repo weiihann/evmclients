@@ -16,7 +16,6 @@ export default function keys() {
   const addr = PRESETS.vitalik;
   const addrHash = bytesToHex(keccak256(hexToBytes(addr.slice(2))));
   const live = { addrhash: head(addrHash), addr: head(addr.slice(2)), slothash: head(bytesToHex(keccak256(new Uint8Array(32)))), slot: head('00'.repeat(32)) };
-  // A part with its own label shows that. Otherwise a hashed or plain part shows its live bytes.
   const part = (p) => {
     const bytes = p.label ? null : live[p.kind];
     return `<span class="pt" data-kind="${p.kind}"${bytes ? ' data-live="1" data-role="bytes"' : ''} style="flex:${p.bytes}" title="${esc(keyParts[p.kind])} · ${p.bytes} B">${esc(bytes ?? p.label ?? keyParts[p.kind])}</span>`;

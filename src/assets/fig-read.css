@@ -29,13 +29,11 @@
 [data-fig="read"] .fn { padding: .3rem .55rem; border-left: 2px solid var(--line); font: .68rem/1.35 var(--sans); color: var(--muted); }
 [data-fig="read"] .fn p { margin: 0; }
 [data-fig="read"] .fn .srcs { margin-top: .2rem; }
-/* the token rides the rail left of each ladder */
 [data-fig="read"] .tok { position: absolute; left: .45rem; top: 0; width: .6rem; height: .6rem; border-radius: 50%; background: var(--fg); box-shadow: 0 0 0 2px var(--card); transform: translateY(-50%); opacity: 0; z-index: 1; }
 [data-fig="read"].ready .tok { opacity: 1; transition: top .45s var(--ease), background .3s, opacity .3s; }
 [data-fig="read"] .col[data-state="maybe"] .tok { background: var(--muted); }
 [data-fig="read"] .col[data-state="stop"] .tok { background: var(--hist-b); }
 [data-fig="read"] .col[data-state="none"] .tok { background: var(--card); box-shadow: 0 0 0 2px var(--card), inset 0 0 0 1.5px var(--muted); }
-/* legend swatches for the kinds and states this figure adds */
 [data-fig="read"] .lg-entry::before { background: var(--card); border-color: var(--muted) !important; border-style: dashed; }
 [data-fig="read"] .lg-hit::before { background: var(--fg); border-color: var(--fg) !important; }
 [data-fig="read"] .lg-maybe::before { background: repeating-linear-gradient(135deg, var(--fg) 0 2px, var(--card) 2px 4px); border-color: var(--fg) !important; }
@@ -44,7 +42,6 @@
 [data-fig="read"] .lg-skip::before { background: var(--card); border-color: var(--line) !important; opacity: .5; }
 @media (prefers-reduced-motion: reduce) { [data-fig="read"] .tok, [data-fig="read"] .tier, [data-fig="read"] .tier b, [data-fig="read"] .tier .d { transition: none; } }
 
-/* Only the tier that answers shows its description and range. The rest are labels until hovered. */
 [data-fig="read"] .tier .d, [data-fig="read"] .tier .rngs { display: none; }
 [data-fig="read"] .tier.hit .d, [data-fig="read"] .tier.maybe .d, [data-fig="read"] .tier.stop .d, [data-fig="read"] .tier:hover .d { display: block; }
 [data-fig="read"] .tier.hit .rngs, [data-fig="read"] .tier.maybe .rngs, [data-fig="read"] .tier.stop .rngs, [data-fig="read"] .tier:hover .rngs { display: flex; }

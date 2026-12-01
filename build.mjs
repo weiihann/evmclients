@@ -9,7 +9,6 @@ import { chips } from './src/figs/ui.mjs';
 
 const strip = (s) => s.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
 
-// The rail lists a page's chapters: every <section class="chap" id="…" data-n="…"> with its first <h2>.
 function railFor(body) {
   let out = '';
   for (const m of body.matchAll(/<section\b([^>]*)>/g)) {
@@ -23,7 +22,6 @@ function railFor(body) {
 
 export function build(out = join(ROOT, '_site')) {
   const lock = readLock();
-  // Every figure ships its own fig-*.css and fig-*.js; the layout links whatever exists.
   const assets = readdirSync(join(ROOT, 'src/assets')).sort();
   const css = assets.filter((f) => /^fig-.*\.css$/.test(f)).map((f) => `\n<link rel="stylesheet" href="assets/${f}">`).join('');
   const js = assets.filter((f) => /^fig-.*\.js$/.test(f)).map((f) => `\n<script type="module" src="assets/${f}"></script>`).join('');

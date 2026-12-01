@@ -17,7 +17,6 @@ if (f) {
   const cols = $$('.col', f), ticks = $$('.ticks span', f);
   const ages = (range?.dataset.ages ?? '').split(',').map(Number);
 
-  // Park each token on the tier that answers, or on the entry when nothing does.
   const place = () => {
     for (const col of cols) {
       const tok = $('.tok', col), at = $('.tier.hit, .tier.maybe, .tier.stop', col) ?? $('.tier.entry', col);

@@ -68,7 +68,6 @@ for (const [file, html] of Object.entries(outputs)) {
   if (stack.length) fail(`${file}: unclosed tags ${stack.slice(-5).join(',')}`);
 }
 
-// 4. the in-browser keccak used by figures matches published vectors
 {
   const { keccak256, utf8, hexToBytes, bytesToHex } = await import('../src/assets/keccak.js');
   const vectors = [['', 'c5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470'],
@@ -82,7 +81,7 @@ for (const [file, html] of Object.entries(outputs)) {
   if (bytesToHex(keccak256(new Uint8Array(32))) !== '290decd9548b62a8d60345a988386fc84ba6bc95484008f6362f93160ef3e563') fail('keccak256(bytes32(0))');
 }
 
-// 5. every stylesheet's braces balance; one unclosed block silently drops every rule after it
+// 4. every stylesheet's braces balance; one unclosed block silently drops every rule after it
 for (const f of readdirSync(join(ROOT, 'src/assets')).filter((f) => f.endsWith('.css'))) {
   let depth = 0;
   for (const c of readFileSync(join(ROOT, 'src/assets', f), 'utf8')) { if (c === '{') depth++; else if (c === '}') depth--; }

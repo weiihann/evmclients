@@ -17,7 +17,6 @@ const when = order.map((id, i) => {
     </div>${d(w.d, w.src)}</div>`;
 }).join('');
 
-// One cell per unit a client can hash in parallel. Lit cells are its default split.
 const split = order.map((id) => {
   const p = data.parallel[id];
   const cells = Array.from({ length: p.grid }, (_, c) => `<i class="cell${c < p.on ? ' on' : ''}" style="--c:${c}"></i>`).join('');
@@ -26,7 +25,6 @@ const split = order.map((id) => {
     ${d(p.unit, p.src, `<b>${p.on} of ${p.grid}</b> `)}</div>`;
 }).join('');
 
-// Two inputs feed the hasher. Changed leaves are read in full, untouched siblings only as hashes.
 const inputs = order.map((id, i) => {
   const p = data.inputs[id];
   return `<div class="row" ${client(id)} style="--i:${i}">${nm(id)}

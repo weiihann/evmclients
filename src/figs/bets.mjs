@@ -8,7 +8,6 @@ const Q = { window: 'How long in memory?', engines: 'How many engines?', keys: '
 const KIND = { hashed: 'cache', plain: 'file', none: 'hist' };
 const pct = (n) => (n / 128 * 100).toFixed(1);
 
-// How each axis turns its label into a drawing plus text.
 const draw = {
   window: (l) => {
     const r = l.match(/(\d+)\s+to\s+(\d+)/), n = +l.match(/\d+/)[0];
