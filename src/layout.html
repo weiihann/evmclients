@@ -11,23 +11,15 @@
 <link rel="stylesheet" href="assets/style.css">{{css}}
 </head>
 <body>
-<div class="progress" aria-hidden="true"><i></i></div>
 <header class="top">
   <div class="top-in">
     <a class="brand" href="./"><img src="assets/favicon.svg" alt="">evm<span>clients</span></a>
+    <div class="params">{{chips}}</div>
     <nav class="nav">{{nav}}</nav>
   </div>
 </header>
-<div class="shell">
-  <aside class="rail">{{rail}}</aside>
-  <main class="main">
 {{body}}
-  </main>
-</div>
-<footer class="foot">
-  <p>Every claim links to source at a pinned release: {{pins}}.</p>
-  <p>Something wrong or out of date? <a href="https://github.com/weiihann/evmclients/issues">Open an issue</a>.</p>
-</footer>
-<script type="module" src="assets/site.js"></script>{{js}}
+{{foot}}
+{{js}}
 </body>
 </html>

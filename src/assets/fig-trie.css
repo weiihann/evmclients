@@ -20,8 +20,3 @@
 [data-fig="trie"][data-read="flat"] [data-row="alice"] { background: var(--cache); border-color: var(--cache-b); }
 @media (max-width: 700px) { [data-fig="trie"] .flat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
-/* hero: a read takes one hop through the flat copy and several through the trie */
-.hero-viz { width: 100%; max-width: 52rem; height: auto; display: block; margin-top: 2.5rem; }
-.hero-viz .path { stroke: var(--line); stroke-width: 2; fill: none; }
-.hero-viz .dot-anim { fill: var(--fg); }
-@media (prefers-reduced-motion: reduce) { .hero-viz .dot-anim { display: none; } }

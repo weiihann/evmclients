@@ -53,7 +53,7 @@ export default function write() {
   </div>
 </div>
 <div class="fig-bd">
-  <div class="key">${legend([['mem', 'in memory'], ['cache', 'write buffer'], ['disk', 'on disk'], ['lost', 'lost']])}<span class="hint">${CELLS} blocks, newest on the right</span></div>
+  <div class="key">${legend([['mem', 'in memory'], ['cache', 'write buffer'], ['disk', 'on disk'], ['lost', 'lost']])}<span class="hint">${CELLS} blocks, newest on the right · Geth\'s buffer fill assumes 0.5 MiB per block, illustrative</span></div>
   <div class="rows">${order.map(row).join('')}</div>
 </div>
 <div class="fig-ft">

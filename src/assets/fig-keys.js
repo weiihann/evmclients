@@ -1,5 +1,6 @@
 // Figure keys runtime: presets, a free address and the account/slot toggle recompute the live bytes of every hashed part.
 import { $, $$, fig, pressed } from './site.js';
+import { register } from './ctrl.js';
 import { keccak256, hexToBytes, bytesToHex } from './keccak.js';
 
 const f = fig('keys');
@@ -24,7 +25,7 @@ if (f) {
       el.textContent = text[el.dataset.kind]; el.classList.add('hit');
     }
     clearTimeout(flash); flash = setTimeout(() => $$('.hit', f).forEach((el) => el.classList.remove('hit')), 600);
-    for (const r of rows) r.classList.toggle('dim', m === 'slot' && !$('[data-kind="slothash"], [data-kind="slot"]', r));
+    for (const r of rows) r.classList.toggle('dim', !!$('[data-kind="slothash"], [data-kind="slot"]', r) !== (m === 'slot'));
     if (out) { out.classList.remove('err'); out.textContent = m === 'slot' ? `slot 0 hash ${SLOT.slice(0, 8)}…` : `addr hash ${addrHash.slice(0, 8)}…`; }
     input?.classList.remove('err');
     pressed(modes, m); pressed(presets, presets.find((b) => b.dataset.addr.toLowerCase() === addr.toLowerCase())?.dataset.value ?? '');
@@ -37,4 +38,5 @@ if (f) {
     else if (!PARTIAL.test(v)) bad();
   });
   input?.addEventListener('change', () => { if (!VALID.test(input.value.trim())) bad(); });
+  register('keys', { set: ({ addr, mode: m = 'account' } = {}) => { const a = addr ?? current(); if (input) input.value = a; render(a, m); } });
 }

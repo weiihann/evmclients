@@ -1,5 +1,6 @@
 // Figure 07 runtime: the slider moves the marker along the log scale and re-labels each row's hit tier.
 import { $, $$, fig } from './site.js';
+import { register } from './ctrl.js';
 
 const f = fig('history');
 if (f) {
@@ -20,4 +21,5 @@ if (f) {
     }
   };
   input?.addEventListener('input', () => render(+input.value));
+  register('history', { set: ({ v = 0 } = {}) => { if (input) input.value = v; render(v); } });
 }
