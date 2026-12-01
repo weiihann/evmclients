@@ -8,14 +8,12 @@ import { expand } from './src/figs/index.mjs';
 import { chips } from './src/figs/ui.mjs';
 import { sections } from './src/data/steps.mjs';
 
-// One node per step, a section label before the first step of each section.
 function trackFor() {
   return sections.map((s) => s.steps.map((st, j) => `<li class="node">${j ? '' : `<span class="sec">${s.title}</span>`}<button type="button" aria-label="${st.say.replace(/"/g, '&quot;')}"></button></li>`).join('')).join('');
 }
 
 export function build(out = join(ROOT, '_site')) {
   const lock = readLock();
-  // Every figure ships its own fig-*.css and fig-*.js; the layout links whatever exists.
   const assets = readdirSync(join(ROOT, 'src/assets')).sort();
   const css = assets.filter((f) => /^(fig-.*|deck|landing)\.css$/.test(f)).map((f) => `\n<link rel="stylesheet" href="assets/${f}">`).join('');
   const js = ['site.js', ...assets.filter((f) => /^fig-.*\.js$/.test(f)), 'deck.js', 'landing.js'].filter((f) => assets.includes(f)).map((f) => `\n<script type="module" src="assets/${f}"></script>`).join('');

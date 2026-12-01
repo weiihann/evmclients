@@ -29,7 +29,6 @@
 .transport .bar > i { display: block; height: 100%; width: 0; background: var(--fg); transition: width .4s var(--ease); }
 .transport .pos { font: 600 .78rem var(--mono); color: var(--muted); min-width: 4.5rem; text-align: right; }
 
-/* one client picked: only its row or column stays, and it gets the whole width */
 .deck[data-solo] [data-client][hidden] { display: none !important; }
 .deck[data-solo] [data-fig="read"] .ladders { grid-template-columns: minmax(0, 1fr); }
 .deck[data-solo] [data-fig="read"] .tier b { font-size: .95rem; }
@@ -88,3 +87,5 @@
 .deck [data-fig="root"] [data-panel="when"] .row, .deck [data-fig="root"] .axis, .deck [data-fig="root"] [data-panel="when"] .hd { grid-template-columns: 7rem minmax(0, 1fr); }
 .deck [data-fig="root"][data-panel="when"] .cap[data-cap="when"], .deck [data-fig="root"][data-panel="split"] .cap[data-cap="split"], .deck [data-fig="root"][data-panel="inputs"] .cap[data-cap="inputs"] { display: none; }
 .deck [data-fig="root"] .callout b:first-child { display: block; }
+.deck[data-solo] [data-fig="write"] .track { height: 44px; }
+.deck[data-solo] [data-fig="write"] .cell { max-width: 12px; }
