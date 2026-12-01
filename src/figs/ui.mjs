@@ -4,7 +4,6 @@ import { order } from '../data/state.mjs';
 
 export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 export const name = (id) => clients[id].name;
-export const tag = (id, c = '') => clients[id].tag;
 
 // `<div class="c-geth" data-client="geth">` so the global client filter can dim it.
 export const client = (id, cls = '') => `class="c-${id}${cls ? ' ' + cls : ''}" data-client="${id}"`;
@@ -31,4 +30,3 @@ export const chips = (extra = '') => `<div class="chips" ${extra}>
 ${order.map((id) => `<button class="chip c-${id}" data-focus-client="${id}" aria-pressed="false">${id}</button>`).join('')}
 </div>`;
 
-export const hex = (n, w = 2) => n.toString(16).padStart(w, '0');

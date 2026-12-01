@@ -8,7 +8,7 @@ if (f) {
   const imports = $$('[data-role="import"] .btn', f);
   const reset = $('[data-value="reset"]', f), crashBtn = $('[data-value="crash"]', f);
   const caps = {
-    run: `Each cell is one block. Memory cells vanish on a crash. Every client moves its oldest cells to disk by its own rule. Geth holds flushed blocks in a ${$('[data-row="geth"]', f).dataset.buffer} MiB write buffer first. A crash loses that buffer too.`,
+    run: `Each cell is one block. Memory cells vanish on a crash. Every client moves its oldest cells to disk by its own rule. Geth holds flushed blocks in a ${$('[data-row="geth"]', f).dataset.buffer} MiB write buffer first. The simulation assumes 0.5 MiB of folded state per block, which is illustrative. A crash loses that buffer too.`,
     crash: 'Striped cells are lost. Each client restarts from its disk tip and recovers them. Press reset to run again.',
   };
   const rows = $$('[data-row]', f).map((el) => {

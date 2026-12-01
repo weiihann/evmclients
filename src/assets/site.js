@@ -21,12 +21,16 @@ onScroll();
 
 const links = $$('.toc a');
 const byId = new Map(links.map((a) => [a.getAttribute('href').slice(1), a]));
-const active = new IntersectionObserver((entries) => {
-  for (const en of entries) if (en.isIntersecting) {
-    links.forEach((a) => a.classList.toggle('active', a === byId.get(en.target.id)));
-  }
-}, { rootMargin: '-15% 0px -75% 0px' });
-byId.forEach((_, id) => { const s = document.getElementById(id); if (s) active.observe(s); });
+const chapters = [...byId.keys()].map((id) => document.getElementById(id)).filter(Boolean);
+// The active chapter is the last one whose top passed a band 15 percent down the viewport. None before the first.
+const setActive = () => {
+  const y = scrollY + innerHeight * 0.15;
+  let cur = null;
+  for (const s of chapters) if (s.offsetTop <= y) cur = s.id;
+  links.forEach((a) => a.classList.toggle('active', a === byId.get(cur)));
+};
+addEventListener('scroll', setActive, { passive: true });
+setActive();
 
 const reveal = new IntersectionObserver((entries) => entries.forEach((en) => en.isIntersecting && en.target.classList.add('in')), { rootMargin: '0px 0px -8% 0px' });
 $$('.chap').forEach((s) => reveal.observe(s));

@@ -40,7 +40,7 @@ export default function root() {
   const refs = [...new Set(cites(data))];
   return `
 <div class="fig-hd">
-  <div class="t">Hash only what changed, in parallel<small>When the root hash runs, how it splits across threads, and what the hasher reads.</small></div>
+  <div class="t">Hash only what changed, in parallel<small>When the root hash runs, how it splits across threads, and what the hasher reads. Lit cells are illustrative.</small></div>
   <div class="controls">
     <span class="ctl-lbl">view</span>
     <div class="seg" data-role="panel">

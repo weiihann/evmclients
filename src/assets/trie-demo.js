@@ -13,5 +13,5 @@ export const nibbleOf = (addr) => keyHash(addr)[0] >> 4;
 export const keyHex = (addr) => [...keyHash(addr).slice(0, 4)].map((b) => b.toString(16).padStart(2, '0')).join('');
 export const leafHash = (id, bal) => keccak256(utf8(`account ${id} balance ${bal}`));
 // A branch node commits to its 16 slots; an empty slot is 32 zero bytes.
-export const branchHash = (slots) => keccak256(new Uint8Array(slots.flat()));
+export const branchHash = (slots) => keccak256(new Uint8Array(slots.flatMap((s) => [...s])));
 export const hex = (b) => [...b].map((x) => x.toString(16).padStart(2, '0')).join('');

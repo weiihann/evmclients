@@ -81,6 +81,14 @@ for (const [file, html] of Object.entries(outputs)) {
   if (bytesToHex(keccak256(new Uint8Array(32))) !== '290decd9548b62a8d60345a988386fc84ba6bc95484008f6362f93160ef3e563') fail('keccak256(bytes32(0))');
 }
 
+// the toy trie must commit to its leaves: a changed balance has to move the root
+{
+  const { demo, nibbleOf, leafHash, branchHash, hex } = await import('../src/assets/trie-demo.js');
+  const root = (bobBal) => branchHash(Array.from({ length: 16 }, (_, i) => { const a = demo.find((x) => nibbleOf(x.addr) === i); return a ? leafHash(a.id, a.id === 'bob' ? bobBal : a.bal) : new Uint8Array(32); }));
+  if (hex(root(50)) === hex(root(60))) fail('trie demo: the root does not change when a leaf changes');
+  if (new Set(demo.map((a) => nibbleOf(a.addr))).size !== demo.length) fail('trie demo: two accounts share a first nibble');
+}
+
 // 4. every stylesheet's braces balance; one unclosed block silently drops every rule after it
 for (const f of readdirSync(join(ROOT, 'src/assets')).filter((f) => f.endsWith('.css'))) {
   let depth = 0;

@@ -86,9 +86,6 @@ h1 { font-size: clamp(2.5rem, 6vw, 4.2rem); line-height: 1.02; letter-spacing: -
 .chap h2 { font-size: clamp(1.7rem, 3.4vw, 2.4rem); line-height: 1.12; letter-spacing: -.03em; margin: .5rem 0 .9rem; font-weight: 700; max-width: 46rem; }
 .thesis { font-size: 1.1rem; line-height: 1.55; color: var(--muted); max-width: 44rem; margin: 0; }
 .thesis b { color: var(--fg); font-weight: 600; }
-.prose { max-width: 44rem; }
-.prose p, .prose li { color: var(--muted); }
-.prose p + p { margin-top: .8rem; }
 .note { font-size: .85rem; color: var(--muted); max-width: 44rem; }
 h3 { font-size: 1.15rem; margin: 2rem 0 .6rem; letter-spacing: -.01em; }
 
@@ -102,8 +99,6 @@ figure { margin: 0; }
 .btn:hover { border-color: var(--faint); }
 .btn[aria-pressed="true"], .btn.on { background: var(--fg); color: var(--bg); border-color: var(--fg); }
 .btn:disabled { opacity: .4; cursor: default; }
-.btn.acc { background: var(--fg); color: var(--bg); border-color: var(--fg); }
-.btn.acc:hover { opacity: .85; }
 .ctl-lbl { font: .72rem var(--mono); color: var(--muted); margin-right: .2rem; }
 .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
 .seg .btn { border: 0; border-radius: 0; }

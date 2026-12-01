@@ -14,7 +14,7 @@ if (f) {
   };
   const outs = { 1: '4 leaves hashed', 2: '4 of 16 slots filled', 3: '5 nodes hashed', 4: '2 of 5 nodes re-hashed' };
   const readCaps = {
-    trie: 'The walk fetches the root node, follows slot a, fetches the leaf. Two nodes here, 7 to 9 on mainnet.',
+    trie: 'The walk fetches the root node, follows slot a, fetches the leaf. Two nodes here, about 7 to 9 on mainnet.',
     flat: 'Hash the address, look the key up, done. No node on the way. This is why every client keeps a flat copy.',
   };
   let timers = [];
@@ -24,6 +24,7 @@ if (f) {
     f.dataset.step = step; f.dataset.read = read;
     const bal = step >= 4 ? 60 : 50;
     $('[data-leaf="bob"] [data-role="bal"]', f).textContent = `balance ${bal}`;
+    $('[data-row="bob"] span', f).textContent = bal;
     const accs = demo.map((a) => ({ ...a, bal: a.id === 'bob' ? bal : a.bal }));
     for (const a of accs) $(`[data-leaf="${a.id}"] .hash`, f).textContent = `leaf 0x${hex(leafHash(a.id, a.bal)).slice(0, 6)}…`;
     const slots = Array.from({ length: 16 }, (_, i) => { const a = accs.find((x) => nibbleOf(x.addr) === i); return a ? leafHash(a.id, a.bal) : new Uint8Array(32); });

@@ -63,11 +63,11 @@ const rect = (b) => `<rect class="bx${b.ext ? ' ext' : ''}" x="${b.x}" y="${b.y}
 const box = (b) => {
   if (b.ext) return `<g class="ext">${rect(b)}</g>`;
   const c = comps[b.comp];
-  return `<g class="box${c.href ? '' : ' soon'}${c.href ? ' lit' : ''}" data-box="${b.key}" data-comp="${b.comp}" data-n="${c.n}" data-name="${esc(c.name)}" data-job="${esc(c.job)}" data-q="${esc(c.q)}"${c.href ? ` data-href="${c.href}"` : ''} tabindex="0">${rect(b)}</g>`;
+  return `<g class="box${c.href ? ' open' : ' soon'}" data-box="${b.key}" data-comp="${b.comp}" data-n="${c.n}" data-name="${esc(c.name)}" data-job="${esc(c.job)}" data-q="${esc(c.q)}"${c.href ? ` data-href="${c.href}"` : ''} tabindex="0">${rect(b)}</g>`;
 };
 const label = (b) => {
   const on = b.comp && comps[b.comp].href;
-  return `<g class="label${b.comp && !on ? ' soon' : ''}${on ? ' lit' : ''}" data-box="${b.key}"><text class="t" x="${b.x + b.w / 2}" y="${b.y + 25}" text-anchor="middle">${esc(b.t)}</text><text class="s" x="${b.x + b.w / 2}" y="${b.y + 44}" text-anchor="middle">${esc(b.s)}</text></g>`;
+  return `<g class="label${b.comp && !on ? ' soon' : ''}${on ? ' open' : ''}" data-box="${b.key}"><text class="t" x="${b.x + b.w / 2}" y="${b.y + 25}" text-anchor="middle">${esc(b.t)}</text><text class="s" x="${b.x + b.w / 2}" y="${b.y + 44}" text-anchor="middle">${esc(b.s)}</text></g>`;
 };
 
 export default function map() {

@@ -62,7 +62,7 @@ export default function trie() {
       ${cells}
     </g>
     <g class="links">${links}</g>
-    <text class="s" x="30" y="308">accounts, keyed by keccak(address)</text>
+    <text class="s" x="30" y="240">accounts, keyed by keccak(address)</text>
     ${leafBoxes}
   </svg>
   <div class="flat">
