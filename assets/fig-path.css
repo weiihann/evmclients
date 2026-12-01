@@ -41,7 +41,7 @@
 .hops { list-style: none; margin: 0; padding: 0; position: relative; display: grid; gap: .25rem; }
 .hop { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; align-items: center; column-gap: .8rem; row-gap: .05rem; position: relative; padding: .35rem .6rem .35rem 1.1rem; border-radius: 8px; background: var(--card); }
 .hop .where { display: none; font: 500 .66rem var(--mono); color: var(--faint); grid-column: 1; }
-.fig[data-view="stop"] .hop { grid-template-columns: minmax(10rem, auto) minmax(0, 1fr); }
+.fig[data-view="stop"] .hop { grid-template-columns: minmax(10rem, 15rem) minmax(0, 1fr); }
 .fig[data-view="stop"] .hop .where { display: block; }
 .hop + .hop::before { content: ""; position: absolute; left: .52rem; top: -.3rem; height: .3rem; border-left: 2px solid var(--line); }
 .hop::after { content: ""; position: absolute; left: .45rem; top: 50%; width: .45rem; height: .45rem; margin-top: -.22rem; border-radius: 50%; background: var(--line); }
@@ -61,6 +61,9 @@
 .fig[data-view="stop"] .grp-hd, .fig[data-view="stop"] .labels { display: none; }
 .fig[data-view="stop"] .chain { padding: .8rem 1rem .9rem; border: 1px solid var(--line); border-radius: 14px; background: color-mix(in srgb, var(--card) 70%, var(--bg)); display: flex; flex-direction: column; min-width: 0; }
 .fig[data-view="stop"] .chain .take { margin-top: auto; padding-top: .6rem; }
+.fig[data-view="stop"] .chain:has(.hop:nth-child(5)) .hop { padding-top: .2rem; padding-bottom: .2rem; }
+.fig[data-view="stop"] .chain:has(.hop:nth-child(5)) .hops { grid-auto-rows: minmax(2.3rem, auto); gap: .15rem; }
+.fig[data-view="stop"] .chain:has(.hop:nth-child(5)) .take { font-size: .8rem; padding-top: .4rem; }
 .fig[data-view="stop"] .hops { margin-bottom: .4rem; }
 .fig[data-view="stop"] .chain .who { display: flex; margin-bottom: .5rem; }
 .fig[data-view="stop"] .hops { grid-auto-rows: minmax(2.7rem, auto); }
