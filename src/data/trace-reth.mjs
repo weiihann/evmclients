@@ -27,7 +27,7 @@ export default {
       write: [
         { sym: 'storage', repo: 'rethevm', file: 'crates/evm2/src/evm/state/mod.rs', needle: 'pub fn storage<\'s>(&\'s mut self, address: &\'s Address) -> DbResult<StorageHandle<\'s, \'a>> {', note: 'Loads the owning account; returns a journaled StorageHandle over its overlay.' },
         { sym: 'into_slot_with_skip_and_warm', repo: 'rethevm', file: 'crates/evm2/src/evm/state/storage.rs', needle: 'pub fn into_slot_with_skip_and_warm(', note: 'Loads the slot and warms it before the write.' },
-        { sym: 'write', repo: 'rethevm', file: 'crates/evm2/src/evm/state/storage.rs', needle: 'pub fn write(&mut self, value: Word) -> (Word, Word) {', note: 'Records original and present, then sets the new value.' },
+        { sym: 'write', repo: 'rethevm', file: 'crates/evm2/src/evm/state/storage.rs', needle: 'pub fn write(&mut self, value: Word) -> (Word, Word) {', note: 'Returns original and present, then sets the new value.' },
         { sym: 'set', repo: 'rethevm', file: 'crates/evm2/src/evm/state/storage.rs', needle: 'pub fn set(&mut self, value: Word) {', note: 'Updates the overlay slot and journals StorageChange with the previous value.' },
         { sym: 'checkpoint', repo: 'rethevm', file: 'crates/evm2/src/evm/state/mod.rs', needle: 'pub const fn checkpoint(&self) -> StateCheckpoint {', note: 'Snapshot: journal and logs lengths before a call frame.' },
         { sym: 'rollback', repo: 'rethevm', file: 'crates/evm2/src/evm/state/mod.rs', needle: 'pub fn rollback(&mut self, checkpoint: StateCheckpoint, features: EvmFeatures) {', note: 'Revert: pops journal entries to the checkpoint, restoring previous values.' },

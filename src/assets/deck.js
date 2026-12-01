@@ -7,18 +7,18 @@ if (data) {
   const nodes = $$('.strip .node', deck);
   const prev = $('[data-role="prev"]', deck), next = $('[data-role="next"]', deck), play = $('[data-role="play"]', deck);
   const path = controllers.get('path');
-  const steps = data.flatMap((s, si) => s.steps.map((st) => ({ ...st, section: s.title, si })));
+  const steps = data.flatMap((s) => s.steps.map((st) => ({ ...st, section: s.title })));
   const hash = () => `#${i + 1}${path ? ':' + path.pair().join(':') : ''}`;
   let i = 0, timer = 0;
   const pause = () => { clearTimeout(timer); play.setAttribute('aria-pressed', 'false'); play.textContent = '▶ play'; };
   const show = (n, { auto = false } = {}) => {
-    i = Math.max(0, Math.min(steps.length - 1, n));
+    i = Math.max(0, Math.min(steps.length - 1, Math.trunc(n) || 0));
     const st = steps[i];
     nodes.forEach((el, j) => { el.classList.toggle('on', j === i); el.classList.toggle('done', j < i); });
     nodes[i]?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
     stage.dataset.stage = st.fig;
     $$('[data-fig]', stage).forEach((el) => { el.hidden = el.dataset.fig !== st.fig; });
-    say.classList.add("out"); setTimeout(() => { say.textContent = st.say; say.classList.remove("out"); }, 120); deck.dataset.section = st.section;
+    say.classList.add("out"); setTimeout(() => { say.textContent = st.say; say.classList.remove("out"); }, 120);
     pos.textContent = `${i + 1} / ${steps.length}`;
     bar.style.width = `${((i + 1) / steps.length) * 100}%`;
     history.replaceState(null, '', hash());
@@ -43,8 +43,7 @@ if (data) {
     else if (e.key === ' ') { e.preventDefault(); play.getAttribute('aria-pressed') === 'true' ? pause() : start(); }
   });
 
-  const [step, a, b] = location.hash.slice(1).split(':');
-  if (path && a && b && a !== b && $$(`[data-pick="A"] option[value="${a}"], [data-pick="B"] option[value="${b}"]`, stage).length === 2) path.setPair(a, b);
-  show(Math.min(steps.length - 1, Math.max(0, (+step || 1) - 1)));
-  addEventListener('hashchange', () => { const n = +location.hash.slice(1).split(':')[0] - 1; if (n !== i) { pause(); show(n); } });
+  const fromHash = () => { const [step, a, b] = location.hash.slice(1).split(':'); if (path && a && b) path.setPair(a, b); return (+step || 1) - 1; };
+  addEventListener('hashchange', () => { const n = fromHash(); if (n !== i) { pause(); show(n); } });
+  show(fromHash());
 }

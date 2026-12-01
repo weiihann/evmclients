@@ -6,16 +6,16 @@ export const sections = [
   { title: 'A read', steps: [
     { fig: 'path', state: { view: 'stop', stage: 'opcode', lane: 'read' }, say: 'SLOAD. One handler, one call into this block\'s state. The interpreter never talks to the database.' },
     { fig: 'path', state: { view: 'stop', stage: 'block', lane: 'read' }, say: 'Touched earlier in this block? The block\'s own map answers. No cache, no disk.' },
-    { fig: 'path', state: { view: 'stop', stage: 'cache', lane: 'read' }, say: 'Not in this block. The memory that outlives the block is asked next. Most reads stop here.' },
+    { fig: 'path', state: { view: 'stop', stage: 'cache', lane: 'read' }, say: 'Not in this block. The layer that outlives the block is asked next. Most reads stop there.' },
     { fig: 'path', state: { view: 'stop', stage: 'db', lane: 'read' }, say: 'Nothing in memory. One lookup in the store, under a key built from the address and the slot.' },
   ] },
   { title: 'A write', steps: [
     { fig: 'path', state: { view: 'stop', stage: 'opcode', lane: 'write' }, say: 'SSTORE. Same door as SLOAD, after the gas rules. The current and original values decide the refund.' },
-    { fig: 'path', state: { view: 'stop', stage: 'block', lane: 'write' }, say: 'The write lands in the block\'s map and the journal records what it replaced. Nothing leaves memory.' },
-    { fig: 'path', state: { view: 'stop', stage: 'block', lane: 'write', kick: 'revert · REVERT' }, say: 'REVERT. The journal replays backwards to the transaction\'s snapshot. The slot is what it was.', hold: 6000 },
+    { fig: 'path', state: { view: 'stop', stage: 'block', lane: 'write' }, say: 'The write lands in the block\'s map, and what it replaced is kept for REVERT. Nothing leaves memory.' },
+    { fig: 'path', state: { view: 'stop', stage: 'block', lane: 'write', kick: 'revert · REVERT' }, say: 'REVERT. The frame\'s changes are undone back to its snapshot. The slot is what it was.', hold: 6000 },
   ] },
   { title: 'End of block', steps: [
-    { fig: 'path', state: { view: 'stop', stage: 'root', lane: 'write' }, say: 'Block done. The touched storage tries update, then the account trie above them. The header must match the hash.' },
+    { fig: 'path', state: { view: 'stop', stage: 'root', lane: 'write' }, say: 'By block end the touched storage tries are updated and the account trie above them is hashed. The header must match.' },
     { fig: 'path', state: { view: 'stop', stage: 'commit', lane: 'write' }, say: 'The root matched. The block\'s state becomes a recent layer that the next blocks read through.' },
   ] },
   { title: 'Later', steps: [

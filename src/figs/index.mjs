@@ -1,6 +1,5 @@
 // Figure registry. A page declares <figure class="fig" data-fig="name"></figure> and the build fills it
-// with the default export of src/figs/<name>.mjs. Every figure renders from src/data/state.mjs,
-// so the seven clients stay consistent across the page. Drop a file in, it is live.
+// with the default export of src/figs/<name>.mjs. Drop a file in, it is live.
 import { readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';

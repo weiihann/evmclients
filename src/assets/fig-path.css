@@ -28,10 +28,12 @@
 .pipe li[data-r]::before, .pipe li[data-w]::after { content: ""; position: absolute; top: .62rem; width: .55rem; height: .55rem; border-radius: 50%; background: var(--bg); border: 2px solid var(--line); margin-top: -.3rem; transition: background .3s, border-color .3s, box-shadow .3s; }
 .pipe li[data-r]::before { left: calc(-1.675rem + 1.5px); border-color: var(--read); }
 .pipe li[data-w]::after { right: calc(-1.675rem + 1.5px); border-color: var(--write); }
-.pipe li[data-r].on::before, .pipe li[data-r].lit::before { background: var(--read); box-shadow: 0 0 0 4px color-mix(in srgb, var(--read) 25%, transparent); }
-.pipe li[data-w].on::after, .pipe li[data-w].lit::after { background: var(--write); box-shadow: 0 0 0 4px color-mix(in srgb, var(--write) 25%, transparent); }
+.pipe li[data-r].on::before { background: var(--read); box-shadow: 0 0 0 4px color-mix(in srgb, var(--read) 25%, transparent); }
+.pipe li[data-w].on::after { background: var(--write); box-shadow: 0 0 0 4px color-mix(in srgb, var(--write) 25%, transparent); }
+.fig[data-lane="write"] .pipe li.on::before, .fig[data-lane="read"] .pipe li.on::after { background: var(--bg); box-shadow: none; }
 .pipe li.on b { font-size: .95rem; }
-.pipe[data-dim] li:not(.on):not(.lit) { opacity: .45; }
+.pipe[data-dim] li:not(.on) { opacity: .45; }
+.fig[data-fig="path"]:not([data-view]) :is(.pipe, .cols, .verdict) { visibility: hidden; }
 
 .cols { display: grid; min-height: 0; align-content: start; }
 .fig[data-fig="path"] .labels .who[hidden] { display: none; }

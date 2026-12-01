@@ -65,7 +65,7 @@ export default {
         { sym: 'fetchStateRoot', file: 'execution_chain/db/aristo/aristo_fetch.nim', needle: 'proc fetchStateRoot*(', note: 'Aristo computes the account trie root key' },
         { sym: 'computeStateRoot', file: 'execution_chain/db/aristo/aristo_compute.nim', needle: 'proc computeStateRoot*(', note: 'Re-hashes from the root vertex down stale paths only' },
         { sym: 'rlpEncodeBranch', file: 'execution_chain/db/aristo/aristo_compute.nim', needle: 'let brKey = rlpEncodeBranch(vtx, branchSubKey()).digestTo(HashKey)', note: 'Hashes each stale branch from its children\'s keys' },
-        { sym: 'putKeyAtLevel', file: 'execution_chain/db/aristo/aristo_compute.nim', needle: 'proc putKeyAtLevel(', note: 'Stores each new key in its layer, or straight into the database' },
+        { sym: 'putKeyAtLevel', file: 'execution_chain/db/aristo/aristo_compute.nim', needle: 'proc putKeyAtLevel(', note: 'Stores each new key in its layer, else at the database level' },
       ],
       take: 'After execution, getStateRoot re-hashes only paths whose cached keys a merge reset, walking from the root; single-threaded unless a debug flag is set.',
     },
