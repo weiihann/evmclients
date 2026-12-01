@@ -6,23 +6,11 @@ Every claim links to the exact source line at a pinned release.
 Live: https://weiihann.github.io/evmclients/
 
 ## What's on the site
+One component is covered so far: State & Storage (read and write paths, key layouts, the state root, old state).
+The other components (block import, sync, txpool, networking, EVM, Engine API, JSON-RPC) are next.
+The earlier deep dives on those components remain in the git history before the rework.
 
-| Page | Covers |
-|---|---|
-| Overview | the eight parts every client has, an at-a-glance table, and where each part lives in each codebase |
-| Storage | read and write paths, on-disk key layouts, how old state is served |
-| State root | when and how each client hashes the trie, and how it parallelises the work |
-| Block import | `newPayload` to canonical head, reorgs, catching up |
-| Sync | snap, full, staged and snapshot-download strategies |
-| Txpool | admission, sub-pools, eviction, replacement, gossip |
-| Networking | RLPx, discovery, peer limits, eth and snap protocol versions |
-| EVM | interpreter dispatch, gas, state access, precompiles, parallel execution, tracing |
-| Engine API | ports, JWT, call ordering, payload building, method versions |
-| JSON-RPC | defaults, limits, block tags, `eth_getLogs`, tracing namespaces |
 
-The deep dives compare Geth, Nethermind, Besu, Erigon and Reth. ethrex and Nimbus have columns in every
-at-a-glance table and on the overview; their deeper sections are not written yet.
-Anything that was not traced in source is marked "not traced" or "none found" on the page.
 
 ## Pinned versions
 

@@ -8,7 +8,6 @@
     <li><a href="#glance">02 · At a glance</a></li>
     <li><a href="#map">03 · Component map</a></li>
     <li><a href="#diverge">04 · Where they diverge</a></li>
-    <li><a href="#dives">05 · Deep dives</a></li>
   </ul>
 </div>
 
@@ -272,18 +271,3 @@
   </div>
 </section>
 
-<section id="dives">
-  <div class="eyebrow">05 · Deep dives</div>
-  <h2>One component at a time</h2>
-  <div class="cards">
-    <a class="card" href="storage.html"><div class="k">01 · ready</div><h3>Storage: read and write paths</h3><p>From <code>eth_getBalance</code> down to disk, and from block execution to a flushed write, in all five clients.</p></a>
-    <a class="card" href="state-root.html"><div class="k">02 · ready</div><h3>State root computation</h3><p>When hashing runs, how the trie is split across cores, and how the trie relates to flat state.</p></a>
-    <a class="card" href="block-import.html"><div class="k">03 · ready</div><h3>Block import pipeline</h3><p>newPayload to canonical head, validation checks, reorgs, and staged sync vs per-block import.</p></a>
-    <a class="card" href="sync.html"><div class="k">04 · ready</div><h3>Sync</h3><p>Snap sync and healing, snap/2 with block access lists, torrent snapshots, and backward header sync.</p></a>
-    <a class="card" href="txpool.html"><div class="k">05 · ready</div><h3>Transaction pool</h3><p>Admission, nonce gaps, price bumps, eviction, blob txs, gossip and block building.</p></a>
-    <a class="card" href="networking.html"><div class="k">06 · ready</div><h3>Networking</h3><p>RLPx, discv4/discv5 and DNS lists, peer limits, eth and snap versions, and where inbound messages go.</p></a>
-    <a class="card" href="evm.html"><div class="k">07 · ready</div><h3>The EVM</h3><p>Dispatch loops, gas metering, state caches, precompile libraries, parallel execution and tracing hooks.</p></a>
-    <a class="card" href="engine-api.html"><div class="k">08 · ready</div><h3>Engine API</h3><p>newPayload and forkchoiceUpdated handling, call ordering, payload building, JWT, and FOCIL methods.</p></a>
-    <a class="card" href="jsonrpc.html"><div class="k">09 · ready</div><h3>JSON-RPC</h3><p>Default ports and namespaces, request limits, eth_call gas caps, estimateGas, how eth_getLogs finds logs, and filter timeouts.</p></a>
-  </div>
-</section>
