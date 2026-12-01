@@ -1,0 +1,26 @@
+/* Boxes and labels are two layers so the traveling dot paints above the box fill and below the text. */
+[data-fig="map"] .map-bd { display: grid; grid-template-columns: minmax(0, 1fr) 15rem; gap: 1rem; align-items: start; }
+[data-fig="map"] svg.map { width: 100%; height: auto; min-width: 40rem; display: block; }
+[data-fig="map"] .bx.ext { stroke-dasharray: 5 4; fill: var(--bg); }
+[data-fig="map"] .ar { marker-end: url(#ah-map); }
+[data-fig="map"] .box { cursor: pointer; outline: none; transition: opacity .3s; }
+[data-fig="map"] .box > rect { transition: fill .3s, stroke .3s, stroke-width .3s; }
+[data-fig="map"] .labels { pointer-events: none; }
+[data-fig="map"] .labels g { transition: opacity .3s; }
+[data-fig="map"] .labels .t { font-size: 15px; font-weight: 600; }
+[data-fig="map"] .soon { opacity: .55; }
+[data-fig="map"] .lit, [data-fig="map"] .box:focus { opacity: 1; }
+[data-fig="map"] .box.lit > rect, [data-fig="map"] .box:focus > rect { fill: var(--soft); stroke: var(--fg); stroke-width: 2; }
+[data-fig="map"] .pkg { fill: var(--file); stroke: var(--file-b); stroke-width: 2; opacity: 0; transition: opacity .3s; }
+[data-fig="map"] .pkg.on { opacity: 1; }
+[data-fig="map"] .panel { border: 1px solid var(--line); border-radius: 14px; padding: .9rem 1rem; background: var(--bg); font-size: .84rem; line-height: 1.45; }
+[data-fig="map"] .panel p { margin: 0; }
+[data-fig="map"] .pn { font: 600 .72rem var(--mono); color: var(--faint); letter-spacing: .08em; }
+[data-fig="map"] .pname { font-size: 1rem; font-weight: 650; margin: .15rem 0 .4rem; }
+[data-fig="map"] .pjob { color: var(--muted); }
+[data-fig="map"] .pq { margin-top: .5rem; }
+[data-fig="map"] .pq small { display: block; font: 500 .62rem var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--faint); margin-bottom: .1rem; }
+[data-fig="map"] .pst { margin-top: .7rem; font: 500 .76rem var(--mono); }
+[data-fig="map"] .pst span { color: var(--muted); }
+@media (max-width: 860px) { [data-fig="map"] .map-bd { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { [data-fig="map"] .pkg { display: none; } }
