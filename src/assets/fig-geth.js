@@ -357,19 +357,18 @@ function mount(root) {
     return `<div class="gs-sst l${lvl}" data-box="f:${x.id}"><div class="gs-sh"><b>file ${x.id}</b><span>${lo(x)}–${hi(x)}</span></div><div class="gs-bloom${lvl === 6 ? ' off' : ''}" title="${lvl === 6 ? 'bloom filter, not checked by reads at L6' : 'bloom filter'}">${cells}</div><div class="gs-chips">${x.kv.map(key).join('')}</div></div>`;
   };
   const ranges = (files, lvl) => files.map((x, i) => `<i class="l${lvl}" style="left:${pos(lo(x))}%;width:${Math.max(0.8, pos(hi(x)) - pos(lo(x)))}%;${lvl === 0 ? `top:${i * 6}px` : ''}"></i>`).join('');
-  const place = (where) => where.replace(/^the /, '');
 
   // The contract's storage as the EVM sees it: one cell per slot, its value, and a bar in the colour of the row a read would stop in.
   function storage(s) {
     const here = Array.from({ length: SLOTS }, (_, i) => locate(s, i + 1));
     fill('slots', here.map((r, i) => {
       const n = i + 1, on = n === sel;
-      return `<button type="button" class="gs-slot t-${r.tier}${on ? ' sel' : ''}" data-pick="${n}" role="radio" aria-checked="${on}" title="slot ${n} = ${r.val}, found in ${place(r.where)}"><b>${n}</b><span>${r.val}</span></button>`;
+      return `<button type="button" class="gs-slot t-${r.tier}${on ? ' sel' : ''}" data-pick="${n}" role="radio" aria-checked="${on}" title="slot ${n} = ${r.val}, found in ${r.where}"><b>${n}</b><span>${r.val}</span></button>`;
     }).join(''));
     const h = here[sel - 1];
     fill('seldesc', h.where === 'nowhere'
       ? `Slot <b>${sel}</b> was never written. A read finds nothing and returns 0.`
-      : `Slot <b>${sel}</b> holds <b>${h.val}</b>. A read finds it in <b class="t-${h.tier}">${place(h.where)}</b>.`);
+      : `Slot <b>${sel}</b> holds <b>${h.val}</b>. A read finds it in <b class="t-${h.tier}">${h.where}</b>.`);
     fill('read-sub', `SLOAD slot ${sel}`);
     fill('write-sub', `SSTORE slot ${sel}`);
   }
