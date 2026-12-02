@@ -10,7 +10,10 @@ export function build(out = join(ROOT, '_site')) {
   // Each URL carries a hash of the file, so a deploy never pairs new HTML with a stylesheet or script the CDN cached earlier.
   const url = (f) => `assets/${f}?v=${createHash('sha256').update(readFileSync(join(ROOT, 'src/assets', f))).digest('hex').slice(0, 10)}`;
   const css = ['style.css', ...assets.filter((f) => /^(fig-.*|landing)\.css$/.test(f))].map((f) => `\n<link rel="stylesheet" href="${url(f)}">`).join('');
-  const js = ['site.js', ...assets.filter((f) => /^fig-.*\.js$/.test(f)), 'landing.js'].filter((f) => assets.includes(f)).map((f) => `\n<script type="module" src="${url(f)}"></script>`).join('');
+  // Modules import each other by plain relative paths (./site.js); the import map sends those to the same hashed URLs.
+  const imports = Object.fromEntries(assets.filter((f) => f.endsWith('.js')).map((f) => [`./assets/${f}`, `./${url(f)}`]));
+  const js = `\n<script type="importmap">${JSON.stringify({ imports })}</script>` + [...assets.filter((f) => /^fig-.*\.js$/.test(f)), 'landing.js']
+    .filter((f) => assets.includes(f)).map((f) => `\n<script type="module" src="${url(f)}"></script>`).join('');
   const layout = readFileSync(join(ROOT, 'src/layout.html'), 'utf8').replaceAll('{{css}}', css).replaceAll('{{js}}', js);
   const list = pages().map((p) => {
     const m = p.src.match(/^<!--\s*(\{.*?\})\s*-->/s);
