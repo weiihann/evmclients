@@ -3,8 +3,8 @@
 set -e
 DEST=${1:-$HOME/dev/evmclients-src}
 shift 2>/dev/null || true
-IDS=${*:-"geth nethermind besu erigon reth rethevm ethrex nimbus"}
 cd "$(dirname "$0")/.."
+IDS=${*:-$(node -e "console.log(Object.keys(require('./clients.json')).join(' '))")}
 for id in $IDS; do
   repo=$(node -e "console.log(require('./clients.json')['$id'].repo)")
   sha=$(node -e "console.log(require('./clients.json')['$id'].commit)")
