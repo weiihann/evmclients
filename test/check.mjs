@@ -64,21 +64,6 @@ for (const [file, html] of Object.entries(outputs)) {
   if (stack.length) fail(`${file}: unclosed tags ${stack.slice(-5).join(',')}`);
 }
 
-{
-  const { traces, traced, byId } = await import('../src/data/path.mjs');
-  const { sections } = await import('../src/data/steps.mjs');
-  for (const st of sections.flatMap((s) => s.steps)) if (st.state.stage && byId[st.state.stage].lane !== 'both' && byId[st.state.stage].lane !== st.state.lane) fail(`step ${st.state.stage}: no ${st.state.lane} lane on that stage`);
-  for (const id of traced) for (const lanes of Object.values(traces[id].stages)) for (const hop of [...(lanes.read ?? []), ...(lanes.write ?? [])]) {
-    const k = refKey(hop.repo ?? id, hop.file, hop.needle);
-    if (!lock[k]) { fail(`trace ${id}: unresolved ${k}`); continue; }
-    const f = join(SRC, hop.repo ?? id, hop.file);
-    if (!existsSync(f)) continue;
-    const text = readFileSync(f, 'utf8').split('\n')[lock[k].line - 1] ?? '';
-    if (!text.includes(hop.sym)) fail(`trace ${id}: ${hop.sym} is not on ${k} line ${lock[k].line}`);
-  }
-  if (!traced.length) fail('no client traced');
-}
-
 // every stylesheet's braces balance; one unclosed block silently drops every rule after it
 for (const f of readdirSync(join(ROOT, 'src/assets')).filter((f) => f.endsWith('.css'))) {
   let depth = 0;

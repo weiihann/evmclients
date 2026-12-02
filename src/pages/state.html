@@ -1,20 +1,10 @@
-<!-- {"title":"State & Storage: SLOAD and SSTORE traced through seven Ethereum execution clients","description":"The path a storage slot takes in Geth, Nethermind, Besu, Erigon, Reth, ethrex and Nimbus: from SLOAD and SSTORE through this block's memory, the cross-block cache and the database, then through the state root to disk. Pick two clients, press play, step through. Every symbol links to pinned source.","nav":"State & Storage","order":2,"deck":true} -->
-<main class="deck">
-  <header class="deck-hd">
-    <h1>State &amp; Storage <small>component 01 of 08</small></h1>
-    <p class="say" data-role="say" aria-live="polite"></p>
+<!-- {"title":"State & Storage in Geth: reading and writing a storage slot, down to Pebble's LSM tree","description":"Every place Geth keeps a contract's storage, drawn as the data structures they are: this transaction's changes, the block's maps and prefetch cache, 128 diff layers, the disk layer's buffers and clean cache, and Pebble's memtable, WAL and levels. Read a slot and watch the lookup; write one and push it down to disk. Every number links to pinned source.","nav":"State & Storage","order":2} -->
+<main class="gsp">
+  <header class="gsp-hd">
+    <div class="kicker">State &amp; Storage · Geth v1.17.10</div>
+    <h1>Read a slot. Write a slot.</h1>
+    <p class="lede">Every place Geth keeps a contract’s storage, from the EVM down to Pebble’s LSM tree on disk.</p>
   </header>
-  <ol class="strip" aria-label="Steps">{{track}}</ol>
-  <div class="stage">
-    <figure class="fig" data-fig="path"></figure>
-  </div>
-  <div class="transport">
-    <button class="btn" type="button" data-role="prev" aria-label="previous step">‹ prev</button>
-    <button class="btn" type="button" data-role="play" aria-pressed="false">▶ play</button>
-    <button class="btn" type="button" data-role="next" aria-label="next step">next ›</button>
-    <div class="bar"><i></i></div>
-    <output class="pos" data-role="pos">1 / 12</output>
-    <details class="pins"><summary>pinned releases</summary><div>{{pins}}</div></details>
-  </div>
-  <script type="application/json" id="deck-data">{{deck}}</script>
+  <figure class="fig" data-fig="geth"></figure>
+  <figure class="fig" data-fig="gethdisk"></figure>
 </main>

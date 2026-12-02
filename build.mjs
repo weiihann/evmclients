@@ -2,17 +2,12 @@ import { readFileSync, writeFileSync, mkdirSync, cpSync, rmSync, readdirSync } f
 import { join } from 'node:path';
 import { ROOT, clients, pages, REF_RE, readLock, renderRef, allRefs } from './lib.mjs';
 import { expand } from './src/figs/index.mjs';
-import { sections } from './src/data/steps.mjs';
-
-function trackFor() {
-  return sections.map((s) => s.steps.map((st, j) => `<li class="node">${j ? '' : `<span class="sec">${s.title}</span>`}<button type="button" aria-label="${st.say.replace(/"/g, '&quot;')}"></button></li>`).join('')).join('');
-}
 
 export function build(out = join(ROOT, '_site')) {
   const lock = readLock();
   const assets = readdirSync(join(ROOT, 'src/assets')).sort();
-  const css = assets.filter((f) => /^(fig-.*|deck|landing)\.css$/.test(f)).map((f) => `\n<link rel="stylesheet" href="assets/${f}">`).join('');
-  const js = ['site.js', ...assets.filter((f) => /^fig-.*\.js$/.test(f)), 'deck.js', 'landing.js'].filter((f) => assets.includes(f)).map((f) => `\n<script type="module" src="assets/${f}"></script>`).join('');
+  const css = assets.filter((f) => /^(fig-.*|landing)\.css$/.test(f)).map((f) => `\n<link rel="stylesheet" href="assets/${f}">`).join('');
+  const js = ['site.js', ...assets.filter((f) => /^fig-.*\.js$/.test(f)), 'landing.js'].filter((f) => assets.includes(f)).map((f) => `\n<script type="module" src="assets/${f}"></script>`).join('');
   const layout = readFileSync(join(ROOT, 'src/layout.html'), 'utf8').replaceAll('{{css}}', css).replaceAll('{{js}}', js);
   const list = pages().map((p) => {
     const m = p.src.match(/^<!--\s*(\{.*?\})\s*-->/s);
@@ -25,22 +20,18 @@ export function build(out = join(ROOT, '_site')) {
 
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
-  const foot = (p) => (p.meta.deck ? '' : `<footer class="foot">
+  const foot = `<footer class="foot">
   <p>Every claim links to source at a pinned release: ${pins}.</p>
   <p>Something wrong or out of date? <a href="https://github.com/weiihann/evmclients/issues">Open an issue</a>.</p>
-</footer>`);
+</footer>`;
   const outputs = {};
   for (const p of list) {
-    const body = expand(p.body)
-      .replace('{{deck}}', p.meta.deck ? JSON.stringify(sections).replace(/</g, '\\u003c') : '')
-      .replace('{{track}}', p.meta.deck ? trackFor() : '')
-      .replace('{{pins}}', p.meta.deck ? pins : '')
-      .replace(REF_RE, (raw) => renderRef(allRefs(raw)[0], lock));
+    const body = expand(p.body).replace(REF_RE, (raw) => renderRef(allRefs(raw)[0], lock));
     const html = layout
       .replaceAll('{{title}}', p.meta.title)
       .replaceAll('{{description}}', p.meta.description)
       .replace('{{nav}}', nav.replace(`data-page="${p.file}"`, `data-page="${p.file}" aria-current="page"`))
-      .replace('{{foot}}', foot(p))
+      .replace('{{foot}}', foot)
       .replace('{{body}}', body);
     writeFileSync(join(out, p.file), html);
     outputs[p.file] = html;
