@@ -237,8 +237,7 @@ function endBlock(s0) {
     ? `Commit: the changed slots and ${plural(L.paths.length, 'new trie node')} become diff layer ${b}, on top of the stack.`
     : `Commit: block ${b} still gets a diff layer, holding the other accounts it changed.`, ['commit', 'addLayer', 'layerStates', 'layerNodes']);
   if (slots.length) f('index', 'act', `The lookup index adds block ${b} under ${slotList(slots)}.`, 'addIndex');
-  s.block++; s.tx = 1; s.dirty = []; s.journal = []; s.origin = []; s.pre = [];
-  f('origin', 'act', `Block ${s.block} starts with empty maps and an empty prefetch cache. Nothing read last block is kept here.`, ['newState', 'perBlock']);
+  let frozen = false;
   if (s.layers.length > TOY.layers) {
     const [bottom] = s.layers;
     s.layers = s.layers.slice(1);
@@ -248,16 +247,23 @@ function endBlock(s0) {
     buf.layers++;
     s.disk.block = bottom.block;
     f('buf', 'act', `That makes ${TOY.layers + 1} diff layers, one more than the toy keeps (Geth keeps 128). The oldest, block ${bottom.block}, merges into the disk layer’s write buffer.`, ['keep128', 'merge']);
-    if (buf.vers.length > TOY.buffer) flushBuffer(s, f);
+    if (buf.vers.length > TOY.buffer) { freeze(s, f); frozen = true; }
   }
+  s.block++; s.tx = 1; s.dirty = []; s.journal = []; s.origin = []; s.pre = [];
+  f('origin', 'act', `Block ${s.block} starts with empty maps and an empty prefetch cache. Nothing read last block is kept here.`, ['newState', 'perBlock']);
+  if (frozen) writeFrozen(s, f);
   return { frames, end: s, title: `End block ${b}`, sum: `block ${s.block} is next` };
 }
 
-function flushBuffer(s, f) {
+function freeze(s, f) {
   const fr = { ...s.disk.buf, block: s.disk.block, done: false };
   s.disk.frozen = fr;
   s.disk.buf = { vers: [], paths: [], layers: 0 };
-  f('frozen', 'act', `The write buffer holds ${fr.vers.length} slots, past its limit of ${TOY.buffer} (Geth: 64 MiB). It freezes, and an empty buffer takes its place.`, ['full', 'freeze', 'frozen']);
+  f('frozen', 'act', `The write buffer holds ${fr.vers.length} slots, past its limit of ${TOY.buffer} (Geth: 64 MiB). It freezes, and an empty buffer takes its place. Writing it out happens in the background.`, ['capSync', 'full', 'freeze', 'frozen', 'background']);
+}
+
+function writeFrozen(s, f) {
+  const fr = s.disk.frozen;
   const batch = fr.vers.map((e) => ({ id: nid(s), slot: e.slot, val: e.val, h: HASH[e.slot], seq: ++s.seq })).sort(byKey);
   const large = batch.length >= TOY.large;
   if (!large && s.mem.kv.length + batch.length > TOY.mem) {
@@ -267,7 +273,7 @@ function flushBuffer(s, f) {
     f('mem', 'act', `The memtable can’t fit the batch. It turns read-only, and a new memtable starts with a new log file.`, 'pRotate');
   }
   s.wal = [...s.wal, { id: s.log++, slots: batch.length, nodes: fr.paths.length }];
-  f('wal', 'act', `Geth hands Pebble the frozen buffer as one batch: ${plural(batch.length, 'slot')} and ${plural(fr.paths.length, 'trie node')}. Pebble appends it to the write-ahead log. Geth doesn’t wait for the disk to sync.`, ['batch', 'pWal', 'noSync'], { probe: 'batch' });
+  f('wal', 'act', `In the background, Geth hands Pebble the frozen buffer as one batch: ${plural(batch.length, 'slot')} and ${plural(fr.paths.length, 'trie node')}. Pebble appends it to the write-ahead log. Geth doesn’t wait for the disk to sync.`, ['batch', 'pWal', 'noSync'], { probe: 'batch' });
   if (large) {
     s.imm = [...s.imm, s.mem, { id: ++s.mt, kv: batch, large: true }];
     s.mem = { id: ++s.mt, kv: [] };

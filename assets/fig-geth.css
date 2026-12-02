@@ -234,6 +234,8 @@
   .gs-sst { flex: 1 1 9.5rem; min-width: 0; }
   .gs-slot { min-width: 2.7rem; }
   .gs-op { margin-left: 0; }
+  .gd-sst { flex-wrap: wrap; overflow: visible; }
+  .gd-blk { flex: 1 1 4.6rem; }
 }
 
 /* The zoom under the machine: one slot's bytes in Pebble, and the inside of one file. */
