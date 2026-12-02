@@ -2,8 +2,6 @@
 import { cite } from '../data/geth.mjs';
 import { esc } from './ui.mjs';
 
-const SLOTS = 13;
-
 const box = (id, title, sub, inner = `<div class="gs-chips" data-fill="${id}"></div>`) =>
   `<div class="gs-box" data-box="${id}"><div class="gs-hd"><b>${title}</b><span>${sub}</span></div>${inner}</div>`;
 
@@ -16,7 +14,12 @@ const level = (id, name, sub) => row(id, name, sub, `<div class="gs-range" data-
 
 const machine = [
   '<div class="gs-tier">Geth · in memory</div>',
-  row('evm', 'EVM', 'runs the contract', '<div class="gs-evm" data-box="evm" data-fill="evm"></div>'),
+  row('evm', 'EVM', 'runs the contract', `<div class="gs-evm" data-box="evm">
+    <div class="gs-storehd"><b>Contract storage</b><span>Numbered slots, each holding one value. Pick the slot to follow.</span></div>
+    <div class="gs-slots" data-fill="slots" role="radiogroup" aria-label="Storage slot to follow"></div>
+    <p class="gs-seldesc" data-fill="seldesc"></p>
+    <div class="gs-run" data-probe="evm" data-fill="run"></div>
+  </div>`),
   row('block', 'This block', 'dropped when the block ends', [
     box('dirty', 'This transaction', 'slots it changed', '<div class="gs-chips" data-fill="dirty"></div><div class="gs-undo" data-box="journal"><b>undo log</b><div class="gs-chips" data-fill="journal"></div></div>'),
     box('pending', 'This block', 'earlier transactions’ changes'),
@@ -43,20 +46,29 @@ const machine = [
   level('l6', 'L6', 'bottom level; no bloom check'),
 ].join('\n');
 
-const opts = Array.from({ length: SLOTS }, (_, i) => `<option value="${i + 1}">slot ${i + 1}</option>`).join('');
+const action = (id, name, sub, extra = '') =>
+  `<button class="btn gs-act" type="button" data-act="${id}"${extra}><b>${name}</b><span${sub.fill ? ` data-fill="${sub.fill}"` : ''}>${sub.text}</span></button>`;
 
 const controls = `<div class="gs-bar">
-  <label class="gs-pick">Slot <select data-role="slot">${opts}</select></label>
-  <button class="btn" type="button" data-act="read">Read</button>
-  <button class="btn" type="button" data-act="write">Write</button>
-  <span class="gs-sep" aria-hidden="true"></span>
-  <button class="btn" type="button" data-act="endtx">End transaction</button>
-  <button class="btn" type="button" data-act="endblock">End block</button>
-  <span class="gs-sep" aria-hidden="true"></span>
-  <button class="btn" type="button" data-act="auto" aria-pressed="false">Autoplay</button>
-  <button class="btn" type="button" data-act="fast" aria-pressed="false">Fast</button>
-  <button class="btn" type="button" data-act="reset">Reset</button>
+  <div class="gs-grp go"><span class="gs-gl">the contract runs</span><div>
+    ${action('read', 'Read', { fill: 'read-sub', text: 'SLOAD' })}
+    ${action('write', 'Write', { fill: 'write-sub', text: 'SSTORE' })}
+  </div></div>
+  <div class="gs-grp"><span class="gs-gl">then time moves on</span><div>
+    ${action('endtx', 'End transaction', { text: 'its changes join this block' })}
+    ${action('endblock', 'End block', { text: 'its changes become a diff layer' })}
+    ${action('auto', 'Autoplay', { text: 'run block after block' }, ' aria-pressed="false"')}
+  </div></div>
+  <button class="btn gs-reset" type="button" data-act="reset">Reset</button>
 </div>`;
+
+const transport = (short) => `<div class="gs-tp${short ? ' sm' : ''}" role="group" aria-label="Step through">
+    <button class="btn" type="button" data-act="back" disabled${short ? ' data-short aria-label="Back"' : ''}>${short ? '‹' : '‹ Back'}</button>
+    <button class="btn gs-play" type="button" data-act="play" disabled${short ? ' data-short' : ''}>${short ? '▶' : '▶ Play'}</button>
+    <button class="btn" type="button" data-act="next" disabled${short ? ' data-short aria-label="Next"' : ''}>${short ? '›' : 'Next ›'}</button>
+    <output data-role="count"></output>${short ? '' : `
+    <button class="btn gs-fast" type="button" data-act="fast" aria-pressed="false">Fast</button>`}
+  </div>`;
 
 const scale = [
   ['Diff layers', '4', '128', 'max128'],
@@ -108,11 +120,12 @@ ${controls}
   <div class="gs-mach" data-role="mach">
 ${machine}
     <div class="gs-ov" data-role="ov" aria-hidden="true"></div>
-    <p class="gs-now" data-role="now" aria-hidden="true"></p>
+    <div class="gs-now"><p data-role="now"></p>${transport(true)}</div>
   </div>
-  <aside class="gs-log" aria-live="polite">
+  <aside class="gs-log">
     <div class="gs-log-hd"><b data-role="title"></b><span data-role="sum"></span></div>
-    <ol data-role="log"></ol>
+    ${transport(false)}
+    <ol data-role="log" aria-live="polite"></ol>
   </aside>
 </div>
 <div class="gs-ft">

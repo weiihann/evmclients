@@ -9,6 +9,8 @@ const TOY = { layers: 4, buffer: 3, clean: 6, mem: 12, large: 6, l0: 2, base: 6,
 const HASH = { 1: 'b10e', 2: '4057', 3: 'c257', 4: '8a35', 5: '036b', 6: 'f652', 7: 'a66c', 8: 'f3f7', 9: '6e15', 10: 'c65a', 11: '0175', 12: 'df69', 13: 'd7b6', 14: 'bb7b', 15: '8d11', 16: '1b68' };
 // keccak256 of the toy contract's address, 0xc0ffee254729296a45a3885639ac7e10f9d54979.
 const ACCOUNT = 'b473';
+// Slots the reader can pick; 14 to 16 exist only as background data in the seed.
+const SLOTS = 13;
 
 const find = (list, slot) => list.find((e) => e.slot === slot);
 const put = (list, e) => [...list.filter((x) => x.slot !== e.slot), e];
@@ -72,7 +74,7 @@ function pebbleGet(s, slot, f) {
     const e = m.kv.find((x) => x.h === h);
     const at = m === s.mem ? 'mem' : `imm:${m.id}`;
     const what = m === s.mem ? 'the memtable' : 'the read-only memtable';
-    if (e) { f(at, 'hit', `Found in ${what}: ${e.val}.`, 'pGetMem', { probe: `${h}…` }); return { e, at, where: m === s.mem ? 'the memtable' : 'a read-only memtable' }; }
+    if (e) { f(at, 'hit', `Found in ${what}: ${e.val}.`, 'pGetMem', { probe: `${h}…` }); return { e, at, where: m === s.mem ? 'the memtable' : 'a read-only memtable', tier: 'mem' }; }
     f(at, 'miss', `Not in ${what}.`, 'pGetMem', { probe: `${h}…` });
   }
   for (const file of [...s.l0].reverse()) {
@@ -81,7 +83,7 @@ function pebbleGet(s, slot, f) {
     const ok = maybe(file, h);
     if (!ok) { f(at, 'miss', `L0 file ${file.id}: its bloom filter says no. Skipped without reading a block.`, ['pGetL0', 'pBloom'], { probe: `${h}…`, bits: { file: file.id, ok } }); continue; }
     const e = file.kv.find((x) => x.h === h);
-    if (e) { f(at, 'hit', `L0 file ${file.id}: the bloom filter says maybe. The index points to a data block, and the key is there: ${e.val}.`, ['pGetL0', 'pIndexBlock'], { probe: `${h}…`, bits: { file: file.id, ok } }); return { e, at, where: `L0 file ${file.id}` }; }
+    if (e) { f(at, 'hit', `L0 file ${file.id}: the bloom filter says maybe. The index points to a data block, and the key is there: ${e.val}.`, ['pGetL0', 'pIndexBlock'], { probe: `${h}…`, bits: { file: file.id, ok } }); return { e, at, where: `L0 file ${file.id}`, tier: 'l0' }; }
     f(at, 'miss', `L0 file ${file.id}: the bloom filter said maybe, but the block doesn’t have it. A false positive.`, ['pGetL0', 'pBloom'], { probe: `${h}…`, bits: { file: file.id, ok } });
   }
   f('l14', 'miss', 'L1 to L4 hold no files yet. Skipped.', 'pSkipEmpty', { probe: `${h}…` });
@@ -93,7 +95,7 @@ function pebbleGet(s, slot, f) {
     const e = ok && file.kv.find((x) => x.h === h);
     if (lvl === 5 && !ok) { f(at, 'miss', `L5: only file ${file.id} covers the key. Its bloom filter says no.`, ['pOneFile', 'pBloom'], { probe: `${h}…`, bits: { file: file.id, ok } }); continue; }
     const how = lvl === 6 ? 'Reads skip the bloom filter at the bottom level. The index points to a data block' : 'The bloom filter says maybe. The index points to a data block';
-    if (e) { f(at, 'hit', `L${lvl}: only file ${file.id} covers the key. ${how}: ${e.val}.`, lvl === 6 ? ['pOneFile', 'pNoBloomL6', 'noBloomL6'] : ['pOneFile', 'pIndexBlock'], { probe: `${h}…`, bits: lvl === 5 ? { file: file.id, ok } : null }); return { e, at, where: `L${lvl} file ${file.id}` }; }
+    if (e) { f(at, 'hit', `L${lvl}: only file ${file.id} covers the key. ${how}: ${e.val}.`, lvl === 6 ? ['pOneFile', 'pNoBloomL6', 'noBloomL6'] : ['pOneFile', 'pIndexBlock'], { probe: `${h}…`, bits: lvl === 5 ? { file: file.id, ok } : null }); return { e, at, where: `L${lvl} file ${file.id}`, tier: `l${lvl}` }; }
     f(at, 'miss', `L${lvl}: file ${file.id} covers the key. ${how}, but the key isn’t in it.`, lvl === 6 ? 'pNoBloomL6' : 'pBloom', { probe: `${h}…`, bits: lvl === 5 ? { file: file.id, ok } : null });
   }
   return null;
@@ -102,16 +104,16 @@ function pebbleGet(s, slot, f) {
 // Below the block's own maps: the shared read cache, then the layer tree. Copies are kept on the way back up.
 function reader(s, slot, f) {
   let e = find(s.pre, slot);
-  if (e) { f('pre', 'hit', `In the prefetch cache: ${e.val}. The prefetcher already fetched it while running this block’s transactions ahead.`, ['pre', 'preShared']); return { val: e.val, at: 'pre', where: 'the prefetch cache', keep: [] }; }
+  if (e) { f('pre', 'hit', `In the prefetch cache: ${e.val}. The prefetcher already fetched it while running this block’s transactions ahead.`, ['pre', 'preShared']); return { val: e.val, at: 'pre', where: 'the prefetch cache', tier: 'geth' }; }
   f('pre', 'miss', 'Not in the prefetch cache either.', 'pre');
   const blocks = s.layers.filter((L) => find(L.vers, slot)).map((L) => L.block);
-  let val, at, where;
+  let val, at, where, tier;
   if (blocks.length) {
     const b = blocks.at(-1);
     f('index', 'act', `The lookup index lists ${plural(blocks.length, 'block')} that changed slot ${slot}: ${list(blocks.map(String))}. Jump straight to the newest, without walking the layers above it.`, ['index', 'indexMap', 'tip']);
     e = find(s.layers.find((L) => L.block === b).vers, slot);
     f(`layer:${b}`, 'hit', `Found in diff layer ${b}: ${e.val}. Older versions further down are never read.`, 'layerRead');
-    ({ val, at, where } = { val: e.val, at: `layer:${b}`, where: `diff layer ${b}` });
+    ({ val, at, where, tier } = { val: e.val, at: `layer:${b}`, where: `diff layer ${b}`, tier: 'layer' });
   } else {
     f('index', 'act', `The lookup index has no entry for slot ${slot}. No recent block changed it, so go to the disk layer.`, ['index', 'tip']);
     const hit = ['buf', 'frozen'].find((k) => s.disk[k] && find(s.disk[k].vers, slot));
@@ -126,15 +128,15 @@ function reader(s, slot, f) {
       }
       f(k, 'miss', `Not in the ${name}.`, 'buffers');
     }
-    if (hit) ({ val, at, where } = { val: e.val, at: hit, where: hit === 'buf' ? 'the write buffer' : 'the frozen buffer' });
+    if (hit) ({ val, at, where, tier } = { val: e.val, at: hit, where: hit === 'buf' ? 'the write buffer' : 'the frozen buffer', tier: 'disk' });
     else if ((e = find(s.disk.clean, slot))) {
       f('clean', 'hit', `In the clean cache: ${e.val}. It was read from Pebble, or written to it, recently.`, 'clean');
-      ({ val, at, where } = { val: e.val, at: 'clean', where: 'the clean cache' });
+      ({ val, at, where, tier } = { val: e.val, at: 'clean', where: 'the clean cache', tier: 'disk' });
     } else {
       f('clean', 'miss', 'Not in the clean cache. Time to read the disk.', 'clean');
       f('mem', 'act', `Ask Pebble for slot ${slot}’s key: o · ${ACCOUNT}… (hash of the contract) · ${HASH[slot]}… (hash of the slot).`, ['disk', 'keySlot', 'slotHash'], { probe: `${HASH[slot]}…` });
       const r = pebbleGet(s, slot, f);
-      ({ val, at, where } = r ? { val: r.e.val, at: r.at, where: r.where } : { val: 0, at: 'l6', where: 'nowhere' });
+      ({ val, at, where, tier } = r ? { val: r.e.val, at: r.at, where: r.where, tier: r.tier } : { val: 0, at: 'l6', where: 'nowhere', tier: 'none' });
       if (!r) f('l6', 'miss', 'Pebble has no such key. A slot that was never written reads as 0.', 'disk', { probe: '0' });
       keepClean(s, slot, val);
       f('clean', 'act', `The clean cache keeps a copy of ${val}, so a later block’s read stops here.`, 'keepClean', { probe: `${val}` });
@@ -142,7 +144,7 @@ function reader(s, slot, f) {
   }
   s.pre = put(s.pre, { id: nid(s), slot, val });
   f('pre', 'act', 'The prefetch cache keeps a copy for the rest of the block.', 'keepPre', { probe: `${val}` });
-  return { val, at, where };
+  return { val, at, where, tier };
 }
 
 function keepClean(s, slot, val) {
@@ -153,9 +155,9 @@ function keepClean(s, slot, val) {
 // What a block's own maps say, before asking the reader: changes in this block, then values already read.
 function committed(s, slot, f) {
   let e = find(s.pending, slot);
-  if (e) { f('pending', 'hit', `Changed earlier in this block: ${e.val}.`, 'pending'); return { val: e.val, at: 'pending', where: 'this block’s changes' }; }
+  if (e) { f('pending', 'hit', `Changed earlier in this block: ${e.val}.`, 'pending'); return { val: e.val, at: 'pending', where: 'this block’s changes', tier: 'geth' }; }
   f('pending', 'miss', 'Not changed earlier in this block.', 'pending');
-  if ((e = find(s.origin, slot))) { f('origin', 'hit', `Already read this block: ${e.val}.`, 'origin'); return { val: e.val, at: 'origin', where: 'the values already read this block' }; }
+  if ((e = find(s.origin, slot))) { f('origin', 'hit', `Already read this block: ${e.val}.`, 'origin'); return { val: e.val, at: 'origin', where: 'the values already read this block', tier: 'geth' }; }
   f('origin', 'miss', 'Not read yet this block.', 'origin');
   const r = reader(s, slot, f);
   s.origin = put(s.origin, { id: nid(s), slot, val: r.val });
@@ -313,23 +315,23 @@ function compactBase(s, f) {
   f('l6', 'act', `L5 is past its size target (toy: ${TOY.base} keys; each level is about 10× the one above). File ${pick.id} merges down into L6 with ${plural(over.length, 'overlapping file')}.`, ['pMultiplier', 'pDrop']);
 }
 
-// Where a read of each slot would stop right now, for the slot picker.
-function whereIs(s, slot) {
-  if (find(s.dirty, slot)) return 'this transaction';
-  const { where } = committed(structuredClone(s), slot, () => {});
-  return where === 'nowhere' ? 'never written, reads 0' : where.replace(/^the /, '');
+// What a read of a slot would return right now, where it would stop, and which part of the machine that is: the storage strip draws this.
+function locate(s, slot) {
+  const d = find(s.dirty, slot);
+  if (d) return { val: d.val, where: 'this transaction’s changes', tier: 'geth' };
+  return committed(structuredClone(s), slot, () => {});
 }
 
 const root = $('[data-role="gs"]');
 if (root) mount(root);
 
 function mount(root) {
-  const mach = $('[data-role="mach"]', root), ov = $('[data-role="ov"]', root);
+  const mach = $('[data-role="mach"]', root), ov = $('[data-role="ov"]', root), bank = $('[data-role="bank"]', root);
   const logEl = $('[data-role="log"]', root), titleEl = $('[data-role="title"]', root), sumEl = $('[data-role="sum"]', root), now = $('[data-role="now"]', root);
-  const pick = $('[data-role="slot"]', root), bank = $('[data-role="bank"]', root);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const SPEED = { normal: { step: 850, move: 480, pop: 320 }, fast: { step: 340, move: 210, pop: 170 }, auto: { step: 300, move: 170, pop: 150 } };
-  let state = seed(), shown = state, marks = new Map(), run = 0, loop = 0, fast = false, auto = false, probeAt = null;
+  const SPEED = { normal: { step: 1700, move: 520, pop: 340 }, fast: { step: 420, move: 220, pop: 170 }, auto: { step: 320, move: 180, pop: 150 } };
+  // cur: the action on screen and the frame shown. paused stays set across actions until Play, so a reader who steps keeps stepping.
+  let state = seed(), shown = state, marks = new Map(), sel = 12, fast = false, paused = false, auto = null, cur = null, timer = 0, probeAt = null;
   const T = () => (auto ? SPEED.auto : fast ? SPEED.fast : SPEED.normal);
 
   const probe = document.createElement('div');
@@ -354,20 +356,40 @@ function mount(root) {
     const cells = Array.from({ length: TOY.bloom }, (_, i) => `<i${set.has(i) ? ' class="on"' : ''} data-bit="${i}"></i>`).join('');
     return `<div class="gs-sst l${lvl}" data-box="f:${x.id}"><div class="gs-sh"><b>file ${x.id}</b><span>${lo(x)}–${hi(x)}</span></div><div class="gs-bloom${lvl === 6 ? ' off' : ''}" title="${lvl === 6 ? 'bloom filter, not checked by reads at L6' : 'bloom filter'}">${cells}</div><div class="gs-chips">${x.kv.map(key).join('')}</div></div>`;
   };
-  const ranges = (files, lvl) => files.map((x, i) => `<i class="l${lvl}" style="left:${pos(lo(x))}%;width:${Math.max(0.8, pos(hi(x)) - pos(lo(x)))}%;${lvl === 0 ? `top:${i * 5}px` : ''}"></i>`).join('');
+  const ranges = (files, lvl) => files.map((x, i) => `<i class="l${lvl}" style="left:${pos(lo(x))}%;width:${Math.max(0.8, pos(hi(x)) - pos(lo(x)))}%;${lvl === 0 ? `top:${i * 6}px` : ''}"></i>`).join('');
+  const place = (where) => where.replace(/^the /, '');
 
-  function evm(s) {
+  // The contract's storage as the EVM sees it: one cell per slot, its value, and a bar in the colour of the row a read would stop in.
+  function storage(s) {
+    const here = Array.from({ length: SLOTS }, (_, i) => locate(s, i + 1));
+    fill('slots', here.map((r, i) => {
+      const n = i + 1, on = n === sel;
+      return `<button type="button" class="gs-slot t-${r.tier}${on ? ' sel' : ''}" data-pick="${n}" role="radio" aria-checked="${on}" title="slot ${n} = ${r.val}, found in ${place(r.where)}"><b>${n}</b><span>${r.val}</span></button>`;
+    }).join(''));
+    const h = here[sel - 1];
+    fill('seldesc', h.where === 'nowhere'
+      ? `Slot <b>${sel}</b> was never written. A read finds nothing and returns 0.`
+      : `Slot <b>${sel}</b> holds <b>${h.val}</b>. A read finds it in <b class="t-${h.tier}">${place(h.where)}</b>.`);
+    fill('read-sub', `SLOAD slot ${sel}`);
+    fill('write-sub', `SSTORE slot ${sel}`);
+  }
+
+  function run(s) {
     const o = s.op;
     const op = !o ? '<span class="gs-idle">waiting for SLOAD or SSTORE</span>'
       : o.kind === 'read' ? `<code>SLOAD</code> slot ${o.slot}${o.val !== undefined ? ` <b>→ ${o.val}</b>` : ''}`
       : o.kind === 'write' ? `<code>SSTORE</code> slot ${o.slot} = ${o.val}`
-      : o.kind === 'endtx' ? `transaction ${o.tx} done`
-      : `block ${o.block} done · state root computed`;
-    return `<span class="gs-bt">contract <b>0xc0ffee…</b> · block <b>${s.block}</b> · tx <b>${s.tx}</b></span><span class="gs-op">${op}</span>`;
+      : o.kind === 'endtx' ? `transaction ${o.tx} ended`
+      : `block ${o.block} ended · state root computed`;
+    const first = Math.max(1, s.tx - 3);
+    const txs = Array.from({ length: s.tx - first + 1 }, (_, i) => first + i)
+      .map((n) => (n < s.tx ? `<span class="gs-tx">tx ${n} ✓</span>` : `<span class="gs-tx now">tx ${n} running</span>`)).join('');
+    return `<span class="gs-blk">block <b>${s.block}</b></span><span class="gs-txs">${first > 1 ? '<span class="gs-tx">…</span>' : ''}${txs}</span><span class="gs-op">${op}</span>`;
   }
 
   function render(s) {
-    fill('evm', evm(s));
+    storage(s);
+    fill('run', run(s));
     fill('dirty', chips(s.dirty, 'w'));
     fill('journal', s.journal.map((j) => `<span class="ch j" data-k="j:${j.id}" data-slot="${j.slot}"><b>${j.slot}</b><span>was ${j.prev}</span></span>`).join(''));
     fill('pending', chips(s.pending, 'w'));
@@ -395,9 +417,7 @@ function mount(root) {
       fill(`l${lvl}`, (lvl === 0 ? [...files].reverse() : files).map((x) => sst(x, lvl)).join('') || '<span class="gs-none">no files</span>');
       fill(`l${lvl}-range`, ranges(files, lvl));
     }
-    const sel = +pick.value;
     for (const el of $$('[data-slot]', mach)) el.classList.toggle('sel', +el.dataset.slot === sel);
-    for (const o of pick.options) o.textContent = `slot ${o.value} · ${whereIs(s, +o.value)}`;
     applyMarks();
   }
 
@@ -443,31 +463,30 @@ function mount(root) {
   }
 
   function center(at) {
-    const el = $(`[data-box="${at}"]`, mach);
+    const el = $(`[data-probe="${at}"]`, mach) ?? $(`[data-box="${at}"]`, mach);
     if (!el) return null;
     const b = mach.getBoundingClientRect(), r = el.getBoundingClientRect();
     // A short box (one diff layer) would be covered by a probe on its top edge; park the probe at its right end.
-    if (r.height < 40) return { el, x: r.right - b.left - 64, y: r.top - b.top + r.height / 2 };
-    return { el, x: r.left - b.left + Math.min(r.width / 2, 120), y: r.top - b.top };
+    if (r.height < 48) return { el, x: r.right - b.left - 70, y: r.top - b.top + r.height / 2 };
+    return { el, x: r.left - b.left + Math.min(r.width / 2, 140), y: r.top - b.top };
   }
-  async function move(at, label) {
+  function move(at, label) {
     const c = center(at);
     if (!c) return;
     follow(c.el);
     probe.textContent = label;
     probe.hidden = false;
     const to = `translate(${c.x}px, ${c.y}px) translate(-50%, -50%)`;
-    if (reduced || !probeAt) { probe.style.transform = to; probeAt = to; return; }
     const from = probeAt;
     probeAt = to;
     probe.style.transform = to;
-    if (from !== to) await probe.animate([{ transform: from }, { transform: to }], { duration: T().move, easing: 'cubic-bezier(.4,0,.2,1)' }).finished.catch(() => {});
+    if (!reduced && from && from !== to) probe.animate([{ transform: from }, { transform: to }], { duration: T().move, easing: 'cubic-bezier(.4,0,.2,1)' });
   }
   // Keeps the step in view while the reader watches one action; autoplay leaves the page where the reader put it.
   function follow(el) {
     const m = mach.getBoundingClientRect();
     if (auto || m.bottom < 0 || m.top > innerHeight) return;
-    const r = el.getBoundingClientRect(), top = 72, bottom = innerHeight - 24;
+    const r = el.getBoundingClientRect(), top = 72, bottom = innerHeight - (matchMedia('(max-width: 1180px)').matches ? 150 : 24);
     if (r.top < top) scrollBy({ top: r.top - top - 60, behavior: reduced ? 'auto' : 'smooth' });
     else if (r.bottom > bottom) scrollBy({ top: r.bottom - bottom + 60, behavior: reduced ? 'auto' : 'smooth' });
   }
@@ -479,100 +498,156 @@ function mount(root) {
     el.classList.add(`flash-${mark}`);
   }
 
-  const wait = (ms, id) => new Promise((ok) => setTimeout(() => ok(id === run), ms));
   const cites = (keys) => keys.map((k) => $(`[data-c="${k}"]`, bank)?.innerHTML ?? '').join(' ');
 
-  function logLine(n, fr) {
+  // Shows frame i of the current action. Stepping back trims the log; stepping on adds the next line.
+  function go(i) {
+    const { op } = cur, back = i < cur.i;
+    cur.i = i;
+    const fr = op.frames[i];
+    marks = new Map(op.frames.slice(0, i + 1).map((x, k) => [x.at, { n: k + 1, mark: x.mark }]));
+    show(fr.s, true);
+    if (fr.bits) for (const b of bits(HASH[fr.s.op?.slot] ?? '0000')) $(`[data-box="f:${fr.bits.file}"] [data-bit="${b}"]`, mach)?.classList.add(fr.bits.ok ? 'q' : 'qx');
+    if (back) while (logEl.children.length > i + 1) logEl.lastElementChild.remove();
+    else logEl.insertAdjacentHTML('beforeend', `<li class="${fr.mark}" data-at="${fr.at}"><i>${i + 1}</i><p>${fr.say}</p><span class="gs-src">${cites(fr.cite)}</span></li>`);
     for (const li of $$('li.now', logEl)) li.classList.remove('now');
-    logEl.insertAdjacentHTML('beforeend', `<li class="${fr.mark} now" data-at="${fr.at}"><i>${n}</i><p>${fr.say}</p><span class="gs-src">${cites(fr.cite)}</span></li>`);
+    logEl.lastElementChild?.classList.add('now');
     logEl.scrollTop = logEl.scrollHeight;
-    now.innerHTML = `<i class="${fr.mark}">${n}</i><span>${fr.say}</span>`;
+    now.innerHTML = `<i class="${fr.mark}">${i + 1}</i><span>${fr.say}</span>`;
+    pulse(fr.at, fr.mark);
+    if (fr.probe) move(fr.at, fr.probe);
+    else { probe.hidden = true; probeAt = null; }
+    if (i === op.frames.length - 1) { state = op.end; sumEl.textContent = op.sum; }
+    else sumEl.textContent = '';
+    transport();
   }
 
-  async function play(op) {
-    const id = ++run;
-    marks = new Map();
+  function schedule() {
+    clearTimeout(timer);
+    if (paused || !cur) return;
+    const t = T();
+    if (cur.i < cur.op.frames.length - 1) timer = setTimeout(() => { go(cur.i + 1); schedule(); }, t.step + t.move);
+    else if (auto) timer = setTimeout(nextAuto, t.step);
+  }
+
+  // A new action starts from where the last one ends, even if the reader stopped it halfway.
+  function begin(make, brief = false) {
+    clearTimeout(timer);
+    if (cur) state = cur.op.end;
+    let op = make(state);
+    if (brief) op = { ...op, frames: op.frames.slice(-1) };
+    cur = { op, i: -1 };
     logEl.innerHTML = '';
     titleEl.textContent = op.title;
-    sumEl.textContent = '';
-    for (const [i, fr] of op.frames.entries()) {
-      if (id !== run) return;
-      marks.set(fr.at, { n: i + 1, mark: fr.mark });
-      show(fr.s, true);
-      if (fr.bits) for (const b of bits(HASH[fr.s.op?.slot] ?? '0000')) $(`[data-box="f:${fr.bits.file}"] [data-bit="${b}"]`, mach)?.classList.add(fr.bits.ok ? 'q' : 'qx');
-      logLine(i + 1, fr);
-      pulse(fr.at, fr.mark);
-      if (fr.probe) await move(fr.at, fr.probe);
-      else { probe.hidden = true; probeAt = null; }
-      if (!(await wait(T().step, id))) return;
+    probe.hidden = true;
+    probeAt = null;
+    go(0);
+    schedule();
+  }
+
+  function transport() {
+    const n = cur ? cur.op.frames.length : 0, i = cur ? cur.i : -1, end = !!cur && i === n - 1;
+    for (const c of $$('[data-role="count"]', root)) c.textContent = cur ? `step ${i + 1} of ${n}` : '';
+    for (const b of $$('[data-act="back"]', root)) b.disabled = !cur || i <= 0;
+    for (const b of $$('[data-act="next"]', root)) b.disabled = !cur || (end && !auto);
+    const [icon, word] = !cur ? ['▶', 'Play'] : end && !auto ? ['↺', 'Replay'] : paused ? ['▶', 'Play'] : ['⏸', 'Pause'];
+    for (const b of $$('[data-act="play"]', root)) {
+      b.disabled = !cur;
+      b.textContent = b.hasAttribute('data-short') ? icon : `${icon} ${word}`;
+      b.setAttribute('aria-label', word);
     }
-    state = op.end;
-    sumEl.textContent = op.sum;
-    probe.hidden = true;
-    probeAt = null;
   }
 
-  // A new action cuts the running one short at its end state, so every action starts from a settled machine.
-  function settle() {
-    if (current) state = current.end;
-    current = null;
-    run++;
-    probe.hidden = true;
-    probeAt = null;
-  }
-  let current = null;
-  // brief: only the last frame, for autoplay's writes and transaction ends; block ends always play in full.
-  async function act(make, brief = false) {
-    settle();
-    current = make(state);
-    if (brief) current = { ...current, frames: current.frames.slice(-1) };
-    const op = current;
-    await play(op);
-    if (current === op) current = null;
-  }
-
-  const actions = {
-    read: () => act((s) => read(s, +pick.value)),
-    write: () => act((s) => write(s, +pick.value)),
-    endtx: () => act(endTx),
-    endblock: () => act(endBlock),
-    reset: () => { stopAuto(); settle(); state = seed(); marks = new Map(); intro(); show(state, false); },
-    fast: (btn) => { fast = !fast; btn.setAttribute('aria-pressed', fast); },
-    auto: (btn) => { if (auto) stopAuto(); else { auto = true; btn.setAttribute('aria-pressed', 'true'); autoplay(); } },
-  };
-  function stopAuto() { auto = false; $('[data-act="auto"]', root).setAttribute('aria-pressed', 'false'); }
-  // At most two slots per block, so batches stay under half a memtable, as Geth's 64 MiB buffer does against 256 MB memtables.
-  async function autoplay() {
-    const rnd = (n) => Math.floor(Math.random() * n);
-    const me = ++loop;
-    const on = () => auto && me === loop;
-    while (on()) {
-      for (let t = 0; t < 2 && on(); t++) {
-        if (rnd(4)) { pick.value = String(1 + rnd(pick.options.length)); await act((s) => write(s, +pick.value), true); }
-        if (on()) await act(endTx, true);
+  // Autoplay: two transactions per block, each writing at most one slot, so a batch stays under half a memtable,
+  // as Geth's 64 MiB buffer does against 256 MB memtables. Writes and transaction ends show only their last step.
+  function* autoOps() {
+    for (;;) {
+      for (let t = 0; t < 2; t++) {
+        if (Math.random() < 0.75) {
+          const n = 1 + Math.floor(Math.random() * SLOTS);
+          sel = n;
+          yield [(s) => write(s, n), true];
+        }
+        yield [endTx, true];
       }
-      if (on()) await act(endBlock);
+      yield [endBlock, false];
     }
   }
+  function nextAuto() { if (auto) begin(...auto.next().value); }
+  function setAuto(on) {
+    auto = on ? autoOps() : null;
+    $('[data-act="auto"]', root).setAttribute('aria-pressed', String(on));
+    transport();
+  }
+
+  const last = () => cur && cur.i === cur.op.frames.length - 1;
+  const actions = {
+    read: () => begin((s) => read(s, sel)),
+    write: () => begin((s) => write(s, sel)),
+    endtx: () => begin(endTx),
+    endblock: () => begin(endBlock),
+    reset: () => { clearTimeout(timer); cur = null; paused = false; state = seed(); marks = new Map(); probe.hidden = true; probeAt = null; intro(); show(state, false); transport(); },
+    fast: (b) => { fast = !fast; b.setAttribute('aria-pressed', String(fast)); },
+    auto: () => {
+      if (auto) { setAuto(false); return; }
+      setAuto(true);
+      paused = false;
+      if (!cur || last()) nextAuto();
+      else schedule();
+    },
+    play: () => {
+      if (!cur) return;
+      if (last() && !auto) { paused = false; go(0); schedule(); return; }
+      paused = !paused;
+      if (paused) clearTimeout(timer);
+      else schedule();
+      transport();
+    },
+    next: () => {
+      if (!cur) return;
+      paused = true;
+      clearTimeout(timer);
+      if (!last()) go(cur.i + 1);
+      else if (auto) nextAuto();
+      transport();
+    },
+    back: () => {
+      if (!cur || cur.i === 0) return;
+      paused = true;
+      clearTimeout(timer);
+      go(cur.i - 1);
+    },
+  };
 
   function intro() {
-    logEl.innerHTML = '<li class="intro"><p>Pick a slot and press <b>Read</b> or <b>Write</b>. Every step gets a numbered badge on the machine: green found the slot, grey didn’t, blue moved something.</p><p><b>End transaction</b> and <b>End block</b> push changes down. <b>Autoplay</b> runs block after block until a flush and a compaction happen.</p></li>';
+    logEl.innerHTML = `<li class="intro">
+      <p><b>Pick a slot</b> in the contract’s storage, then <b>Read</b> or <b>Write</b> it. Each step lights up the structure it touches: green found the slot, grey didn’t, blue moved something.</p>
+      <p><b>Pause</b>, <b>Back</b> and <b>Next</b> walk through it one step at a time. The ← and → keys do too.</p>
+      <p>A block runs transactions one after another. <b>End transaction</b> keeps a transaction’s changes for its block. <b>End block</b> hashes the block and turns its changes into a diff layer. End a few blocks to watch a change sink toward disk.</p>
+    </li>`;
     titleEl.textContent = 'How Geth stores one slot';
-    sumEl.textContent = 'the slot menu shows where each slot lives right now';
+    sumEl.textContent = '';
     now.innerHTML = '<span>Pick a slot, then press Read or Write.</span>';
   }
 
   root.addEventListener('click', (ev) => {
     const btn = ev.target.closest('[data-act]');
     if (btn) {
-      if (!['auto', 'fast'].includes(btn.dataset.act)) stopAuto();
+      if (['read', 'write', 'endtx', 'endblock', 'reset'].includes(btn.dataset.act)) setAuto(false);
       actions[btn.dataset.act](btn);
       return;
     }
-    const c = ev.target.closest('.ch[data-slot]');
-    if (c && +c.dataset.slot <= pick.options.length) { pick.value = c.dataset.slot; render(shown); }
+    const p = ev.target.closest('[data-pick]') ?? ev.target.closest('.ch[data-slot]');
+    const n = p && +(p.dataset.pick ?? p.dataset.slot);
+    if (n && n <= SLOTS) { sel = n; render(shown); }
   });
-  pick.addEventListener('change', () => render(shown));
+  document.addEventListener('keydown', (ev) => {
+    if (ev.altKey || ev.ctrlKey || ev.metaKey || ev.target.closest?.('input, select, textarea, [contenteditable]')) return;
+    const r = root.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > innerHeight) return;
+    if (ev.key === 'ArrowRight') { actions.next(); ev.preventDefault(); }
+    else if (ev.key === 'ArrowLeft') { actions.back(); ev.preventDefault(); }
+  });
   logEl.addEventListener('pointerover', (ev) => {
     const li = ev.target.closest('li[data-at]');
     for (const el of $$('.gs-focus', mach)) el.classList.remove('gs-focus');
@@ -580,7 +655,7 @@ function mount(root) {
   });
   logEl.addEventListener('pointerleave', () => { for (const el of $$('.gs-focus', mach)) el.classList.remove('gs-focus'); });
 
-  pick.value = '12';
   intro();
   show(state, false);
+  transport();
 }
