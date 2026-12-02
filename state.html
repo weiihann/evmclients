@@ -28,21 +28,26 @@
   </header>
   <figure class="fig" data-fig="geth"><div class="gs" data-role="gs">
 <div class="gs-bar">
-  <label class="gs-pick">Slot <select data-role="slot"><option value="1">slot 1</option><option value="2">slot 2</option><option value="3">slot 3</option><option value="4">slot 4</option><option value="5">slot 5</option><option value="6">slot 6</option><option value="7">slot 7</option><option value="8">slot 8</option><option value="9">slot 9</option><option value="10">slot 10</option><option value="11">slot 11</option><option value="12">slot 12</option><option value="13">slot 13</option></select></label>
-  <button class="btn" type="button" data-act="read">Read</button>
-  <button class="btn" type="button" data-act="write">Write</button>
-  <span class="gs-sep" aria-hidden="true"></span>
-  <button class="btn" type="button" data-act="endtx">End transaction</button>
-  <button class="btn" type="button" data-act="endblock">End block</button>
-  <span class="gs-sep" aria-hidden="true"></span>
-  <button class="btn" type="button" data-act="auto" aria-pressed="false">Autoplay</button>
-  <button class="btn" type="button" data-act="fast" aria-pressed="false">Fast</button>
-  <button class="btn" type="button" data-act="reset">Reset</button>
+  <div class="gs-grp go"><span class="gs-gl">the contract runs</span><div>
+    <button class="btn gs-act" type="button" data-act="read"><b>Read</b><span data-fill="read-sub">SLOAD</span></button>
+    <button class="btn gs-act" type="button" data-act="write"><b>Write</b><span data-fill="write-sub">SSTORE</span></button>
+  </div></div>
+  <div class="gs-grp"><span class="gs-gl">then time moves on</span><div>
+    <button class="btn gs-act" type="button" data-act="endtx"><b>End transaction</b><span>its changes join this block</span></button>
+    <button class="btn gs-act" type="button" data-act="endblock"><b>End block</b><span>its changes become a diff layer</span></button>
+    <button class="btn gs-act" type="button" data-act="auto" aria-pressed="false"><b>Autoplay</b><span>run block after block</span></button>
+  </div></div>
+  <button class="btn gs-reset" type="button" data-act="reset">Reset</button>
 </div>
 <div class="gs-main">
   <div class="gs-mach" data-role="mach">
 <div class="gs-tier">Geth · in memory</div>
-<div class="gs-row" data-row="evm"><div class="gs-lbl"><b>EVM</b><span>runs the contract</span></div><div class="gs-cnt"><div class="gs-evm" data-box="evm" data-fill="evm"></div></div></div>
+<div class="gs-row" data-row="evm"><div class="gs-lbl"><b>EVM</b><span>runs the contract</span></div><div class="gs-cnt"><div class="gs-evm" data-box="evm">
+    <div class="gs-storehd"><b>Contract storage</b><span>Numbered slots, each holding one value. Pick the slot to follow.</span></div>
+    <div class="gs-slots" data-fill="slots" role="radiogroup" aria-label="Storage slot to follow"></div>
+    <p class="gs-seldesc" data-fill="seldesc"></p>
+    <div class="gs-run" data-probe="evm" data-fill="run"></div>
+  </div></div></div>
 <div class="gs-row gs-maps" data-row="block"><div class="gs-lbl"><b>This block</b><span>dropped when the block ends</span></div><div class="gs-cnt"><div class="gs-box" data-box="dirty"><div class="gs-hd"><b>This transaction</b><span>slots it changed</span></div><div class="gs-chips" data-fill="dirty"></div><div class="gs-undo" data-box="journal"><b>undo log</b><div class="gs-chips" data-fill="journal"></div></div></div><i class="gs-arr" aria-hidden="true">›</i><div class="gs-box" data-box="pending"><div class="gs-hd"><b>This block</b><span>earlier transactions’ changes</span></div><div class="gs-chips" data-fill="pending"></div></div><i class="gs-arr" aria-hidden="true">›</i><div class="gs-box" data-box="origin"><div class="gs-hd"><b>Read this block</b><span>values already fetched</span></div><div class="gs-chips" data-fill="origin"></div></div><i class="gs-arr" aria-hidden="true">›</i><div class="gs-box" data-box="pre"><div class="gs-hd"><b>Prefetch cache</b><span>filled ahead by the prefetcher</span></div><div class="gs-chips" data-fill="pre"></div></div></div></div>
 <div class="gs-row" data-row="layers"><div class="gs-lbl"><b>Diff layers</b><span>one per block; Geth keeps 128, the toy 4</span></div><div class="gs-cnt"><div class="gs-box" data-box="index"><div class="gs-hd"><b>Lookup index</b><span>slot → blocks that changed it</span></div><div class="gs-index" data-fill="index"></div></div><div class="gs-stack" data-box="layers" data-fill="layers"></div></div></div>
 <div class="gs-row gs-maps" data-row="disk"><div class="gs-lbl"><b>Disk layer</b><span><span data-fill="diskblock"></span></span></div><div class="gs-cnt"><div class="gs-box" data-box="buf"><div class="gs-hd"><b>Write buffer</b><span>old layers merged <span class="gs-meter" data-meter="buf"><i></i><output></output></span></span></div><div class="gs-chips" data-fill="buf"></div></div><i class="gs-arr" aria-hidden="true">›</i><div class="gs-box" data-box="frozen"><div class="gs-hd"><b>Frozen buffer</b><span><span data-fill="frozen-sub">written to Pebble</span></span></div><div class="gs-chips" data-fill="frozen"></div></div><i class="gs-arr" aria-hidden="true">›</i><div class="gs-box" data-box="clean"><div class="gs-hd"><b>Clean cache</b><span>recent disk reads <span class="gs-meter" data-meter="clean"><i></i><output></output></span></span></div><div class="gs-chips" data-fill="clean"></div></div></div></div>
@@ -56,11 +61,23 @@
 <div class="gs-row gs-lvl" data-row="l5"><div class="gs-lbl"><b>L5</b><span>base level; no overlaps</span></div><div class="gs-cnt"><div class="gs-range" data-fill="l5-range"></div><div class="gs-files" data-box="l5" data-fill="l5"></div></div></div>
 <div class="gs-row gs-lvl" data-row="l6"><div class="gs-lbl"><b>L6</b><span>bottom level; no bloom check</span></div><div class="gs-cnt"><div class="gs-range" data-fill="l6-range"></div><div class="gs-files" data-box="l6" data-fill="l6"></div></div></div>
     <div class="gs-ov" data-role="ov" aria-hidden="true"></div>
-    <p class="gs-now" data-role="now" aria-hidden="true"></p>
+    <div class="gs-now"><p data-role="now"></p><div class="gs-tp sm" role="group" aria-label="Step through">
+    <button class="btn" type="button" data-act="back" disabled data-short aria-label="Back">‹</button>
+    <button class="btn gs-play" type="button" data-act="play" disabled data-short>▶</button>
+    <button class="btn" type="button" data-act="next" disabled data-short aria-label="Next">›</button>
+    <output data-role="count"></output>
+  </div></div>
   </div>
-  <aside class="gs-log" aria-live="polite">
+  <aside class="gs-log">
     <div class="gs-log-hd"><b data-role="title"></b><span data-role="sum"></span></div>
-    <ol data-role="log"></ol>
+    <div class="gs-tp" role="group" aria-label="Step through">
+    <button class="btn" type="button" data-act="back" disabled>‹ Back</button>
+    <button class="btn gs-play" type="button" data-act="play" disabled>▶ Play</button>
+    <button class="btn" type="button" data-act="next" disabled>Next ›</button>
+    <output data-role="count"></output>
+    <button class="btn gs-fast" type="button" data-act="fast" aria-pressed="false">Fast</button>
+  </div>
+    <ol data-role="log" aria-live="polite"></ol>
   </aside>
 </div>
 <div class="gs-ft">
