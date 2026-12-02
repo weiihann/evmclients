@@ -46,12 +46,13 @@ for (const [file, html] of Object.entries(outputs)) {
   if (dup.length) fail(`${file}: duplicate ids ${[...new Set(dup)].join(', ')}`);
   for (const [, href] of html.matchAll(/\shref="([^"]+)"/g)) {
     if (/^(https?:|mailto:)/.test(href)) continue;
-    const [path, hash] = href.split('#');
+    const [ref, hash] = href.split('#');
+    const path = ref.split('?')[0];
     const target = path === '' ? file : path === './' ? 'index.html' : path;
     if (!outputs[target] && !existsSync(join(out, target))) { fail(`${file}: broken link ${href}`); continue; }
     if (hash && outputs[target] && !new RegExp(`\\sid="${hash}"`).test(outputs[target])) fail(`${file}: missing anchor ${href}`);
   }
-  for (const [, src] of html.matchAll(/\ssrc="([^"]+)"/g)) if (!/^https?:/.test(src) && !existsSync(join(out, src))) fail(`${file}: missing asset ${src}`);
+  for (const [, src] of html.matchAll(/\ssrc="([^"]+)"/g)) if (!/^https?:/.test(src) && !existsSync(join(out, src.split('?')[0]))) fail(`${file}: missing asset ${src}`);
   const stack = [];
   const clean = html.replace(/<!--.*?-->/gs, '').replace(/<(script|style)\b[^>]*>.*?<\/\1>/gs, '');
   for (const [tag, close, name, , self] of clean.matchAll(/<(\/?)([a-zA-Z][\w-]*)\b([^>]*?)(\/?)>/g)) {

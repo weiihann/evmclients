@@ -116,6 +116,9 @@
  "geth:triedb/pathdb/buffer.go@// Flush all mutations in a single batch": {
   "line": 178
  },
+ "geth:triedb/pathdb/buffer.go@// Schedule the background thread to construct the batch, which usually": {
+  "line": 141
+ },
  "geth:triedb/pathdb/buffer.go@return b.size() > b.limit": {
   "line": 125
  },
@@ -133,6 +136,9 @@
  },
  "geth:triedb/pathdb/database.go@if err := db.tree.add(root, parentRoot, block, nodesWithOrigins, states); err != nil {": {
   "line": 326
+ },
+ "geth:triedb/pathdb/database.go@return db.tree.cap(root, maxDiffLayers)": {
+  "line": 334
  },
  "geth:triedb/pathdb/difflayer.go@if blob, found := dl.states.storage(accountHash, storageHash); found {": {
   "line": 136
