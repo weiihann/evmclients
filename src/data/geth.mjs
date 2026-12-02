@@ -53,6 +53,8 @@ export const cite = {
   freeze: '[[geth:triedb/pathdb/disklayer.go@if combined.full()]]',
   frozen: '[[geth:triedb/pathdb/disklayer.go@dl.frozen = combined]]',
   batch: '[[geth:triedb/pathdb/buffer.go@// Flush all mutations in a single batch]]',
+  background: '[[geth:triedb/pathdb/buffer.go@// Schedule the background thread to construct the batch, which usually]]',
+  capSync: '[[geth:triedb/pathdb/database.go@return db.tree.cap(root, maxDiffLayers)]]',
   flushClean: '[[geth:triedb/pathdb/flush.go@rawdb.WriteStorageSnapshot(batch, addrHash, storageHash, blob)]]',
 
   keySlot: '[[geth:core/rawdb/schema.go@SnapshotStoragePrefix = []byte("o")]]',

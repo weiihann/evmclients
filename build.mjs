@@ -1,4 +1,5 @@
 import { readFileSync, writeFileSync, mkdirSync, cpSync, rmSync, readdirSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { ROOT, clients, pages, REF_RE, readLock, renderRef, allRefs } from './lib.mjs';
 import { expand } from './src/figs/index.mjs';
@@ -6,8 +7,10 @@ import { expand } from './src/figs/index.mjs';
 export function build(out = join(ROOT, '_site')) {
   const lock = readLock();
   const assets = readdirSync(join(ROOT, 'src/assets')).sort();
-  const css = assets.filter((f) => /^(fig-.*|landing)\.css$/.test(f)).map((f) => `\n<link rel="stylesheet" href="assets/${f}">`).join('');
-  const js = ['site.js', ...assets.filter((f) => /^fig-.*\.js$/.test(f)), 'landing.js'].filter((f) => assets.includes(f)).map((f) => `\n<script type="module" src="assets/${f}"></script>`).join('');
+  // Each URL carries a hash of the file, so a deploy never pairs new HTML with a stylesheet or script the CDN cached earlier.
+  const url = (f) => `assets/${f}?v=${createHash('sha256').update(readFileSync(join(ROOT, 'src/assets', f))).digest('hex').slice(0, 10)}`;
+  const css = ['style.css', ...assets.filter((f) => /^(fig-.*|landing)\.css$/.test(f))].map((f) => `\n<link rel="stylesheet" href="${url(f)}">`).join('');
+  const js = ['site.js', ...assets.filter((f) => /^fig-.*\.js$/.test(f)), 'landing.js'].filter((f) => assets.includes(f)).map((f) => `\n<script type="module" src="${url(f)}"></script>`).join('');
   const layout = readFileSync(join(ROOT, 'src/layout.html'), 'utf8').replaceAll('{{css}}', css).replaceAll('{{js}}', js);
   const list = pages().map((p) => {
     const m = p.src.match(/^<!--\s*(\{.*?\})\s*-->/s);
