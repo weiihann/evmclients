@@ -12,7 +12,7 @@ export const sections = [
   { title: 'A write', steps: [
     { fig: 'path', state: { view: 'stop', stage: 'opcode', lane: 'write' }, say: 'SSTORE. Same door as SLOAD, after the gas rules. The current and original values decide the refund.' },
     { fig: 'path', state: { view: 'stop', stage: 'block', lane: 'write' }, say: 'The write lands in the block\'s map, and what it replaced is kept for REVERT. Nothing leaves memory.' },
-    { fig: 'path', state: { view: 'stop', stage: 'block', lane: 'write', kick: 'revert · REVERT' }, say: 'REVERT. The frame\'s changes are undone back to its snapshot. The slot is what it was.', hold: 6000 },
+    { fig: 'path', state: { view: 'stop', stage: 'block', lane: 'write' }, say: 'REVERT. The frame\'s changes are undone back to its snapshot. The slot is what it was.', hold: 6000 },
   ] },
   { title: 'End of block', steps: [
     { fig: 'path', state: { view: 'stop', stage: 'root', lane: 'write' }, say: 'By block end the touched storage tries are updated and the account trie above them is hashed. The header must match.' },
