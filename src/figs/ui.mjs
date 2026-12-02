@@ -5,9 +5,6 @@ export const name = (id) => clients[id].name;
 
 export const client = (id, cls = '') => `class="c-${id}${cls ? ' ' + cls : ''}" data-client="${id}"`;
 
-export const sources = (list, label = 'Sources') =>
-  `<details class="srcs"><summary>${label}</summary><div>${list.filter(Boolean).join(' ')}</div></details>`;
-
 export const cites = (node) => {
   const out = [];
   const walk = (v) => {

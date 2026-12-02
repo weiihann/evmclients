@@ -473,9 +473,6 @@
  "geth:triedb/pathdb/buffer.go@func (b *buffer) flush(root common.Hash, db ethdb.KeyValueStore, syncHistory func() error, progress []byte, nodesCache, statesCache *fastcache.Cache, id uint64, postFlush func()) {": {
   "line": 135
  },
- "geth:triedb/pathdb/buffer.go@func (b *buffer) full() bool {": {
-  "line": 124
- },
  "geth:triedb/pathdb/buffer.go@func (b *buffer) storage(addrHash common.Hash, storageHash common.Hash) ([]byte, bool) {": {
   "line": 73
  },

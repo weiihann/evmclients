@@ -3,14 +3,15 @@ import { register } from './ctrl.js';
 
 const fig = $('[data-fig="path"]');
 if (fig) {
-  const meta = JSON.parse($('[data-role="meta"]', fig).textContent);
+  const { stages: meta, kinds } = JSON.parse($('[data-role="meta"]', fig).textContent);
   const byId = Object.fromEntries(meta.map((s) => [s.id, s]));
   const stops = $$('.pipe li', fig), chains = $$('[data-stage] .chain', fig), labels = $$('[data-role="label"]', fig);
-  const ids = new Set(labels.map((el) => el.dataset.client));
   const selA = $('[data-pick="A"]', fig), selB = $('[data-pick="B"]', fig);
-  const cols = $('[data-role="cols"]', fig), pipe = $('[data-role="pipe"]', fig);
-  const kick = $('[data-role="kick"]', fig), title = $('[data-role="title"]', fig), q = $('[data-role="q"]', fig);
-  const verdict = $('.verdict', fig);
+  const cols = $('[data-role="cols"]', fig), pipe = $('[data-role="pipe"]', fig), legend = $('[data-role="legend"]', fig);
+  const title = $('[data-role="title"]', fig), q = $('[data-role="q"]', fig);
+  const verdict = $('.verdict', fig), flow = $('[data-role="flow"]', fig);
+  const sources = $('[data-role="sources"]', fig), drawer = $('[data-role="drawer"]', fig);
+  sources.addEventListener('click', () => { const open = drawer.hidden; drawer.hidden = !open; sources.setAttribute('aria-expanded', String(open)); });
   let pair = ['geth', 'reth'];
 
   const place = () => {
@@ -36,27 +37,37 @@ if (fig) {
 
   register('path', {
     pair: () => pair,
-    setPair: (a, b) => { if (!ids.has(a) || !ids.has(b) || a === b) return false; pair = [a, b]; place(); return true; },
+    setPair: (a, b) => { if (a === b || !labels.some((el) => el.dataset.client === a) || !labels.some((el) => el.dataset.client === b)) return false; pair = [a, b]; place(); return true; },
     set(st) {
       const i = st.view === 'map' ? -1 : meta.findIndex((s) => s.id === st.stage);
       const s = byId[st.stage];
-      fig.dataset.view = st.view; fig.dataset.lane = st.lane ?? '';
       const lane = i < 0 ? '' : st.lane;
+      fig.dataset.view = st.view; fig.dataset.lane = lane;
       pipe.style.setProperty('--fill-read', lane === 'read' ? (Math.min(i, 3) + 0.5) / meta.length : 0);
       pipe.style.setProperty('--fill-write', lane === 'write' ? (i + 0.5) / meta.length : 0);
       pipe.toggleAttribute('data-dim', i >= 0);
       stops.forEach((el, k) => el.classList.toggle('on', k === i));
-      $$('[data-stage]', fig).forEach((el) => { el.dataset.on = i >= 0 && el.dataset.stage === st.stage; });
       fig.toggleAttribute('data-dim', i < 0 && !!st.lit);
+      $$('[data-stage]', fig).forEach((el) => { el.dataset.on = i >= 0 && el.dataset.stage === st.stage; });
       chains.forEach((el) => el.classList.toggle('lit', i < 0 && (st.lit ?? []).includes(el.dataset.stage)));
       $$('.grp-hd', fig).forEach((el) => el.toggleAttribute('data-lit', i < 0 && (st.lit ?? []).includes(el.dataset.go)));
-      kick.dataset.lane = st.lane ?? '';
-      kick.textContent = st.kick ?? (i < 0 ? 'the whole path' : `stop ${i + 1} of ${meta.length} · ${st.lane === 'write' ? 'a write, SSTORE' : 'a read, SLOAD'}`);
       title.textContent = st.title ?? (i < 0 ? 'The common path' : s.title);
       q.textContent = st.q ?? (i < 0 ? '' : s.q);
       verdict.hidden = i < 0;
+      flow.innerHTML = i < 0 ? '' : (s.flow[lane] ?? []).map((step) => `<li>${step}</li>`).join('');
+      fig.style.setProperty('--lane-c', lane === 'write' ? 'var(--write)' : 'var(--read)');
       if (i >= 0) { $('.same span', verdict).textContent = s.same; $('.vary span', verdict).textContent = s.vary; }
       cols.scrollTop = 0;
+      const shown = new Set(), present = new Set();
+      chains.forEach((el) => {
+        if (el.hidden || (i >= 0 && el.dataset.stage !== st.stage)) return;
+        $$('.hop', el).forEach((h) => {
+          if (i >= 0 && h.dataset.lane !== lane) return;
+          shown.add(h); present.add(h.dataset.kind);
+        });
+      });
+      legend.innerHTML = [...present].map((k) => `<span class="k-${k}"><i></i>${kinds[k]}</span>`).join('');
+      shown.forEach((el) => { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; });
     },
   });
   place();

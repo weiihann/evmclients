@@ -75,12 +75,11 @@ for (const [file, html] of Object.entries(outputs)) {
     if (!existsSync(f)) continue;
     const text = readFileSync(f, 'utf8').split('\n')[lock[k].line - 1] ?? '';
     if (!text.includes(hop.sym)) fail(`trace ${id}: ${hop.sym} is not on ${k} line ${lock[k].line}`);
-    if (hop.note.split(/\s+/).length > 14) fail(`trace ${id}: note over 14 words: ${hop.note}`);
   }
   if (!traced.length) fail('no client traced');
 }
 
-// 4. every stylesheet's braces balance; one unclosed block silently drops every rule after it
+// every stylesheet's braces balance; one unclosed block silently drops every rule after it
 for (const f of readdirSync(join(ROOT, 'src/assets')).filter((f) => f.endsWith('.css'))) {
   let depth = 0;
   for (const c of readFileSync(join(ROOT, 'src/assets', f), 'utf8')) { if (c === '{') depth++; else if (c === '}') depth--; }

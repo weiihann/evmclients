@@ -1,20 +1,28 @@
 // The shape of one client's trace down the execution path. Copy to trace-<client>.mjs and fill it.
 // Each stage has a `read` lane (the SLOAD path, outermost call first), a `write` lane (the SSTORE path),
-// and `take`, one sentence on what this client does at this stage. A hop names the symbol, the file inside
-// the client repo, a needle the build turns into a pinned line link, and a note of at most 14 words.
-// The needle is the first line in the file that contains it, must be unique enough to land on the symbol,
-// and must not contain | ]] # @ or a newline. A hop may set `repo` when the code lives in another pinned repo (Reth's
-// EVM is `rethevm`). Run scripts/check-traces.mjs to see where every needle lands.
+// and `take`, one sentence of at most 25 words on what this client does at this stage, in the reader's
+// words. A hop is one place the value stops
+// or one thing that happens to it:
+//   kind    evm | block | journal | cache | db | root | layer | disk (the colour of its box)
+//   label   2 to 5 words naming the place or the action, in the reader's words; cards read top down,
+//           the read lane outermost call first
+//   note    at most 14 words on what happens to the value here, in the reader's words
+//   sym     the function or method as written in the source; shown only in the Sources drawer
+//   file    the path inside the client repo
+//   needle  a substring of the one line where `sym` sits; the first line containing it must be that
+//           line, and it must not contain | ]] # @ or a newline. Add `repo: 'rethevm'` for Reth's EVM.
+// `label` and `note` carry no function, type or file names; `node scripts/check-traces.mjs` enforces it
+// and prints every hop as `[kind] label — note` next to the line it lands on.
 
 export default {
   id: 'geth',
   stages: {
     opcode: {
       read: [
-        { sym: 'opSload', file: 'core/vm/instructions.go', needle: 'func opSload(', note: 'The interpreter asks the frame for a slot.' },
+        { kind: 'evm', label: 'the SLOAD instruction', note: 'Reads the slot number and asks this block for its value.', sym: 'opSload', file: 'core/vm/instructions.go', needle: 'func opSload(' },
       ],
       write: [
-        { sym: 'opSstore', file: 'core/vm/instructions.go', needle: 'func opSstore(', note: 'The interpreter hands the slot to the frame.' },
+        { kind: 'evm', label: 'the SSTORE instruction', note: 'Reads the slot number and the new value, checks gas, then writes.', sym: 'opSstore', file: 'core/vm/instructions.go', needle: 'func opSstore(' },
       ],
       take: 'Both opcodes go through the same frame object into the block state.',
     },
